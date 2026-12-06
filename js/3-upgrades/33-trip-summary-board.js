@@ -57,7 +57,7 @@ function enc2(o){return"SKI4-"+btoa(unescape(encodeURIComponent(JSON.stringify(T
 document.addEventListener("click",function(e){var t=e.target,b;
 if(b=t.closest("[data-bd]")){var a=b.dataset.bd;
 if(a==="1"){S.board.shared=0;go("board");window.scrollTo(0,0);return}
-if(a==="mine"){var o=dec(S.board.code);if(o){S.board.shared=0;openTrip(o)}return}
+if(a==="mine"){var o=dec(S.board.code),r0=S.shareRs;if(o){S.board.shared=0;openTrip(o);if(typeof rsAdopt==="function")rsAdopt(r0)}return}
 if(a==="copylink"){cp(shareLink(),"bdmsg","Link copied. Paste it into your group chat.");return}
 if(a==="copymsg"){cp(groupMsg(),"bdmsg","Message copied. Paste it into your group chat.");return}
 if(a==="copytxt"){cp(boardText(),"bdmsg","Summary copied as text.");return}
