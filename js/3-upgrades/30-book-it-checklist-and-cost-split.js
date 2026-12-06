@@ -139,31 +139,29 @@ function outlookLink(P){return"https://outlook.live.com/calendar/0/deeplink/comp
 function gcalLink(P){var d=function(x){return x.replace(/-/g,"")};return"https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("Ski trip: "+P.M.n)+"&dates="+d(P.dt)+"/"+d(addDays(P.ret,1))+"&location="+encodeURIComponent(P.loc)+"&details="+encodeURIComponent("Ski trip planned with BetterSkierThanYou. "+shareLink())}
 
 /* ---------- split costs ---------- */
-function spDefaults(P){var s=P.s,c=P.c,nl=P.nl,td=c.td,rooms=s.lodge===2?Math.ceil(nl/2):Math.ceil(nl/4),cars=Math.ceil(nl/4),fly=s.trav===1,
-lodge=s.lodge&&c.nights>0?c.nights*rooms*c.rate:0,car=fly?(s.rc===0?0:55*td*cars):(c.mi*2*.25*cars+18*td*cars);
-return{lodge:Math.round(lodge),car:Math.round(car),other:0,lab:[ "Lodging",fly?"Rental car":"Gas and parking","Other shared costs (groceries, etc.)"]}}
-function spState(P){var sp=S.bk.sp,df=spDefaults(P),n=Math.min(8,Math.max(2,P.nl));
-if(!sp.names||!sp.names.length){sp.names=[];for(var i=0;i<n;i++)sp.names.push("Person "+(i+1))}
-if(!sp.amt)sp.amt=[df.lodge,df.car,df.other];if(!sp.who)sp.who=[0,0,0];if(!sp.inc)sp.inc=[[],[],[]];
-for(var j=0;j<3;j++){while(sp.inc[j].length<sp.names.length)sp.inc[j].push(1);sp.inc[j].length=sp.names.length;if(sp.who[j]>=sp.names.length)sp.who[j]=0}
+function spDefaults(P){var s=P.s,c=P.c,nl=P.nl,td=c.td,rooms=s.lodge===2?Math.ceil(nl/2):Math.ceil(nl/4),cars=Math.ceil(nl/4),fly=s.trav===1,ra=typeof rsAct==="function"?rsAct():null,
+lodge=ra&&ra.lodge>0?ra.lodge:(s.lodge&&c.nights>0?c.nights*rooms*c.rate:0),car=fly?(s.rc===0?0:55*td*cars):(c.mi*2*.25*cars+18*td*cars);
+return{lodge:Math.round(lodge),car:Math.round(car),other:0,ent:!!(ra&&ra.lodge>0),lab:[ "Lodging",fly?"Rental car":"Gas and parking"]}}
+/* amounts come from the cost breakdown above, so nothing is typed here; only the names and who shares what */
+function spState(P){var sp=S.bk.sp,df=spDefaults(P),n=Math.min(12,Math.max(2,P.nl));
+if(!sp.names)sp.names=[];while(sp.names.length<n)sp.names.push("Person "+(sp.names.length+1));sp.names.length=n;
+sp.amt=[df.lodge,df.car,0];sp.who=[0,0,0];if(!sp.inc)sp.inc=[[],[],[]];
+for(var j=0;j<3;j++){while(sp.inc[j].length<n)sp.inc[j].push(1);sp.inc[j].length=n}
 return{sp:sp,df:df}}
-function spCalc(sp){var N=sp.names.length,bal=[],owe=[],out=[],i,j;for(i=0;i<N;i++){bal.push(0);owe.push(0)}
-for(j=0;j<3;j++){var amt=+sp.amt[j]||0,part=[];for(i=0;i<N;i++)if(sp.inc[j][i])part.push(i);if(!amt||!part.length)continue;var sh=amt/part.length;part.forEach(function(p){owe[p]+=sh;bal[p]-=sh});bal[sp.who[j]]+=amt}
-var cr=[],db=[];bal.forEach(function(b,k){if(b>0.005)cr.push([k,b]);else if(b<-0.005)db.push([k,-b])});
-var a=0,b2=0;while(a<db.length&&b2<cr.length){var x=Math.min(db[a][1],cr[b2][1]);out.push([db[a][0],cr[b2][0],x]);db[a][1]-=x;cr[b2][1]-=x;if(db[a][1]<.005)a++;if(cr[b2][1]<.005)b2++}
-return{owe:owe,bal:bal,pay:out}}
+function spCalc(sp){var N=sp.names.length,owe=[],i,j;for(i=0;i<N;i++)owe.push(0);
+for(j=0;j<3;j++){var amt=+sp.amt[j]||0,part=[];for(i=0;i<N;i++)if(sp.inc[j][i])part.push(i);if(!amt||!part.length)continue;var sh=amt/part.length;part.forEach(function(p){owe[p]+=sh})}
+return{owe:owe}}
 function spText(P){var st=spState(P),sp=st.sp,r=spCalc(sp),nm=function(i){return sp.names[i]||"Person "+(i+1)},t="Cost split for the "+P.M.n+" trip"+(P.dt?" ("+rangeLbl(P.dt,P.ret)+")":"")+"\n";
-st.df.lab.forEach(function(l,j){if(+sp.amt[j])t+=l+": "+money2(+sp.amt[j])+", paid by "+nm(sp.who[j])+"\n"});
+st.df.lab.forEach(function(l,j){if(+sp.amt[j])t+=l+": "+money2(+sp.amt[j])+"\n"});
 t+="\nEach person's share:\n"+sp.names.map(function(n,i){return"- "+nm(i)+": "+money2(r.owe[i])}).join("\n");
-t+="\n\nTo settle up:\n"+(r.pay.length?r.pay.map(function(p){return"- "+nm(p[0])+" pays "+nm(p[1])+" "+money2(p[2])}).join("\n"):"- Nothing to settle")+"\n\nEstimates from BetterSkierThanYou. Use the real receipts when you have them.";return t}
-function spHTML(P){var st=spState(P),sp=st.sp,N=sp.names.length,h='<p class="fine">Split lodging and the car between the people sharing them. Amounts start as estimates. Replace them with real prices once you book.</p>';
+t+="\n\n"+(st.df.ent?"Lodging is the total entered in the cost breakdown. ":"")+"Estimates from BetterSkierThanYou. Use the real receipts when you have them.";return t}
+function spHTML(P){var st=spState(P),sp=st.sp,h='<p class="fine">These come from the costs above ('+st.df.lab.map(function(l,j){return esc(l)+" "+money2(+sp.amt[j])}).join(", ")+(st.df.ent?"; the lodging is the total you entered":"")+'). Tick who shares each one and rename people if you like.</p>';
 h+='<div class="spwrap"><table class="sptb"><thead><tr><th scope="col">Who</th>'+st.df.lab.map(function(l,j){return'<th scope="col">'+esc(l.split(" (")[0])+'</th>'}).join("")+'</tr></thead><tbody>';
-sp.names.forEach(function(n,i){h+='<tr><td><input class="txt spn" data-sp="name" data-i="'+i+'" value="'+esc(n)+'" maxlength="24" aria-label="Name of person '+(i+1)+'"></td>'+[0,1,2].map(function(j){return'<td><label class="chk"><input type="checkbox" data-sp="inc" data-j="'+j+'" data-i="'+i+'"'+(sp.inc[j][i]?" checked":"")+' aria-label="'+esc(n)+' shares '+esc(st.df.lab[j])+'"><span class="sr">Shares</span></label></td>'}).join("")+'</tr>'});
-h+='</tbody></table></div><div class="spc">'+st.df.lab.map(function(l,j){return'<div class="spr"><label class="f"><span>'+esc(l)+' total ('+curSym()+')</span><input class="txt" type="number" min="0" step="1" inputmode="decimal" data-sp="amt" data-j="'+j+'" value="'+Math.round(fromUSD(+sp.amt[j]||0))+'"></label><label class="f"><span>Paid by</span><select class="txt" data-sp="who" data-j="'+j+'">'+sp.names.map(function(n,i){return'<option value="'+i+'"'+(sp.who[j]===i?" selected":"")+'>'+esc(n)+'</option>'}).join("")+'</select></label></div>'}).join("")+'</div>';
-h+='<div class="brow">'+(N<8?'<button class="btn ghost sm" type="button" data-sp="add">Add a person</button>':'')+(N>2?'<button class="btn ghost sm" type="button" data-sp="rm">Remove last person</button>':'')+'</div><div id="sp-out" aria-live="polite">'+spOut(P)+'</div>';
+sp.names.forEach(function(n,i){h+='<tr><td><input class="txt spn" data-sp="name" data-i="'+i+'" value="'+esc(n)+'" maxlength="24" aria-label="Name of person '+(i+1)+'"></td>'+[0,1].map(function(j){return'<td><label class="chk"><input type="checkbox" data-sp="inc" data-j="'+j+'" data-i="'+i+'"'+(sp.inc[j][i]?" checked":"")+' aria-label="'+esc(n)+' shares '+esc(st.df.lab[j])+'"><span class="sr">Shares</span></label></td>'}).join("")+'</tr>'});
+h+='</tbody></table></div><div id="sp-out" aria-live="polite">'+spOut(P)+'</div>';
 return h}
 function spOut(P){var st=spState(P),sp=st.sp,r=spCalc(sp),nm=function(i){return esc(sp.names[i]||"Person "+(i+1))};
-return'<div class="spres"><b>Each person’s share</b><ul>'+sp.names.map(function(n,i){return'<li><span>'+nm(i)+'</span><b>'+money2(r.owe[i])+'</b></li>'}).join("")+'</ul><b>To settle up</b><ul>'+(r.pay.length?r.pay.map(function(p){return'<li><span>'+nm(p[0])+' pays '+nm(p[1])+'</span><b>'+money2(p[2])+'</b></li>'}).join(""):'<li><span>Nothing to settle</span></li>')+'</ul><div class="brow"><button class="btn sm" type="button" data-sp="copy">Copy summary</button></div><p class="fine" id="sp-msg" aria-live="polite"></p></div>'}
+return'<div class="spres"><b>Each person’s share</b><ul>'+sp.names.map(function(n,i){return'<li><span>'+nm(i)+'</span><b>'+money2(r.owe[i])+'</b></li>'}).join("")+'</ul><div class="brow"><button class="btn sm" type="button" data-sp="copy">Copy summary</button></div><p class="fine" id="sp-msg" aria-live="polite"></p></div>'}
 
 /* ---------- Book it page ---------- */
 function bkSub(it){if(it.ent){if(it.kind==="tot")return it.pn>1?'Your total: '+D(it.tot)+' · '+D(it.mine)+' each ('+it.pn+' people)':'Your total: '+D(it.tot);return'Your flights: '+D(it.mine)}if(!it.plan)return'About '+D(0)+' (covered or not needed)';if(it.kind==="tot")return it.pn>1?'Total about '+D(it.tot)+' · about '+D(it.mine)+' each ('+it.pn+' people)':'About '+D(it.tot);return'About '+D(it.mine)+' per person'}
