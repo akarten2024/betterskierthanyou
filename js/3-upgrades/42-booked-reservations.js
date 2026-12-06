@@ -12,12 +12,12 @@ function okAl(v){v=String(v||"");return alName(v)?v:""}
 function okUrl(u){u=okText(u,300);if(!u)return"";if(!/^[a-z][a-z0-9+.-]*:/i.test(u)&&/^[^\s\/]+\.[^\s\/]+/.test(u))u="https://"+u;try{var x=new URL(u);return x.protocol==="https:"||x.protocol==="http:"?x.href.slice(0,300):""}catch(e){return""}}
 function okTm(v){v=String(v||"");return/^([01]\d|2[0-3]):[0-5]\d$/.test(v)?v:""}
 function fmt12(t){if(!t)return"";var h=+t.slice(0,2),m=t.slice(3);return(h%12||12)+":"+m+" "+(h<12?"AM":"PM")}
-function okLeg(l){l=l||{};return{al:okAl(l.al),no:okNo(l.no),tm:okTm(l.tm)}}
+function okLeg(l){l=l||{};return{al:okAl(l.al),no:okNo(l.no),tm:okTm(l.tm),ar:okTm(l.ar),nd:l.nd?1:0}}
 function rsClean(r){r=r||{};return{lodge:okAmt(r.lodge),ln:okText(r.ln,60),lu:okUrl(r.lu),to:okLeg(r.to),bk:okLeg(r.bk),fc:okAmt(r.fc),fe:(r.fe===0||r.fe===false||r.fe==="0")?0:1,fu:okUrl(r.fu)}}
-function rsHas(r){return!!(r&&(r.lodge||r.ln||r.lu||r.to.no||r.to.al||r.to.tm||r.bk.no||r.bk.al||r.bk.tm||r.fc||r.fu))}
+function rsHas(r){return!!(r&&(r.lodge||r.ln||r.lu||r.to.no||r.to.al||r.to.tm||r.to.ar||r.bk.no||r.bk.al||r.bk.tm||r.bk.ar||r.fc||r.fu))}
 
 /* ---------- where it lives: on the trip, so it is remembered ---------- */
-function rsGet(create){var t=S.trip;if(create&&(!t.rs||t.rs.mt!==t.mt))t.rs={mt:t.mt,lodge:0,ln:"",lu:"",to:{al:"",no:"",tm:""},bk:{al:"",no:"",tm:""},fc:0,fe:1,fu:""};return t.rs&&t.rs.mt===t.mt?t.rs:null}
+function rsGet(create){var t=S.trip;if(create&&(!t.rs||t.rs.mt!==t.mt))t.rs={mt:t.mt,lodge:0,ln:"",lu:"",to:{al:"",no:"",tm:"",ar:"",nd:0},bk:{al:"",no:"",tm:"",ar:"",nd:0},fc:0,fe:1,fu:""};return t.rs&&t.rs.mt===t.mt?t.rs:null}
 function rsAct(){var r=(S.board&&S.board.shared)?S.shareRs:rsGet(false);return r?rsClean(r):null}
 function bkAmt(id){var r=rsAct();if(!r)return 0;return id==="lodge"?r.lodge:r.fc}
 /* Called by the cost math: real amounts that replace estimates. Only for the mountain you are planning. */
@@ -27,14 +27,14 @@ function bkFlAll(){var r=rsAct();return!r||r.fe!==0}
 function legText(l){return l.no?(l.al&&l.al!=="XX"?alName(l.al)+" "+l.no:"Flight "+l.no):(l.al&&l.al!=="XX"?alName(l.al):"")}
 
 /* ---------- share link ---------- */
-function bkShareStr(){var r=rsAct();if(!rsHas(r))return"";var o={l:[r.lodge,r.ln,r.lu],t:[r.to.al,r.to.no,r.to.tm],b:[r.bk.al,r.bk.no,r.bk.tm],c:r.fc,e:r.fe,f:r.fu};return"&k=BK2-"+b64e(o)}
+function bkShareStr(){var r=rsAct();if(!rsHas(r))return"";var o={l:[r.lodge,r.ln,r.lu],t:[r.to.al,r.to.no,r.to.tm,r.to.ar,r.to.nd],b:[r.bk.al,r.bk.no,r.bk.tm,r.bk.ar,r.bk.nd],c:r.fc,e:r.fe,f:r.fu};return"&k=BK2-"+b64e(o)}
 function bkShareLoad(raw){S.shareRs=null;var m=String(raw).match(/[#?&]k=BK2-([A-Za-z0-9+\/=]+)/);if(!m)return;var o;try{o=b64d(m[1])}catch(e){return}
 if(!o||typeof o!=="object")return;var a=function(x,n){return Array.isArray(x)?x:[]},l=a(o.l),t=a(o.t),b=a(o.b);
-var r=rsClean({lodge:l[0],ln:l[1],lu:l[2],to:{al:t[0],no:t[1],tm:t[2]},bk:{al:b[0],no:b[1],tm:b[2]},fc:o.c,fe:o.e,fu:o.f});if(rsHas(r))S.shareRs=r}
+var r=rsClean({lodge:l[0],ln:l[1],lu:l[2],to:{al:t[0],no:t[1],tm:t[2],ar:t[3],nd:t[4]},bk:{al:b[0],no:b[1],tm:b[2],ar:b[3],nd:b[4]},fc:o.c,fe:o.e,fu:o.f});if(rsHas(r))S.shareRs=r}
 
 /* ---------- the entry boxes inside the cost breakdown ---------- */
 function resAir(path,v){return'<select class="txt" data-res="'+path+'" aria-label="Airline"><option value="">Airline</option>'+AIRLINES.map(function(a){return'<option value="'+a[0]+'"'+(a[0]===v?' selected':'')+'>'+esc(a[1])+'</option>'}).join("")+'</select>'}
-function resLeg(key,title,l){return'<div class="leg"><b>'+title+'</b><div class="legrow">'+resAir(key+".al",l.al)+'<input class="txt" type="text" inputmode="numeric" maxlength="4" placeholder="Flight no." aria-label="'+esc(title)+' flight number" data-res="'+key+'.no" value="'+esc(l.no)+'"></div><label class="f legtm"><span>Takeoff time (from your booking)</span><input class="txt" type="time" data-res="'+key+'.tm" value="'+esc(l.tm)+'"></label></div>'}
+function resLeg(key,title,l){return'<div class="leg"><b>'+title+'</b><div class="legrow">'+resAir(key+".al",l.al)+'<input class="txt" type="text" inputmode="numeric" maxlength="4" placeholder="Flight no." aria-label="'+esc(title)+' flight number" data-res="'+key+'.no" value="'+esc(l.no)+'"></div>'+flStatus(key,l)+'<div class="legtms"><label class="f"><span>Takes off</span><input class="txt" type="time" data-res="'+key+'.tm" value="'+esc(l.tm)+'"></label><label class="f"><span>Lands'+(l.nd?' (next day)':'')+'</span><input class="txt" type="time" data-res="'+key+'.ar" value="'+esc(l.ar)+'"></label></div></div>'}
 function resRowHTML(k,o){var rs=rsGet(false),r=rsClean(rs),s=S.trip,N=Math.max(1,nlOf(s));
 if(k==="lodge"){var open=r.ln||r.lu;return'<div class="resb"><label class="f"><span>Already booked? Type the total you paid for the whole stay ('+curSym()+')</span><input class="txt" type="number" min="0" step="1" inputmode="decimal" data-res="lodge" placeholder="Empty keeps the estimate" value="'+(r.lodge?Math.round(fromUSD(r.lodge)):"")+'"></label>'+(r.lodge?'<p class="fine" style="margin:0 0 6px"><b>'+D(r.lodge/N)+' each</b> for '+N+' '+(N>1?(s.solo?'people sharing':'people'):'person')+'.</p>':'')+'<details'+(open?' open':'')+'><summary class="fine">Add the place name or a link (optional)</summary><label class="f"><span>Name of the place</span><input class="txt" type="text" maxlength="60" data-res="ln" value="'+esc(r.ln)+'" placeholder="e.g. Cozy cabin near the lifts"></label><label class="f"><span>Link to the Airbnb or booking</span><input class="txt" type="text" maxlength="300" data-res="lu" value="'+esc(r.lu)+'" placeholder="https://..."></label></details></div>'}
 if(k==="travel"&&o.trav===1){return'<div class="resb"><p class="fine" style="margin:0 0 6px">Already booked? Add the airline and flight number for each flight.</p>'+resLeg("to","Flight there",r.to)+resLeg("bk","Flight back",r.bk)+'<label class="f"><span>Total cost of one person’s flights, both ways ('+curSym()+')</span><input class="txt" type="number" min="0" step="1" inputmode="decimal" data-res="fc" placeholder="Empty keeps the estimate" value="'+(r.fc?Math.round(fromUSD(r.fc)):"")+'"></label>'+(N>1?'<label class="chk legall"><input type="checkbox" data-res="fe"'+(r.fe!==0?' checked':'')+'><span>Count everyone on the same flight</span></label>'+(r.fc?'<p class="fine" style="margin:0 0 6px">'+(r.fe!==0?'Group flights: <b>'+D(r.fc*N)+'</b> ('+D(r.fc)+' × '+N+' people). Each person: <b>'+D(r.fc)+'</b>.':'Group view shows <b>$0</b> for flights. Individual view shows your flight, <b>'+D(r.fc)+'</b>.')+'</p>':''):'')+'<details'+(r.fu?' open':'')+'><summary class="fine">Add a link to your booking (optional)</summary><label class="f"><span>Link to your flight booking</span><input class="txt" type="text" maxlength="300" data-res="fu" value="'+esc(r.fu)+'" placeholder="https://..."></label></details></div>'}
@@ -46,10 +46,10 @@ if(path==="lodge"){r.lodge=v===""?0:okAmt(toUSD(+v));return}
 if(path==="fc"){r.fc=v===""?0:okAmt(toUSD(+v));return}
 if(path==="fe"){r.fe=v==="1"?1:0;return}
 if(path==="ln"){r.ln=v.slice(0,60);return}if(path==="lu"){r.lu=v.slice(0,300);return}if(path==="fu"){r.fu=v.slice(0,300);return}
-var l=r[p[0]];if(!l)return;if(p[1]==="al")l.al=okAl(v);else if(p[1]==="no")l.no=okNo(v);else if(p[1]==="tm")l.tm=okTm(v)}
+var l=r[p[0]];if(!l)return;if(p[1]==="al")l.al=okAl(v);else if(p[1]==="no")l.no=okNo(v);else if(p[1]==="tm")l.tm=okTm(v);else if(p[1]==="ar")l.ar=okTm(v)}
 var RST=null;
 function rsRedraw(){var a=document.activeElement,d=a&&a.dataset?a.dataset:{},key=d.res?'[data-res="'+d.res+'"]':d.dpc?"[data-dpc]":d.oc!==undefined?'[data-oc="'+d.oc+'"]':"",pos=null;try{if(key&&a.selectionStart!=null)pos=a.selectionStart}catch(e){}
-draw("trip");if(key){var n=document.querySelector(key);if(n){try{n.focus();if(pos!=null&&n.setSelectionRange)n.setSelectionRange(pos,pos)}catch(e){}}}}
+draw("trip");flAuto();if(key){var n=document.querySelector(key);if(n){try{n.focus();if(pos!=null&&n.setSelectionRange)n.setSelectionRange(pos,pos)}catch(e){}}}}
 function rsSched(ms){clearTimeout(RST);RST=setTimeout(rsRedraw,ms)}
 document.addEventListener("input",function(e){var t=e.target;if(!t.dataset||!t.dataset.res||t.tagName==="SELECT")return;rsSet(t.dataset.res,t.value);if(typeof sessSave==="function")sessSave();rsSched(900)});
 document.addEventListener("change",function(e){var t=e.target;if(!t.dataset||!t.dataset.res)return;rsSet(t.dataset.res,t.type==="checkbox"?(t.checked?"1":"0"):t.value);if(typeof sessSave==="function")sessSave();rsSched(t.tagName==="SELECT"?0:150)});
@@ -63,7 +63,7 @@ return h.replace(/<label class="bkamt">[\s\S]*?<\/label>/,note)}})(bkItemHTML);
 function linkBtn(u,t){var host="";try{host=new URL(u).hostname.replace(/^www\./,"")}catch(e){}return'<a class="btn sm" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer nofollow">'+esc(t)+(host?' ('+esc(host)+')':'')+' ↗</a>'}
 function resvCard(){var r=rsAct();if(!rsHas(r))return"";var P=S.bkp;if(!P)return"";var h="",N=Math.max(1,nlOf(S.trip)),fly=S.trip.trav===1;
 if(r.lodge||r.ln||r.lu){h+='<div class="rsv"><span class="lab">Where you are staying</span><b class="rsvt">'+esc(r.ln||"Lodging")+'</b><dl class="qf"><div><dt>Check in</dt><dd>'+esc(fmtd(P.dt))+'</dd></div><div><dt>Check out</dt><dd>'+esc(fmtd(P.ret))+'</dd></div>'+(r.lodge?'<div><dt>Total for the stay</dt><dd>'+D(r.lodge)+'</dd></div>'+(N>1?'<div><dt>Split '+N+' ways</dt><dd>'+D(r.lodge/N)+' each</dd></div>':''):'')+'</dl>'+(r.lu?'<div>'+linkBtn(r.lu,"Open the reservation")+'</div>':'')+'</div>'}
-if(fly&&(r.to.no||r.to.al||r.to.tm||r.bk.no||r.bk.al||r.bk.tm||r.fc||r.fu)){var leg=function(t,l,d){return'<div><dt>'+t+'</dt><dd>'+(legText(l)?esc(legText(l)):'<span class="nl">Not entered</span>')+(d?' <small class="fine">'+esc(fmtd(d))+'</small>':'')+(l.tm?'<br><b>Takes off '+esc(fmt12(l.tm))+'</b>':'')+'</dd></div>'};
+if(fly&&(r.to.no||r.to.al||r.to.tm||r.to.ar||r.bk.no||r.bk.al||r.bk.tm||r.bk.ar||r.fc||r.fu)){var leg=function(t,l,d){return'<div><dt>'+t+'</dt><dd>'+(legText(l)?esc(legText(l)):'<span class="nl">Not entered</span>')+(d?' <small class="fine">'+esc(fmtd(d))+'</small>':'')+(l.tm?'<br><b>Takes off '+esc(fmt12(l.tm))+'</b>':'')+(l.ar?'<br><b>Lands '+esc(fmt12(l.ar))+(l.nd?' (next day)':'')+'</b>':'')+'</dd></div>'};
 h+='<div class="rsv"><span class="lab">Flights</span><b class="rsvt">'+(P.f&&P.to?esc(P.f)+' to '+esc(P.to):'Your flights')+'</b><dl class="qf">'+leg("Flight there",r.to,P.dt)+leg("Flight back",r.bk,P.ret)+(r.fc?'<div><dt>Flights, each person</dt><dd>'+D(r.fc)+'</dd></div>'+(N>1?'<div><dt>Flights, group</dt><dd>'+(r.fe!==0?D(r.fc*N)+' <small class="fine">('+N+' people on the same flights)</small>':'$0 <small class="fine">(other travelers not counted)</small>')+'</dd></div>':''):'')+'</dl>'+(r.fu?'<div>'+linkBtn(r.fu,"Open the booking")+'</div>':'')+'</div>'}
 return h?'<section class="card rsvcard"><h2 class="bh2">Your reservations</h2><div class="rsvgrid">'+h+'</div><p class="fine" style="margin:10px 0 0">Amounts you entered replace the estimates in the totals on this page.</p></section>':""}
 (function(o){boardHTML=function(){var h=o();if(!S.trip.picked)return h;var card="";try{card=resvCard()}catch(e){}if(!card)return h;
@@ -73,8 +73,33 @@ var a='<div class="bgrid"><section class="card"><h2 class="bh2">How much to put 
 /* ---------- copied text summary ---------- */
 (function(o){planText=function(){var t=o(),r=rsAct();if(!rsHas(r))return t;var l=[];
 if(r.lodge||r.ln||r.lu)l.push("Lodging: "+(r.ln||"booked")+(r.lodge?", "+D(r.lodge)+" total":"")+(r.lu?"\n  "+r.lu:""));
-if(S.trip.trav===1&&(r.to.no||r.to.al||r.to.tm||r.bk.no||r.bk.al||r.bk.tm||r.fc||r.fu)){l.push("Flight there: "+(legText(r.to)||"not entered")+(r.to.tm?", takes off "+fmt12(r.to.tm):""));l.push("Flight back: "+(legText(r.bk)||"not entered")+(r.bk.tm?", takes off "+fmt12(r.bk.tm):""));if(r.fc)l.push("Flights: "+D(r.fc)+" each"+(S.trip.people+S.trip.kids>1&&!S.trip.solo?(r.fe!==0?", counted for everyone":", only your own counted"):""));if(r.fu)l.push("  "+r.fu)}
+if(S.trip.trav===1&&(r.to.no||r.to.al||r.to.tm||r.to.ar||r.bk.no||r.bk.al||r.bk.tm||r.bk.ar||r.fc||r.fu)){l.push("Flight there: "+(legText(r.to)||"not entered")+(r.to.tm?", takes off "+fmt12(r.to.tm):"")+(r.to.ar?", lands "+fmt12(r.to.ar)+(r.to.nd?" (next day)":""):""));l.push("Flight back: "+(legText(r.bk)||"not entered")+(r.bk.tm?", takes off "+fmt12(r.bk.tm):"")+(r.bk.ar?", lands "+fmt12(r.bk.ar)+(r.bk.nd?" (next day)":""):""));if(r.fc)l.push("Flights: "+D(r.fc)+" each"+(S.trip.people+S.trip.kids>1&&!S.trip.solo?(r.fe!==0?", counted for everyone":", only your own counted"):""));if(r.fu)l.push("  "+r.fu)}
 return l.length?t+"\n\nRESERVATIONS\n"+l.join("\n"):t}})(planText);
+
+/* ---------- automatic takeoff and landing times (asks netlify/functions/flight.js; needs a flight-data key in Netlify) ---------- */
+var FLS={to:{st:"",msg:"",key:""},bk:{st:"",msg:"",key:""}};
+function flCode(l){return l.al&&l.al!=="XX"&&l.no?l.al+l.no:""}
+function flDate(leg){var s=S.trip,d=leg==="to"?s.arr:s.dep;return/^\d{4}-\d{2}-\d{2}$/.test(d||"")?d:""}
+function flStatus(key,l){var code=flCode(l),d=flDate(key),f=FLS[key]||{},btn=function(t){return' <button class="lnkb" type="button" data-fl="'+key+'">'+t+'</button>'};
+if(l.al==="XX")return'<p class="fine legst">Times can’t be looked up for “Other airline”. Type them below.</p>';
+if(!code)return'<p class="fine legst">Choose the airline and type the flight number. I’ll look up the times for your trip date.</p>';
+if(!d)return'<p class="fine legst">Pick your trip dates to look up the times.</p>';
+if(f.st==="load")return'<p class="fine legst" role="status">Looking up '+esc(alName(l.al))+' '+esc(l.no)+' on '+esc(fmtd(d))+'…</p>';
+if(f.st==="ok")return'<p class="fine legst" role="status">Times found for '+esc(fmtd(d))+'. Source: AeroDataBox. Schedules can change, so check your airline.'+btn("Look up again")+'</p>';
+if(f.st==="err")return'<p class="fine legst" role="status">'+esc(f.msg)+btn("Try again")+'</p>';
+return'<p class="fine legst">'+btn("Look up times for "+esc(fmtd(d)))+'</p>'}
+function flLookup(leg,force){var r=rsGet(false);if(!r)return;var l=r[leg],code=flCode(l),d=flDate(leg);if(!code||!d)return;var key=code+"|"+d,f=FLS[leg];
+if(!force&&f.key===key)return;
+if(!force&&!f.key&&l.tm&&l.ar){f.key=key;return}
+FLS[leg]={st:"load",msg:"",key:key};flPaint(leg,l);
+var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},15000);
+fetch("/.netlify/functions/flight?n="+encodeURIComponent(code)+"&d="+encodeURIComponent(d),{signal:ctl.signal}).then(function(x){return x.json().catch(function(){return{}}).then(function(j){return{ok:x.ok,code:x.status,j:j}})}).then(function(x){clearTimeout(tm);if(FLS[leg].key!==key)return;var rr=rsGet(false);
+if(x.ok&&x.j&&x.j.dep&&x.j.arr&&rr){var ll=rr[leg];ll.tm=okTm(x.j.dep.tm);ll.ar=okTm(x.j.arr.tm);ll.nd=x.j.arr.nextDay?1:0;FLS[leg].st="ok"}
+else{FLS[leg].st="err";FLS[leg].msg=x.code===503?"Automatic times aren’t switched on for this site yet. Type the times from your booking.":x.code===404?"I couldn’t find "+alName(l.al)+" "+l.no+" on that date. Check the airline and number, or type the times.":x.code===429?"Too many lookups. Wait a minute and try again.":"Couldn’t look that up right now. Type the times from your booking."}
+if(typeof sessSave==="function")sessSave();rsRedraw()}).catch(function(){clearTimeout(tm);if(FLS[leg].key!==key)return;FLS[leg].st="err";FLS[leg].msg="Couldn’t reach the flight service. Type the times from your booking.";rsRedraw()})}
+function flPaint(leg,l){var i=document.querySelector('[data-res="'+leg+'.no"]'),st=i&&i.closest(".leg")?i.closest(".leg").querySelector(".legst"):null;if(st)st.outerHTML=flStatus(leg,l)}
+function flAuto(){flLookup("to");flLookup("bk")}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-fl]");if(!b)return;e.preventDefault();flLookup(b.dataset.fl==="bk"?"bk":"to",true);rsRedraw()});
 
 /* ---------- trip board: Individual / Group toggle ---------- */
 /* c is the group-level cost result. With "Count everyone" off, flights show $0 in the group view. */

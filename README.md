@@ -26,6 +26,7 @@ Serve the folder over http (opening index.html directly also works, but the func
 
 - `GEMINI_API_KEY` or `ANTHROPIC_API_KEY` for Pip
 - `AMADEUS_CLIENT_ID`, `AMADEUS_CLIENT_SECRET` for live hotel prices (optional `AMADEUS_HOST`); `GOOGLE_PLACES_API_KEY` for hotel photos
+- `FLIGHT_API_KEY` for automatic takeoff and landing times (AeroDataBox via API.market; optional `FLIGHT_API_BASE`, `FLIGHT_API_KEY_HEADER`, `FLIGHT_API_HOST` for RapidAPI)
 - `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` for ratings
 
 Never put keys in the code.
