@@ -100,6 +100,8 @@ The numbers are the load order. The folders group files by purpose.
 | `netlify/functions/lodging.js` | Looks up real hotels and prices near a mountain (Amadeus) and, if a Google Places key is set, a photo of each hotel. Not on the Airbnb site: Airbnb does not allow this. |
 | `js/3-upgrades/42-booked-reservations.js` | Boxes in the cost breakdown for what you paid: one lodging total (split by people) and your flights (airline, flight number and takeoff time for there and back, the cost of one person's flights, and a 'count everyone on the same flight' box). Also the Individual / Group toggle on the trip board. Those amounts replace the estimates, and the shared trip board shows them. |
 | `netlify/functions/flight.js` | Looks up takeoff and landing times from the airline, flight number and date. Needs a flight-data key in Netlify, otherwise people type the times. |
+| `js/3-upgrades/44-short-share-links.js` | Makes the link you send very short and opens it straight on the finished trip board. |
+| `netlify/functions/share.js` | The server part for short links: saves a trip under a short code and gives it back when someone opens the link. Uses the same database as the ratings. |
 | `js/3-upgrades/43-remember-choices.js` | Remembers your trip choices in this browser, so a reload or a closed tab does not wipe them. |
 | `js/3-upgrades/37-lodging-explorer.js` | Also holds the 'Show live hotel prices' button and the hotel cards on mountain and booking pages. |
 

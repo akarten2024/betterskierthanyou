@@ -27,7 +27,8 @@ function bkFlAll(){return false}
 function legText(l){return l.no?(l.al&&l.al!=="XX"?alName(l.al)+" "+l.no:"Flight "+l.no):(l.al&&l.al!=="XX"?alName(l.al):"")}
 
 /* ---------- share link ---------- */
-function bkShareStr(){var r=rsAct();if(!rsHas(r))return"";var o={l:[r.lodge,r.ln,r.lu],t:[r.to.al,r.to.no,r.to.tm,r.to.ar,r.to.nd],b:[r.bk.al,r.bk.no,r.bk.tm,r.bk.ar,r.bk.nd],c:r.fc,e:r.fe,f:r.fu};return"&k=BK2-"+b64e(o)}
+function shareUrl(u){try{var x=new URL(u);if(/(^|\.)airbnb\.[a-z.]+$/.test(x.hostname)&&/^\/rooms\/\d+/.test(x.pathname))return x.origin+x.pathname}catch(e){}return u}
+function bkShareStr(){var r=rsAct();if(!rsHas(r))return"";var o={l:[r.lodge,r.ln,shareUrl(r.lu)],t:[r.to.al,r.to.no,r.to.tm,r.to.ar,r.to.nd],b:[r.bk.al,r.bk.no,r.bk.tm,r.bk.ar,r.bk.nd],c:r.fc,e:r.fe,f:r.fu};return"&k=BK2-"+b64e(o)}
 function bkShareLoad(raw){S.shareRs=null;var m=String(raw).match(/[#?&]k=BK2-([A-Za-z0-9+\/=]+)/);if(!m)return;var o;try{o=b64d(m[1])}catch(e){return}
 if(!o||typeof o!=="object")return;var a=function(x,n){return Array.isArray(x)?x:[]},l=a(o.l),t=a(o.t),b=a(o.b);
 var r=rsClean({lodge:l[0],ln:l[1],lu:l[2],to:{al:t[0],no:t[1],tm:t[2],ar:t[3],nd:t[4]},bk:{al:b[0],no:b[1],tm:b[2],ar:b[3],nd:b[4]},fc:o.c,fe:o.e,fu:o.f});if(rsHas(r))S.shareRs=r}

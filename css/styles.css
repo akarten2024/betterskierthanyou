@@ -630,3 +630,4 @@ body.pp-on{background:#fff!important;color:#000!important}
 .legrow{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
 .legrow .txt,.legrow select{width:100%;box-sizing:border-box}
 .rsvl{color:inherit;text-decoration:underline;text-decoration-color:var(--blue);text-underline-offset:4px}.rsvl:hover{color:var(--blue)}
+#opening{position:fixed;inset:0;z-index:99999;background:var(--bg,#0b1220);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}#opening .openbox{max-width:420px}#opening .openbox b{display:block;font-size:1.2rem;margin-bottom:10px}#opening .openbox p{margin:0 0 16px;color:var(--muted)}
