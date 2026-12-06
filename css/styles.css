@@ -618,3 +618,6 @@ body.pp-on{background:#fff!important;color:#000!important}
 .rsvgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .rsv{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--card);display:flex;flex-direction:column;gap:8px}
 .rsvt{font-size:1.1rem}
+.legtm{margin:6px 0 0}.legtm .txt{max-width:180px}
+.legall{display:flex;gap:8px;align-items:center;margin:2px 0 6px}
+.bdv{margin:0 0 10px}
