@@ -605,12 +605,16 @@ body.pp-on{background:#fff!important;color:#000!important}
 .lodimg{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:8px;background:var(--soft);display:block}
 .lodby{font-size:.7rem;margin-top:-2px}
 
-/* booked reservations */
-.bkref{display:none;margin-top:10px;padding:12px;border:1px dashed var(--line);border-radius:10px;background:var(--soft)}
-.bki.done .bkref{display:block}
-.bkref .f{margin:0 0 8px}
+/* reservations (lodging total, flights there and back) */
+.resb{margin-top:10px;padding:12px;border:1px dashed var(--line);border-radius:10px;background:var(--soft)}
+.resb .f{margin:0 0 8px}
+.resb details{margin-top:6px}.resb summary{cursor:pointer;color:var(--blue)}
+.leg{margin:0 0 10px}.leg>b{display:block;margin-bottom:4px;font-size:.9rem}
+.legrow{display:grid;grid-template-columns:minmax(130px,1.4fr) minmax(90px,.8fr) minmax(90px,.8fr);gap:8px}
+.legrow .txt{margin:0;min-width:0}
+@media (max-width:480px){.legrow{grid-template-columns:1fr 1fr}.legrow select{grid-column:1/-1}}
+.bkres{display:block;margin-top:6px}
 .rsvcard{border-color:var(--good)}
 .rsvgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .rsv{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--card);display:flex;flex-direction:column;gap:8px}
 .rsvt{font-size:1.1rem}
-.bkhint{margin:12px 0 0}

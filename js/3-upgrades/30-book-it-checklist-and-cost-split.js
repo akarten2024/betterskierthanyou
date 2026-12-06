@@ -292,4 +292,3 @@ if(d.vi){var V2=S.vote,n=+d.n;if(d.vi==="d")V2.dates[n][+d.f]=t.value;else V2.mt
 if(t.id==="vt-in"){S.vote.tally=t.value;LS.set(VK,{code:S.vote.code,tally:t.value});$("vt-out").innerHTML=tallyHTML()}});
 (function(o){go=function(v,sub){o(v,sub);if(v==="vote")$("votebox").innerHTML=voteHTML();document.body.classList.toggle("pp-on",S.view==="plan"&&S.sub.plan==="book"&&!!S.trip.picked)}})(go);
 (function(o){draw=function(t){o(t);if(t==="book")bkAfter()}})(draw);
-try{loadLink()}catch(e){}
