@@ -6,11 +6,15 @@ Ski trip cost planner with a mascot (Pip). Static site plus two Netlify function
 
     index.html          page markup only
     css/styles.css      all styles
-    js/NN-*.js          app code, loaded in numeric order (plain scripts, shared globals)
-    js/data-*.js        large data tables (map paths, place coordinates, resort URLs, quick facts)
-    js/99-start.js      starts the app; must load last
+    js/0-data/          big data tables
+    js/1-foundation/    helpers, mountain list, cost math
+    js/2-original-features/  first version of each page
+    js/3-upgrades/      newer versions that take over
+    js/4-start/         starts the app; must load last
     images/             photos used on the home page
     netlify/functions/  backend: pip.js (AI chat), rate.js (ratings), mtnames.json
+
+See FILE-GUIDE.md for every file in plain English.
 
 ## Run locally
 

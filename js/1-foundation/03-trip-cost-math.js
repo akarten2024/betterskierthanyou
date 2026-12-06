@@ -1,0 +1,46 @@
+/* WHAT THIS FILE DOES: The math: flight distance, peak dates, and the total cost of a trip. */
+/* ===== trip calc ===== */
+var AC={ATL:[33.64,-84.43],AUS:[30.19,-97.67],BOS:[42.36,-71.01],BWI:[39.18,-76.67],CLT:[35.21,-80.94],CMH:[39.99,-82.89],CVG:[39.05,-84.66],DAL:[32.85,-96.85],DCA:[38.85,-77.04],DEN:[39.86,-104.67],DFW:[32.9,-97.04],DTW:[42.21,-83.35],EWR:[40.69,-74.17],FLL:[26.07,-80.15],HOU:[29.65,-95.28],IAD:[38.95,-77.46],IAH:[29.98,-95.34],IND:[39.72,-86.29],JFK:[40.64,-73.78],LAS:[36.08,-115.15],LAX:[33.94,-118.41],LGA:[40.78,-73.87],MCI:[39.3,-94.71],MCO:[28.43,-81.31],MDW:[41.79,-87.75],MEM:[35.04,-89.98],MIA:[25.79,-80.29],MKE:[42.95,-87.9],MSP:[44.88,-93.22],MSY:[29.99,-90.26],NSH:[36.12,-86.68],OAK:[37.72,-122.22],OKC:[35.39,-97.6],ORD:[41.98,-87.9],PDX:[45.59,-122.6],PHL:[39.87,-75.24],PHX:[33.43,-112.01],PIT:[40.49,-80.23],RDU:[35.88,-78.79],SAN:[32.73,-117.19],SAT:[29.53,-98.47],SEA:[47.45,-122.31],SFO:[37.62,-122.38],SJC:[37.36,-121.93],SLC:[40.79,-111.98],SMF:[38.7,-121.59],STL:[38.75,-90.37],TPA:[27.98,-82.53],YEG:[53.31,-113.58],YUL:[45.47,-73.74],YVR:[49.19,-123.18],YYC:[51.11,-114.02],YYZ:[43.68,-79.63],EGE:[39.64,-106.92],ASE:[39.22,-106.87],HDN:[40.48,-107.22],TEX:[37.95,-107.91],GUC:[38.53,-106.93],JAC:[43.61,-110.74],BZN:[45.78,-111.15],RNO:[39.5,-119.77],MMH:[37.62,-118.84],SUN:[43.5,-114.3],BTV:[44.47,-73.15],BOI:[43.56,-116.22],ABQ:[35.04,-106.61],MHT:[42.93,-71.44],PWM:[43.65,-70.31],ALB:[42.75,-73.8],YQB:[46.79,-71.39],ANC:[61.17,-150]};
+function gcmi(p,q){var r=Math.PI/180,dl=(q[0]-p[0])*r,dn=(q[1]-p[1])*r,x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(p[0]*r)*Math.cos(q[0]*r)*Math.sin(dn/2)*Math.sin(dn/2);return Math.round(3959*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x)))}
+function flightInfo(o,M){var org=originOf(o.from),dst=DA[M.n]||DS[M.s]||"";if(!org||!AC[dst])return null;var p=(o.trav===1&&org.ap&&AC[org.ap])?AC[org.ap]:[org.lat,org.lon];if(!p||p[0]==null)return null;return{code:org.ap||org.name,from:org.name,dest:dst,mi:gcmi(p,AC[dst])}}
+function pdate(s){var p=(s||"").split("-");return p.length===3&&p[0]?new Date(+p[0],+p[1]-1,+p[2]):null}
+function nthMon(y,m,n){var d=new Date(y,m,1);while(d.getDay()!==1)d.setDate(d.getDate()+1);d.setDate(d.getDate()+7*(n-1));return d}
+function peak(arr,dep){var a=pdate(arr),b=pdate(dep||arr);if(!a||!b||b<a)return null;var W=[];for(var y=a.getFullYear()-1;y<=b.getFullYear();y++){W.push(["Christmas and New Year",new Date(y,11,20),new Date(y+1,0,3),1.35]);var m=nthMon(y,0,3);W.push(["MLK weekend",new Date(y,0,m.getDate()-3),m,1.2]);var p=nthMon(y,1,3);W.push(["Presidents’ Day week",new Date(y,1,p.getDate()-3),new Date(y,1,p.getDate()+3),1.3])}
+for(var i=0;i<W.length;i++)if(a<=W[i][2]&&b>=W[i][1])return{lbl:W[i][0],f:W[i][3]};return null}
+function fmtd(s){var d=pdate(s);return d?d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"}):""}
+function indiv(c){var N=c.n;c.it=c.it.map(function(x){return[x[0],x[1],x[2]/N,x[3],x[4],x[5]]});c.tot/=N;c.mv=c.mv.map(function(m){return[m[0],m[1],m[2]/N]});c.sv/=N;return c}
+function tcalc(o){var M=o.m,td=Math.max(o.stay||o.days,1),d=Math.min(o.days,td),a=o.solo?1:o.people,k=o.solo?0:o.kids,kf=Math.min(k,o.kf||0),n=a+k,base=M.$,L=clamp(base/150,.6,1.7),mult=[1,.8,.62][o.ticket],cars=Math.ceil(n/4),pk=peak(o.arr,o.dep),tp=base*mult*(pk?1.2:1)*(o.beg?.7:1);
+var oc=ownCov(M,d),cd=oc?oc.cd:0,hc=oc?Math.min(a,oc.e.h||1):0,full=!!oc&&cd>=d&&hc>=a&&k===0;
+var dpd=!!oc&&(oc.e.k==="epicday"||oc.e.k==="ikons"),tix=hc*Math.max(0,d-cd)*tp*(oc&&oc.half?.5:1)+(a-hc)*tp*d+(k-kf)*tp*.6*d+(dpd?hc*(oc.paid||0):0),tnote="",tlabel="Lift tickets";
+if(oc){var nm=oc.e.n+(oc.e.day?" ("+oc.e.n2+" days)":"");tlabel="Your "+oc.e.nm;tnote=(cd>=d?"Covers all "+d+" days":"Covers "+cd+" of "+d+" days, rest at tickets")+(dpd?" · "+oc.e.n+"-day pass "+D(oc.paid)+" each, included in this total"+(oc.e.n>d?" · you ski "+d+" day"+(d>1?"s":"")+", so a shorter pass may cost less":""):" · pass cost "+D(oc.paid)+" already paid")+(hc<a?" · covers "+hc+" of "+a+" adults":"")+(k?" · kids need tickets":"")}
+else{var sg=passSignal(M);if(sg)tnote=sg;if(k)tlabel="Lift tickets (kids about 60%)"}
+var pf=pk?pk.f:1,fi=flightInfo(o,M),mi=fi?(o.trav===1?fi.mi:Math.max(10,Math.round(fi.mi*1.2))):o.miles,fare=(110+.11*mi)*(pk?Math.min(pf,1.25):1);
+if(kf&&!oc)tnote=(tnote?tnote+" · ":"")+kf+" kid"+(kf>1?"s":"")+" 5 and under ski free (assumed)";
+if(o.beg&&!oc)tnote=(tnote?tnote+" · ":"")+"Beginner-area ticket assumed at 30% off (confirm the mountain offers one)";
+if(pk&&!full)tnote=(tnote?tnote+" · ":"")+"+20% peak pricing assumed ("+pk.lbl+")";
+var nights=o.lodge&&td>1?td-1:0,rate=(o.lodge===2?240:(o.lm?85:115))*L*pf,pr=o.lodge===2?2:4,sh=o.solo?clamp(o.share||1,1,pr):0,rooms=o.lodge===2?Math.ceil(n/2):Math.ceil(n/4),lodging=o.solo?nights*rate/sh:nights*rooms*rate;
+var noFly=o.trav===1&&!fi,trv=noFly?0:(o.trav===1?n*fare+(o.rc===0?0:55*td*cars)+(o.sh?80*n:0):mi*2*.25*cars+18*td*cars),tnote2=noFly?"Add your airport to estimate flights":!fi?"About "+mi.toLocaleString()+" mi each way. Add your home airport in step 1 for a better estimate.":(o.trav===1?fi.code+" to "+fi.dest+" · about "+mi.toLocaleString()+" mi each way · est. "+D(fare)+" per person round trip"+(o.rc===0?"":", plus rental car")+(o.sh?", plus airport shuttle":""):"About "+mi.toLocaleString()+" road miles each way from "+fi.from);
+var food=(o.lunch?20:45)*td*n,bag=o.trav===1&&o.gear===0?100*n:0,gear=[bag,[40,55,80][o.rp==null?1:o.rp]*d*n,500*a+300*k][o.gear],les=o.lesson?125*clamp(L,.8,1.4)*n:0,hid=15*d*cars*L+8*d*n;
+var it=[["<i class=ic-ticket></i>",tlabel,tix,tnote,'<a class="tl" href="'+esc(turl(M))+'" target="_blank" rel="noopener">Check live prices at '+esc(M.n)+' ↗</a>'],["<i class=ic-bed></i>","Lodging",lodging,nights?(o.solo?"Your share: room split "+sh+" way"+(sh>1?"s":"")+(o.share>pr?" (rooms fit "+pr+" at most)":""):(n>1?"Your share: rooms split across "+n+" people":"")):""],[o.trav===1?"<i class=ic-plane></i>":"<i class=ic-car></i>",o.trav===1?"Flights"+(o.rc===0?"":" and rental car")+(o.sh?(o.rc===0?" and airport shuttle":", airport shuttle"):""):"Gas and driving",trv,tnote2,"",noFly],["<i class=ic-fork></i>","Food",food],["<i class=ic-ski></i>","Gear",gear,bag?"Checked ski or board bag: about $50 each way for "+n+" traveler"+(n>1?"s":""):""]];
+if(les)it.push(["<i class=ic-grad></i>","Group lessons",les]);it.push(["<i class=ic-park></i>","Parking, tips and extras",hid]);
+var tot=it.reduce(function(s,x){return s+x[2]},0),mv=[];
+if(!full&&o.ticket<2&&tix>0)mv.push(["<i class=ic-ticket></i>","Buy midweek tickets online, ahead",(mult-.62)*base*(tix/Math.max(tp,1))]);
+if(!oc&&M.p!=="-"&&a>0&&tix/n>PASSP[M.p])mv.push(["<i class=ic-ticket></i>","A "+plab(M)+" Pass costs less than these tickets",tix-PASSP[M.p]*a]);
+if(!o.lunch)mv.push(["<i class=ic-fork></i>","Pack your own lunch",25*d*n]);
+if(o.lodge===2)mv.push(["<i class=ic-bed></i>","Split a condo or budget motel",o.solo?lodging-nights*115*L*pf/Math.max(1,Math.min(o.share||1,4)):lodging-nights*Math.ceil(n/4)*115*L]);
+if(o.gear===2&&d<=3)mv.push(["<i class=ic-tag></i>","Rent instead of buying for a short trip",500*a+300*k-55*d*n]);
+if(o.trav===1&&fi&&mi<700)mv.push(["<i class=ic-car></i>","Driving may beat flying at this distance",trv-(mi*2*.25*cars+18*td*cars)]);
+if(pk)mv.push(["<i class=ic-gift></i>","Shift your dates away from "+pk.lbl,(lodging-lodging/pf)+(o.trav===1?n*(fare-fare/Math.min(pf,1.25)):0)]);
+mv=mv.filter(function(m){return m[2]>0});
+return{pk:pk,fi:fi,mi:mi,td:td,nights:nights,it:it,tot:tot,n:n,mv:mv,sv:mv.reduce(function(s,m){return s+m[2]},0),cov:full,d:d,rate:rate,rooms:rooms,cars:cars,fare:fare,tp:tp,L:L,nl:k,a:a,sh:sh}}
+function tsettings(m){var s=S.trip;return{m:m,solo:s.solo,share:s.share,from:s.from,arr:s.arr,dep:s.dep,stay:s.stay,days:s.days,people:s.people,kids:s.kids,trav:s.trav,miles:s.miles,tp:s.tp,ticket:s.ticket,lodge:s.lodge,gear:s.gear,lunch:s.lunch,lesson:s.lesson,kf:s.kf,lm:s.lm,rp:s.rp,beg:s.beg,rc:s.rc,sh:s.sh}}
+var LAST="";
+function itin(M,c,o){var td=Math.max(o.stay||o.days,1),sd=Math.min(o.days,td),l=[];function dl(i){return o.arr?" ("+fmtd(addDays(o.arr,i-1))+")":""}
+if(td===1)return[(o.trav?"Fly in early and pick up the car.":"Drive up early.")+" Buy tickets online ahead"+(o.lunch?" and pack lunch.":"."),"Ski first chair to last, with a break for lunch"+(o.lunch?" from your pack.":" at the mountain."),(o.trav?"Return the car and fly home.":"Head home before traffic builds.")];
+var st=td>sd?2:1,k=0;
+for(var i=1;i<=td;i++){var t;
+if(i===1&&td>sd)t=(o.trav?"Fly in and pick up the car":"Drive up")+", check in, and sort tickets and rentals.";
+else if(i>=st&&i<st+sd){k++;t=(i===1?(o.trav?"Fly in, pick up the car, ":"Drive up, ")+"sort tickets and rentals, then ski a half day.":i===td&&td===sd?"Ski the morning, check out, and "+(o.trav?"return the car and fly home.":"head home before the road crowds."):"Ski day "+k+" of "+sd+": first chair, "+(o.lunch?"packed lunch on the hill":"lunch at the mountain")+", après nearby."+(o.lesson&&k===2?" Book the group lesson this morning.":""))}
+else if(i===td)t="Check out and "+(o.trav?"return the car and fly home.":"head home before the road crowds.");
+else t="Rest day: explore the town, or ski a half day if you still have energy.";
+l.push("Day "+i+dl(i)+": "+t)}return l}

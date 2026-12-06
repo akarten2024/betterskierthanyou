@@ -1,0 +1,94 @@
+# File guide (plain English)
+
+Open `index.html` in a browser to see the site. It loads every file below in the order listed. **Order matters**, so please don't reorder the `<script>` lines in `index.html`.
+
+## Top level
+
+| File or folder | What it is |
+|---|---|
+| `index.html` | The page skeleton: header, footer, and the list of files to load. |
+| `css/styles.css` | How everything looks: colors, fonts, spacing, phone layout. |
+| `images/` | Photos used on the home page. |
+| `js/` | All the site's behavior. Explained below. |
+| `netlify/functions/` | The 'backend' that runs on Netlify: `pip.js` (Pip's AI answers), `rate.js` (star ratings), `mtnames.json` (the list of valid mountain names). |
+| `netlify.toml` | Tells Netlify where the backend files are. |
+| `CLAUDE.md` | Notes for Claude about how the project works. |
+| `README.md` | Short technical overview. |
+
+## The `js/` folder, in load order
+
+The numbers are the load order. The folders group files by purpose.
+
+**Why 'upgrades' exist:** the site was built in layers. Files in `3-upgrades` loaded later *replace or improve* pages from `2-original-features`. When you want to change a page, look in `3-upgrades` first.
+
+### `0-data/` (information tables, no logic)
+
+| File | What it does |
+|---|---|
+| `js/0-data/urls.js` | Official ticket-page web address for each resort. |
+| `js/0-data/map-shapes.js` | Outlines of states and provinces used to draw the maps. |
+| `js/0-data/places.js` | ZIP codes and cities with coordinates, used to measure distance to mountains. |
+| `js/0-data/mountain-facts.js` | Quick facts per mountain: acres, vertical drop, lifts, and so on. |
+
+### `1-foundation/` (tools and core data)
+
+| File | What it does |
+|---|---|
+| `js/1-foundation/01-basic-helpers.js` | Small tools every other file uses: safe text handling, saving to the browser, the Pip mascot drawing. |
+| `js/1-foundation/02-mountains-and-pass-rules.js` | The list of ski mountains (name, state, region, pass, ticket price) and the rules for which pass covers which mountain. |
+| `js/1-foundation/03-trip-cost-math.js` | The math: flight distance, peak dates, and the total cost of a trip. |
+
+### `2-original-features/` (the first version of each page)
+
+| File | What it does |
+|---|---|
+| `js/2-original-features/04-trip-planner-page.js` | The first version of the Trip planner page (pick mountain, see cost breakdown). |
+| `js/2-original-features/05-where-can-i-go-page.js` | The first version of the 'Where can I go?' page. |
+| `js/2-original-features/06-best-days-page.js` | The 'Best days to ski' page (crowds and prices by date). |
+| `js/2-original-features/07-map-page.js` | The map of ski areas. |
+| `js/2-original-features/08-save-and-share-trip.js` | Saving a trip and sharing it with a group. |
+| `js/2-original-features/09-pass-finder-quiz.js` | 'Not sure which pass to get?' quiz. |
+| `js/2-original-features/10-my-passes-and-compare.js` | Passes you own, and the compare-the-big-passes table. |
+| `js/2-original-features/11-rent-or-buy-page.js` | The 'Rent or buy?' gear page. |
+| `js/2-original-features/12-sizing-help.js` | Ski and boot sizing help. |
+| `js/2-original-features/13-my-season-tracker.js` | 'My season' page: log your ski days and see stats. |
+| `js/2-original-features/14-free-stuff-list.js` | The list of free stuff and discounts (kids free, beginner deals). |
+| `js/2-original-features/15-step-by-step-flow.js` | The Step 1, 2, 3 flow in the trip planner. |
+| `js/2-original-features/16-page-switching.js` | Decides which page is shown when you click around (the 'router'), plus the gear quiz. |
+| `js/2-original-features/17-free-deals-page.js` | The 'Free stuff and discounts' page. |
+| `js/2-original-features/18-book-your-trip-links.js` | 'Book your trip' links to hotels, flights and cars. This is also where affiliate links would go. |
+| `js/2-original-features/19-button-clicks.js` | Reacts to clicks and typing across the site (first batch). |
+| `js/2-original-features/20-dark-mode.js` | Light and dark theme switch. |
+| `js/2-original-features/21-pip-chat.js` | Pip the penguin's chat box. Talks to the Pip function in netlify/functions. |
+| `js/2-original-features/22-pip-welcome-tour.js` | The first-visit tour led by Pip. |
+| `js/2-original-features/23-setup-on-load.js` | Page setup: saved theme, fade-in animations, scroll effects. |
+| `js/2-original-features/24-home-search-bar.js` | The big search box and stats at the top of the home page. |
+| `js/2-original-features/25-mountain-pages.js` | A page for each mountain, plus the popular-mountains grid on the home page. |
+| `js/2-original-features/26-passes-page-clicks.js` | Clicks on the passes page. |
+
+### `3-upgrades/` (newer versions that take over)
+
+| File | What it does |
+|---|---|
+| `js/3-upgrades/27-trip-step-1-and-city-autocomplete.js` | Newer Trip planner Step 1: dates, who is going, city/ZIP autocomplete. Replaces the older version. |
+| `js/3-upgrades/28-about-privacy-contact-pages.js` | About, Privacy, Contact and 'How we estimate costs' pages, plus breadcrumbs and Start over. |
+| `js/3-upgrades/29-button-clicks-2.js` | Reacts to clicks (second batch): group size, kids, and similar. |
+| `js/3-upgrades/30-book-it-checklist-and-cost-split.js` | Newer 'Book it' page: checklist, packing, cost split, currency, share link. |
+| `js/3-upgrades/31-where-can-i-go-upgrade.js` | Newer 'Where can I go?' with filters and saved mountains. |
+| `js/3-upgrades/32-mountain-pages-upgrade.js` | Newer mountain pages: quick facts, cost for your group, getting there, where to stay. |
+| `js/3-upgrades/33-trip-summary-board.js` | One-page trip summary you can print or share. |
+| `js/3-upgrades/34-top-menu.js` | The top menu bar and its dropdowns. |
+| `js/3-upgrades/35-snow-check.js` | 'How much snow fell in the past 7 days?' tool on the home page. |
+| `js/3-upgrades/36-pip-snow-bubble.js` | Pip's speech bubble announcing a random resort's snowfall. |
+| `js/3-upgrades/37-lodging-explorer.js` | 'Where to stay and what it costs' by lodging type. |
+| `js/3-upgrades/38-mountain-ratings.js` | Pip rating and visitor star ratings for each mountain. Talks to the ratings function. |
+| `js/3-upgrades/39-booking-next-step-card.js` | 'Next up' card and 'Did you book it?' prompt. |
+| `js/3-upgrades/40-pass-picker-in-cost-breakdown.js` | Choose a pass inside the cost breakdown, including Epic/Ikon day passes. |
+| `js/3-upgrades/41-phone-bottom-tabs.js` | The tab bar at the bottom on phones. |
+
+### `4-start/` (runs last)
+
+| File | What it does |
+|---|---|
+| `js/4-start/99-start-the-app.js` | Last file to load. Shows the home page and starts the welcome tour. |
+
