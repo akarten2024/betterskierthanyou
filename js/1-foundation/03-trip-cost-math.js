@@ -8,7 +8,7 @@ function nthMon(y,m,n){var d=new Date(y,m,1);while(d.getDay()!==1)d.setDate(d.ge
 function peak(arr,dep){var a=pdate(arr),b=pdate(dep||arr);if(!a||!b||b<a)return null;var W=[];for(var y=a.getFullYear()-1;y<=b.getFullYear();y++){W.push(["Christmas and New Year",new Date(y,11,20),new Date(y+1,0,3),1.35]);var m=nthMon(y,0,3);W.push(["MLK weekend",new Date(y,0,m.getDate()-3),m,1.2]);var p=nthMon(y,1,3);W.push(["Presidents’ Day week",new Date(y,1,p.getDate()-3),new Date(y,1,p.getDate()+3),1.3])}
 for(var i=0;i<W.length;i++)if(a<=W[i][2]&&b>=W[i][1])return{lbl:W[i][0],f:W[i][3]};return null}
 function fmtd(s){var d=pdate(s);return d?d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"}):""}
-function indiv(c){var N=c.n;c.it=c.it.map(function(x){return[x[0],x[1],x[2]/N,x[3],x[4],x[5]]});c.tot/=N;c.mv=c.mv.map(function(m){return[m[0],m[1],m[2]/N]});c.sv/=N;return c}
+function indiv(c){var N=c.n;c.it=c.it.map(function(x){return[x[0],x[1],x[2]/N,x[3],x[4],x[5],x[6]]});c.tot/=N;c.mv=c.mv.map(function(m){return[m[0],m[1],m[2]/N]});c.sv/=N;return c}
 function tcalc(o){var M=o.m,td=Math.max(o.stay||o.days,1),d=Math.min(o.days,td),a=o.solo?1:o.people,k=o.solo?0:o.kids,kf=Math.min(k,o.kf||0),n=a+k,base=M.$,L=clamp(base/150,.6,1.7),mult=[1,.8,.62][o.ticket],cars=Math.ceil(n/4),pk=peak(o.arr,o.dep),tp=base*mult*(pk?1.2:1)*(o.beg?.7:1);
 var oc=ownCov(M,d),cd=oc?oc.cd:0,hc=oc?Math.min(a,oc.e.h||1):0,full=!!oc&&cd>=d&&hc>=a&&k===0;
 var dpd=!!oc&&(oc.e.k==="epicday"||oc.e.k==="ikons"),tix=hc*Math.max(0,d-cd)*tp*(oc&&oc.half?.5:1)+(a-hc)*tp*d+(k-kf)*tp*.6*d+(dpd?hc*(oc.paid||0):0),tnote="",tlabel="Lift tickets";
@@ -19,9 +19,12 @@ if(kf&&!oc)tnote=(tnote?tnote+" · ":"")+kf+" kid"+(kf>1?"s":"")+" 5 and under s
 if(o.beg&&!oc)tnote=(tnote?tnote+" · ":"")+"Beginner-area ticket assumed at 30% off (confirm the mountain offers one)";
 if(pk&&!full)tnote=(tnote?tnote+" · ":"")+"+20% peak pricing assumed ("+pk.lbl+")";
 var nights=o.lodge&&td>1?td-1:0,rate=(o.lodge===2?240:(o.lm?85:115))*L*pf,pr=o.lodge===2?2:4,sh=o.solo?clamp(o.share||1,1,pr):0,rooms=o.lodge===2?Math.ceil(n/2):Math.ceil(n/4),lodging=o.solo?nights*rate/sh:nights*rooms*rate;
+var bko=o.bk||{},bkL=!!bko.lodge;if(bkL)lodging=o.solo?bko.lodge/Math.max(1,sh):bko.lodge;
 var noFly=o.trav===1&&!fi,trv=noFly?0:(o.trav===1?n*fare+(o.rc===0?0:55*td*cars)+(o.sh?80*n:0):mi*2*.25*cars+18*td*cars),tnote2=noFly?"Add your airport to estimate flights":!fi?"About "+mi.toLocaleString()+" mi each way. Add your home airport in step 1 for a better estimate.":(o.trav===1?fi.code+" to "+fi.dest+" · about "+mi.toLocaleString()+" mi each way · est. "+D(fare)+" per person round trip"+(o.rc===0?"":", plus rental car")+(o.sh?", plus airport shuttle":""):"About "+mi.toLocaleString()+" road miles each way from "+fi.from);
+var bkF=!!bko.flt&&o.trav===1;if(bkF){trv=n*bko.flt+(o.rc===0?0:55*td*cars)+(o.sh?80*n:0);noFly=false;tnote2="Booked: "+D(bko.flt)+" per person"+(o.rc===0?"":", plus rental car estimate")+(o.sh?", plus airport shuttle estimate":"")}
 var food=(o.lunch?20:45)*td*n,bag=o.trav===1&&o.gear===0?100*n:0,gear=[bag,[40,55,80][o.rp==null?1:o.rp]*d*n,500*a+300*k][o.gear],les=o.lesson?125*clamp(L,.8,1.4)*n:0,hid=15*d*cars*L+8*d*n;
 var it=[["<i class=ic-ticket></i>",tlabel,tix,tnote,'<a class="tl" href="'+esc(turl(M))+'" target="_blank" rel="noopener">Check live prices at '+esc(M.n)+' ↗</a>'],["<i class=ic-bed></i>","Lodging",lodging,nights?(o.solo?"Your share: room split "+sh+" way"+(sh>1?"s":"")+(o.share>pr?" (rooms fit "+pr+" at most)":""):(n>1?"Your share: rooms split across "+n+" people":"")):""],[o.trav===1?"<i class=ic-plane></i>":"<i class=ic-car></i>",o.trav===1?"Flights"+(o.rc===0?"":" and rental car")+(o.sh?(o.rc===0?" and airport shuttle":", airport shuttle"):""):"Gas and driving",trv,tnote2,"",noFly],["<i class=ic-fork></i>","Food",food],["<i class=ic-ski></i>","Gear",gear,bag?"Checked ski or board bag: about $50 each way for "+n+" traveler"+(n>1?"s":""):""]];
+if(bkL){it[1][3]="Booked: "+D(bko.lodge)+" total"+(o.solo&&sh>1?", your share of "+sh:"");it[1][6]=1}if(bkF)it[2][6]=1;
 if(les)it.push(["<i class=ic-grad></i>","Group lessons",les]);it.push(["<i class=ic-park></i>","Parking, tips and extras",hid]);
 var tot=it.reduce(function(s,x){return s+x[2]},0),mv=[];
 if(!full&&o.ticket<2&&tix>0)mv.push(["<i class=ic-ticket></i>","Buy midweek tickets online, ahead",(mult-.62)*base*(tix/Math.max(tp,1))]);
@@ -31,9 +34,9 @@ if(o.lodge===2)mv.push(["<i class=ic-bed></i>","Split a condo or budget motel",o
 if(o.gear===2&&d<=3)mv.push(["<i class=ic-tag></i>","Rent instead of buying for a short trip",500*a+300*k-55*d*n]);
 if(o.trav===1&&fi&&mi<700)mv.push(["<i class=ic-car></i>","Driving may beat flying at this distance",trv-(mi*2*.25*cars+18*td*cars)]);
 if(pk)mv.push(["<i class=ic-gift></i>","Shift your dates away from "+pk.lbl,(lodging-lodging/pf)+(o.trav===1?n*(fare-fare/Math.min(pf,1.25)):0)]);
-mv=mv.filter(function(m){return m[2]>0});
-return{pk:pk,fi:fi,mi:mi,td:td,nights:nights,it:it,tot:tot,n:n,mv:mv,sv:mv.reduce(function(s,m){return s+m[2]},0),cov:full,d:d,rate:rate,rooms:rooms,cars:cars,fare:fare,tp:tp,L:L,nl:k,a:a,sh:sh}}
-function tsettings(m){var s=S.trip;return{m:m,solo:s.solo,share:s.share,from:s.from,arr:s.arr,dep:s.dep,stay:s.stay,days:s.days,people:s.people,kids:s.kids,trav:s.trav,miles:s.miles,tp:s.tp,ticket:s.ticket,lodge:s.lodge,gear:s.gear,lunch:s.lunch,lesson:s.lesson,kf:s.kf,lm:s.lm,rp:s.rp,beg:s.beg,rc:s.rc,sh:s.sh}}
+mv=mv.filter(function(m){return m[2]>0});if(bkL||bkF)mv=mv.filter(function(m){return!/^Shift your dates|^Split a condo/.test(m[1])});if(bkF)mv=mv.filter(function(m){return!/^Driving may beat/.test(m[1])});
+return{bkL:bkL,bkF:bkF,pk:pk,fi:fi,mi:mi,td:td,nights:nights,it:it,tot:tot,n:n,mv:mv,sv:mv.reduce(function(s,m){return s+m[2]},0),cov:full,d:d,rate:rate,rooms:rooms,cars:cars,fare:fare,tp:tp,L:L,nl:k,a:a,sh:sh}}
+function tsettings(m){var s=S.trip;return{m:m,solo:s.solo,share:s.share,from:s.from,arr:s.arr,dep:s.dep,stay:s.stay,days:s.days,people:s.people,kids:s.kids,trav:s.trav,miles:s.miles,tp:s.tp,ticket:s.ticket,lodge:s.lodge,gear:s.gear,lunch:s.lunch,lesson:s.lesson,kf:s.kf,lm:s.lm,rp:s.rp,beg:s.beg,rc:s.rc,sh:s.sh,bk:(typeof bkOver==="function"?bkOver(m):null)}}
 var LAST="";
 function itin(M,c,o){var td=Math.max(o.stay||o.days,1),sd=Math.min(o.days,td),l=[];function dl(i){return o.arr?" ("+fmtd(addDays(o.arr,i-1))+")":""}
 if(td===1)return[(o.trav?"Fly in early and pick up the car.":"Drive up early.")+" Buy tickets online ahead"+(o.lunch?" and pack lunch.":"."),"Ski first chair to last, with a break for lunch"+(o.lunch?" from your pack.":" at the mountain."),(o.trav?"Return the car and fly home.":"Head home before traffic builds.")];
