@@ -27,6 +27,7 @@ BetterSkierThanYou: a ski-trip cost planner with a penguin mascot, Pip. It is a 
 **Backend (`netlify/functions/`).**
 - `pip.js` answers Pip's questions. It uses Gemini if `GEMINI_API_KEY` is set, otherwise Claude, with a per-IP limit that resets on cold start. The Pip persona and style rules are the `RULES` string, and the client side is in `js/2-original-features/21-pip-chat.js`.
 - `rate.js` stores mountain ratings in Upstash Redis. It validates the mountain name against `mtnames.json`, which must contain every mountain name in `MT`. Add new mountains there too.
+- `lodging.js` returns live hotel prices near a mountain (Amadeus, env `AMADEUS_CLIENT_ID`/`AMADEUS_CLIENT_SECRET`) and optional photos (Google Places, env `GOOGLE_PLACES_API_KEY`). Amadeus' free self-service API was shut down in July 2026, so it needs working enterprise credentials; the provider call is isolated in `searchHotels()` so it can be swapped. The page side is in `js/3-upgrades/37-lodging-explorer.js` and falls back to estimates and search links on any error. Airbnb has no public API, so there are no Airbnb listings.
 - External calls from the browser go to Open-Meteo (snowfall) and these functions. Booking and ticket links are plain outbound links, with an empty affiliate template hook in `js/2-original-features/18-book-your-trip-links.js`.
 
 ## Testing a change

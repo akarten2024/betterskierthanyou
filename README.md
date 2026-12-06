@@ -25,6 +25,7 @@ Serve the folder over http (opening index.html directly also works, but the func
 ## Environment variables (Netlify > Site configuration > Environment variables)
 
 - `GEMINI_API_KEY` or `ANTHROPIC_API_KEY` for Pip
+- `AMADEUS_CLIENT_ID`, `AMADEUS_CLIENT_SECRET` for live hotel prices (optional `AMADEUS_HOST`); `GOOGLE_PLACES_API_KEY` for hotel photos
 - `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` for ratings
 
 Never put keys in the code.

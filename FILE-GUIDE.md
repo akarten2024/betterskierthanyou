@@ -92,3 +92,12 @@ The numbers are the load order. The folders group files by purpose.
 |---|---|
 | `js/4-start/99-start-the-app.js` | Last file to load. Shows the home page and starts the welcome tour. |
 
+
+## Live hotel prices and photos (added later)
+
+| File | What it does |
+|---|---|
+| `netlify/functions/lodging.js` | Looks up real hotels and prices near a mountain (Amadeus) and, if a Google Places key is set, a photo of each hotel. Not on the Airbnb site: Airbnb does not allow this. |
+| `js/3-upgrades/37-lodging-explorer.js` | Also holds the 'Show live hotel prices' button and the hotel cards on mountain and booking pages. |
+
+Netlify settings it reads: `AMADEUS_CLIENT_ID`, `AMADEUS_CLIENT_SECRET` (prices), `GOOGLE_PLACES_API_KEY` (photos, optional). With none set, the site shows its normal estimates and search links.
