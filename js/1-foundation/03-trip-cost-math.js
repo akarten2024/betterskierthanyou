@@ -8,7 +8,7 @@ function nthMon(y,m,n){var d=new Date(y,m,1);while(d.getDay()!==1)d.setDate(d.ge
 function peak(arr,dep){var a=pdate(arr),b=pdate(dep||arr);if(!a||!b||b<a)return null;var W=[];for(var y=a.getFullYear()-1;y<=b.getFullYear();y++){W.push(["Christmas and New Year",new Date(y,11,20),new Date(y+1,0,3),1.35]);var m=nthMon(y,0,3);W.push(["MLK weekend",new Date(y,0,m.getDate()-3),m,1.2]);var p=nthMon(y,1,3);W.push(["Presidents’ Day week",new Date(y,1,p.getDate()-3),new Date(y,1,p.getDate()+3),1.3])}
 for(var i=0;i<W.length;i++)if(a<=W[i][2]&&b>=W[i][1])return{lbl:W[i][0],f:W[i][3]};return null}
 function fmtd(s){var d=pdate(s);return d?d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"}):""}
-function indiv(c){var N=c.n;c.it=c.it.map(function(x){return[x[0],x[1],x[2]/N,x[3],x[4],x[5],x[6]]});c.tot/=N;c.mv=c.mv.map(function(m){return[m[0],m[1],m[2]/N]});c.sv/=N;return c}
+function indiv(c){var N=c.n;c.px=(c.px||0)/N;c.it=c.it.map(function(x){return[x[0],x[1],x[2]/N,x[3],x[4],x[5],x[6]]});c.tot/=N;c.mv=c.mv.map(function(m){return[m[0],m[1],m[2]/N]});c.sv/=N;return c}
 function tcalc(o){var M=o.m,td=Math.max(o.stay||o.days,1),d=Math.min(o.days,td),a=o.solo?1:o.people,k=o.solo?0:o.kids,kf=Math.min(k,o.kf||0),n=a+k,base=M.$,L=clamp(base/150,.6,1.7),mult=[1,.8,.62][o.ticket],cars=Math.ceil(n/4),pk=peak(o.arr,o.dep),tp=base*mult*(pk?1.2:1)*(o.beg?.7:1);
 var oc=ownCov(M,d),cd=oc?oc.cd:0,hc=oc?Math.min(a,oc.e.h||1):0,full=!!oc&&cd>=d&&hc>=a&&k===0;
 var dpd=!!oc&&(oc.e.k==="epicday"||oc.e.k==="ikons"),tix=hc*Math.max(0,d-cd)*tp*(oc&&oc.half?.5:1)+(a-hc)*tp*d+(k-kf)*tp*.6*d+(dpd?hc*(oc.paid||0):0),tnote="",tlabel="Lift tickets";
@@ -35,7 +35,7 @@ if(o.gear===2&&d<=3)mv.push(["<i class=ic-tag></i>","Rent instead of buying for 
 if(o.trav===1&&fi&&mi<700)mv.push(["<i class=ic-car></i>","Driving may beat flying at this distance",trv-(mi*2*.25*cars+18*td*cars)]);
 if(pk)mv.push(["<i class=ic-gift></i>","Shift your dates away from "+pk.lbl,(lodging-lodging/pf)+(o.trav===1?n*(fare-fare/Math.min(pf,1.25)):0)]);
 mv=mv.filter(function(m){return m[2]>0});if(bkL||bkF)mv=mv.filter(function(m){return!/^Shift your dates|^Split a condo/.test(m[1])});if(bkF)mv=mv.filter(function(m){return!/^Driving may beat/.test(m[1])});
-return{fl:bkF?{per:bko.fPer,all:!!bko.fAll,n:n}:null,bkL:bkL,bkF:bkF,pk:pk,fi:fi,mi:mi,td:td,nights:nights,it:it,tot:tot,n:n,mv:mv,sv:mv.reduce(function(s,m){return s+m[2]},0),cov:full,d:d,rate:rate,rooms:rooms,cars:cars,fare:fare,tp:tp,L:L,nl:k,a:a,sh:sh}}
+return{px:dpd?hc*(oc.paid||0):0,pxd:oc?Math.max(0,d-cd):0,pxn:oc&&oc.e.n2?oc.e.n2:(oc?oc.e.n:0),fl:bkF?{per:bko.fPer,all:!!bko.fAll,n:n}:null,bkL:bkL,bkF:bkF,pk:pk,fi:fi,mi:mi,td:td,nights:nights,it:it,tot:tot,n:n,mv:mv,sv:mv.reduce(function(s,m){return s+m[2]},0),cov:full,d:d,rate:rate,rooms:rooms,cars:cars,fare:fare,tp:tp,L:L,nl:k,a:a,sh:sh}}
 function tsettings(m){var s=S.trip;return{m:m,solo:s.solo,share:s.share,from:s.from,arr:s.arr,dep:s.dep,stay:s.stay,days:s.days,people:s.people,kids:s.kids,trav:s.trav,miles:s.miles,tp:s.tp,ticket:s.ticket,lodge:s.lodge,gear:s.gear,lunch:s.lunch,lesson:s.lesson,kf:s.kf,lm:s.lm,rp:s.rp,beg:s.beg,rc:s.rc,sh:s.sh,bk:(typeof bkOver==="function"?bkOver(m):null)}}
 var LAST="";
 function itin(M,c,o){var td=Math.max(o.stay||o.days,1),sd=Math.min(o.days,td),l=[];function dl(i){return o.arr?" ("+fmtd(addDays(o.arr,i-1))+")":""}

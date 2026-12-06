@@ -105,6 +105,8 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
 /* c is the group-level cost result. With "Count everyone" off, flights show $0 in the group view. */
 function bdView(grp){return grp&&S.bdv!=="pp"?"grp":"pp"}
 function bdCut(c){var f=c.fl;return f&&!f.all?f.n*f.per:0}
+/* a day pass that covers fewer days than you ski: show the pass price and the extra ticket days as two lines */
+function tixSplit(x,c,bv){var px=bv==="pp"?c.px/Math.max(1,c.n):c.px,tot=bdVal(x,c,bv);if(!(px>0)||!(c.pxd>0)||tot-px<1)return"";return'<tr><td>'+esc(x[1])+' (pass price)</td><td>'+D(px)+' <span class="bdbk">entered</span></td></tr><tr><td>Extra lift tickets ('+c.pxd+' more day'+(c.pxd>1?'s':'')+')</td><td>'+D(tot-px)+'</td></tr>'}
 function bdVal(x,c,bv){return bv==="pp"?x[2]/Math.max(1,c.n):x[2]-(rowKey(x)==="travel"?bdCut(c):0)}
 function bdTot(c,bv,eachTot){return bv==="pp"?eachTot:c.tot-bdCut(c)}
 function bdToggle(grp,bv){return grp?'<div class="seg bdv" role="group" aria-label="Show costs as"><button class="chip'+(bv==="pp"?' on':'')+'" type="button" data-bdv="pp" aria-pressed="'+(bv==="pp")+'">Individual</button><button class="chip'+(bv==="grp"?' on':'')+'" type="button" data-bdv="grp" aria-pressed="'+(bv==="grp")+'">Group</button></div>':""}
