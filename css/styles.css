@@ -629,3 +629,4 @@ body.pp-on{background:#fff!important;color:#000!important}
 .crow:has(.resb)>div>.bar{margin-right:96px}
 .legrow{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
 .legrow .txt,.legrow select{width:100%;box-sizing:border-box}
+.rsvl{color:inherit;text-decoration:underline;text-decoration-color:var(--blue);text-underline-offset:4px}.rsvl:hover{color:var(--blue)}
