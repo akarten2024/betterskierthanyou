@@ -622,3 +622,10 @@ body.pp-on{background:#fff!important;color:#000!important}
 .legall{display:flex;gap:8px;align-items:center;margin:2px 0 6px}
 .bdv{margin:0 0 10px}
 .legst{margin:4px 0 6px}.legtms{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}.legtms .f{margin:0}.legtms .txt{margin:0;max-width:none}
+/* cost rows with a booking panel: panel uses the full row, price sits top-right */
+.crow:has(.resb){position:relative;display:block}
+.crow:has(.resb)>b{position:absolute;right:0;top:12px;text-align:right}
+.crow:has(.resb)>div>.rowjump,.crow:has(.resb)>div>b,.crow:has(.resb)>div>small{padding-right:96px;box-sizing:border-box}
+.crow:has(.resb)>div>.bar{margin-right:96px}
+.legrow{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.legrow .txt,.legrow select{width:100%;box-sizing:border-box}
