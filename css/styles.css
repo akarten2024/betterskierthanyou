@@ -610,9 +610,9 @@ body.pp-on{background:#fff!important;color:#000!important}
 .resb .f{margin:0 0 8px}
 .resb details{margin-top:6px}.resb summary{cursor:pointer;color:var(--blue)}
 .leg{margin:0 0 10px}.leg>b{display:block;margin-bottom:4px;font-size:.9rem}
-.legrow{display:grid;grid-template-columns:minmax(130px,1.4fr) minmax(90px,.8fr) minmax(90px,.8fr);gap:8px}
+.legrow{display:grid;grid-template-columns:minmax(150px,1.6fr) minmax(110px,1fr);gap:8px}
 .legrow .txt{margin:0;min-width:0}
-@media (max-width:480px){.legrow{grid-template-columns:1fr 1fr}.legrow select{grid-column:1/-1}}
+@media (max-width:380px){.legrow{grid-template-columns:1fr}}
 .bkres{display:block;margin-top:6px}
 .rsvcard{border-color:var(--good)}
 .rsvgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}

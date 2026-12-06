@@ -98,7 +98,7 @@ The numbers are the load order. The folders group files by purpose.
 | File | What it does |
 |---|---|
 | `netlify/functions/lodging.js` | Looks up real hotels and prices near a mountain (Amadeus) and, if a Google Places key is set, a photo of each hotel. Not on the Airbnb site: Airbnb does not allow this. |
-| `js/3-upgrades/42-booked-reservations.js` | Boxes in the cost breakdown for what you paid: one lodging total (split by people) and a flight there and a flight back (airline, flight number, cost). Those amounts replace the estimates, and the shared trip board shows them. |
+| `js/3-upgrades/42-booked-reservations.js` | Boxes in the cost breakdown for what you paid: one lodging total (split by people) and your flights (airline and flight number for there and back, plus one total cost for all of them). Those amounts replace the estimates, and the shared trip board shows them. |
 | `js/3-upgrades/43-remember-choices.js` | Remembers your trip choices in this browser, so a reload or a closed tab does not wipe them. |
 | `js/3-upgrades/37-lodging-explorer.js` | Also holds the 'Show live hotel prices' button and the hotel cards on mountain and booking pages. |
 
