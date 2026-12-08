@@ -631,3 +631,10 @@ body.pp-on{background:#fff!important;color:#000!important}
 .legrow .txt,.legrow select{width:100%;box-sizing:border-box}
 .rsvl{color:inherit;text-decoration:underline;text-decoration-color:var(--blue);text-underline-offset:4px}.rsvl:hover{color:var(--blue)}
 #opening{position:fixed;inset:0;z-index:99999;background:var(--bg,#0b1220);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}#opening .openbox{max-width:420px}#opening .openbox b{display:block;font-size:1.2rem;margin-bottom:10px}#opening .openbox p{margin:0 0 16px;color:var(--muted)}
+
+/* ---- mountain page weather forecast (45-mountain-forecast.js) ---- */
+.fcrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fcd{display:flex;flex-direction:column;gap:3px;padding:10px;border:1px solid var(--line,#d9e2ec);border-radius:12px;min-width:0}
+.fct{font-size:1.25rem;font-weight:700}.fct small{font-weight:400;opacity:.7}
+.fcs{font-weight:600;color:var(--blue)}
+@media(max-width:520px){.fcrow{grid-template-columns:1fr}}
