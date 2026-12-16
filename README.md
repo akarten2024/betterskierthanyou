@@ -20,6 +20,7 @@ Serve the folder over http (opening index.html directly also works, but the func
 ## Environment variables (Netlify > Site configuration > Environment variables)
 
 - `GEMINI_API_KEY` or `ANTHROPIC_API_KEY` for Pip
+- `SERPAPI_KEY` (Google Flights: flight times and prices) and/or `AMADEUS_CLIENT_ID` + `AMADEUS_CLIENT_SECRET` for live flight prices (either one works, both give more results; `AMADEUS_HOST=https://api.amadeus.com` for real fares)
 - `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` for ratings
 
 Never put keys in the code.

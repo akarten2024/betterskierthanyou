@@ -21,7 +21,7 @@ if(ti>=12)return n+" got "+sn9fmt(tot)+" this past week"+(day?", with the bigges
 if(ti>=4)return n+" got "+sn9fmt(tot)+" over the past 7 days. A nice refresh.";
 if(ti>0)return n+" only got "+sn9fmt(tot)+" in the past 7 days. Check the resort snow report for the base depth before you book.";
 return"No new snow at "+n+" in the past 7 days. Check the resort snow report for the base depth before you book."}
-function sn9html(){var pip='<svg viewBox="0 0 160 200" aria-hidden="true"><use href="#pip"/></svg>',h='<p class="eyebrow dk" style="margin:0">Snow check</p><h2 class="h2s" style="margin:4px 0 0">How much snow fell in the past 7 days?</h2>';
+function sn9html(){var pip='<svg viewBox="0 0 160 200" aria-hidden="true"><use href="#pip"/></svg>',h='<h2 class="h2s" style="margin:4px 0 0">How much snow fell in the past 7 days?</h2>';
 var bub;if(SN9.st==="load")bub="Checking the snow at "+SN9.sel+"...";else if(SN9.st==="err")bub="I could not reach the weather service just now. Check your connection and try again.";else if(SN9.st==="ok")bub=sn9msg();else bub="Pick a resort and I will tell you how much snow it got in the past 7 days.";
 h+='<div class="snow-row"><div class="snow-pip">'+pip+'</div><div class="sbub" role="status"><p>'+esc(bub)+'</p></div></div>';
 h+='<label class="sn-pick"><span class="fine">Choose a resort</span><select id="sn9pick" class="txt"><option value="">Choose a resort...</option>'+SNOWAREAS.map(function(a){return'<option value="'+esc(a[0])+'"'+(SN9.sel===a[0]?" selected":"")+'>'+esc(a[0])+', '+a[1]+'</option>'}).join("")+'</select></label>';

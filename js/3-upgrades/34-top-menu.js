@@ -1,7 +1,7 @@
 /* WHAT THIS FILE DOES: The top menu bar and its dropdowns. */
 /* ===== top nav: bigger text and dropdown menus ===== */
-var DDM={plan:[["Trip planner","plan:trip"],["Where can I go?","plan:where"],["Best days","plan:days"],["Map","plan:map"],["Book it","plan:book"]],
-pass:[["Compare passes","pass:cmp"],["Help me find a pass","pass:quiz"],["My passes and season","pass:my"],["Passes explained","pass:exp"]],
+var DDM={plan:[["Trip planner","plan:trip"],["Map","plan:map"],["Book it","plan:book"]],
+pass:[["Help me find a pass","pass:quiz"],["My passes and season","pass:my"]],
 gear:[["Build my kit","gear:kit"],["Rent vs. buy","gear:rb"],["Sizing help","gear:size"]]};
 (function(){var nav=document.querySelector(".dnav");if(!nav)return;
 Array.prototype.slice.call(nav.querySelectorAll("button[data-nav]")).forEach(function(b){var k=b.dataset.nav,items=DDM[k];if(!items)return;
@@ -14,9 +14,11 @@ var p=t.dataset.dd.split(":"),v=p[0],s=p[1],w=t.closest(".dd");if(w){w.classList
 if(v==="pass"){go("pass");setTimeout(function(){var el=null;
 if(s==="quiz"){var q=$("qopen");if(q){q.click();setTimeout(function(){var f=$("in-pass");if(f)f.scrollIntoView({behavior:"smooth",block:"start"})},60);return}el=$("in-pass")}
 else if(s==="my")el=$("mypass");
-else if(s==="exp"){var d=document.querySelector("#pexp details");if(d)d.open=true;el=$("pexp")}
 else el=$("res-pass")&&!$("res-pass").hidden?$("res-pass"):$("in-pass");
 if(el)el.scrollIntoView({behavior:"smooth",block:"start"});else window.scrollTo({top:0,behavior:"smooth"})},80);return}
 go(v,v+":"+s);window.scrollTo({top:0})},true)})();
 (function(o){go=function(v,sub){o(v,sub);try{var home=v==="home";document.querySelectorAll(".dnav .dd>button[data-nav]").forEach(function(b){b.classList.toggle("on",!home&&b.dataset.nav===v)})}catch(e){}}})(go);
 try{document.querySelectorAll(".dnav .dd>button[data-nav]").forEach(function(b){b.classList.toggle("on",!document.body.classList.contains("ishome")&&b.dataset.nav===S.view)})}catch(e){}
+/* a saved session or old link may point at a page that no longer exists: send it somewhere that does */
+(function(o){go=function(v,sub){if(["where","days"].indexOf(S.sub.plan)>-1)S.sub.plan="trip";if(sub&&/^plan:(where|days)$/.test(sub))sub="plan:trip";if(v==="saved")v="home";o(v,sub)}})(go);
+try{if(["where","days"].indexOf(S.sub.plan)>-1)S.sub.plan="trip";if(S.view==="saved")go("home");else if(S.view==="plan")go("plan")}catch(e){}

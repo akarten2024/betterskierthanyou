@@ -1,15 +1,15 @@
 /* WHAT THIS FILE DOES: Decides which page is shown when you click around (the 'router'), plus the gear quiz. */
 /* ===== draw / routing ===== */
-var DR={cal:"days",size:"size",where:"where"};
-function draw(t){if(t==="mtn"){$("mtnbox").innerHTML=mtnHTML();return}if(t==="kit")return quiz();if(t==="size"){$("sizebox").innerHTML=sizeHTML();sizeRes();return}if(t==="days"||t==="map"){$("res-"+t).innerHTML=RES[t]();return}
+var DR={size:"size"};
+function draw(t){if(t==="mtn"){$("mtnbox").innerHTML=mtnHTML();return}if(t==="kit")return quiz();if(t==="size"){$("sizebox").innerHTML=sizeHTML();sizeRes();return}if(t==="map"){$("res-map").innerHTML=RES.map();return}
 if(t==="free"){return}
-var i=$("in-"+t),r=$("res-"+t);if(i)i.innerHTML=IN[t]();if(r)r.innerHTML=RES[t]();if(t==="trip"){renderBox();$("in-cost").innerHTML=IN.cost();$("res-loc").innerHTML=RES.loc();showStep()}if(t==="pass"){renderOwn();renderCmp()}}
+var i=$("in-"+t),r=$("res-"+t);if(i)i.innerHTML=IN[t]();if(r)r.innerHTML=RES[t]();if(t==="trip"){renderBox();$("in-cost").innerHTML=IN.cost();$("res-loc").innerHTML=RES.loc();showStep()}if(t==="pass"){renderOwn()}}
 var VIEWS=["plan","pass","gear","mtn"];
 function go(v,sub){var home=v==="home";document.body.classList.toggle("ishome",home);if(home)v="plan";S.view=home?"home":v;if(sub){var p=sub.split(":");S.sub[p[0]]=p[1]}if(!S.trip.picked&&S.sub.plan!=="book"&&S.step>1){S.sub.plan="trip";S.step=1}
 document.querySelectorAll(".homeonly").forEach(function(e){e.style.display=home?"":"none"});var mn=document.querySelector("main");if(mn)mn.style.display=home?"none":"";VIEWS.forEach(function(x){$("v-"+x).classList.toggle("on",x===v)});
 document.querySelectorAll("[data-nav]").forEach(function(b){var n=b.dataset.nav;b.classList.toggle("on",(n===v&&!home)&&(b.parentNode.classList.contains("dnav")||b.parentNode.classList.contains("bbar")))});
 document.querySelectorAll(".subs").forEach(function(g){});
-["plan","gear"].forEach(function(g){var cur=S.sub[g];document.querySelectorAll('[data-sub^="'+g+':"]').forEach(function(b){b.classList.toggle("on",b.dataset.sub===g+":"+cur)});["trip","find","where","days","map","free","book","kit","rb","size"].forEach(function(s){var e=$("s-"+g+"-"+s);if(e)e.classList.toggle("on",s===cur)})});
+["plan","gear"].forEach(function(g){var cur=S.sub[g];document.querySelectorAll('[data-sub^="'+g+':"]').forEach(function(b){b.classList.toggle("on",b.dataset.sub===g+":"+cur)});["trip","find","map","free","book","kit","rb","size"].forEach(function(s){var e=$("s-"+g+"-"+s);if(e)e.classList.toggle("on",s===cur)})});
 if(v==="plan"){if(S.sub.plan==="book")S.step=3;else if(S.sub.plan==="trip"&&S.step===3)S.step=1;var tb=document.querySelector('[data-sub="plan:trip"]');if(tb&&S.sub.plan==="book")tb.classList.add("on");var s=S.sub.plan;draw(s)}
 if(v==="mtn")draw("mtn");if(v==="pass")draw("pass");if(v==="gear"){var g=S.sub.gear;draw(g)}
 window.scrollTo(0,0)}

@@ -2,7 +2,7 @@
 /* ===== group B handlers ===== */
 document.addEventListener("click",function(e){var t=e.target,b;
 if(b=t.closest("[data-grp]")){setGrp(b.dataset.grp);draw("trip");return}
-if(b=t.closest("[data-kids]")){var s=S.trip;s.kids=+b.dataset.kids;s.kf=Math.min(s.kf||0,s.kids);S.where.people=Math.min(8,s.people+s.kids);draw("trip");return}
+if(b=t.closest("[data-kids]")){var s=S.trip;s.kids=+b.dataset.kids;s.kf=Math.min(s.kf||0,s.kids);draw("trip");return}
 if(b=t.closest("[data-kf]")){S.trip.kf=+b.dataset.kf;draw("trip");return}
 if(b=t.closest("[data-quick]")){quick(b.dataset.quick);draw("trip");return}});
 /* blocked Next: say why, don't move */

@@ -8,6 +8,7 @@ Open `index.html` in a browser to see the site. It loads every file below in the
 |---|---|
 | `index.html` | The page skeleton: header, footer, and the list of files to load. |
 | `css/styles.css` | How everything looks: colors, fonts, spacing, phone layout. |
+| `css/design.css` | The current look of the site (loads after styles.css and wins over it): colors, the two fonts, the header, the home page with its lift-ticket search, buttons, and the footer. Change colors and fonts here first. |
 | `images/` | Photos used on the home page. |
 | `js/` | All the site's behavior. Explained below. |
 | `netlify/functions/` | The 'backend' that runs on Netlify: `pip.js` (Pip's AI answers), `rate.js` (star ratings), `mtnames.json` (the list of valid mountain names). |
@@ -43,12 +44,11 @@ The numbers are the load order. The folders group files by purpose.
 | File | What it does |
 |---|---|
 | `js/2-original-features/04-trip-planner-page.js` | The first version of the Trip planner page (pick mountain, see cost breakdown). |
-| `js/2-original-features/05-where-can-i-go-page.js` | The first version of the 'Where can I go?' page. |
-| `js/2-original-features/06-best-days-page.js` | The 'Best days to ski' page (crowds and prices by date). |
+| `js/2-original-features/06-crowd-levels.js` | Works out how busy a ski day is (quiet to peak) from the weekday, holidays and school breaks. Used by the trip planner and mountain pages. |
 | `js/2-original-features/07-map-page.js` | The map of ski areas. |
 | `js/2-original-features/08-save-and-share-trip.js` | Saving a trip and sharing it with a group. |
 | `js/2-original-features/09-pass-finder-quiz.js` | 'Not sure which pass to get?' quiz. |
-| `js/2-original-features/10-my-passes-and-compare.js` | Passes you own, and the compare-the-big-passes table. |
+| `js/2-original-features/10-my-passes-and-compare.js` | Passes you own. |
 | `js/2-original-features/11-rent-or-buy-page.js` | The 'Rent or buy?' gear page. |
 | `js/2-original-features/12-sizing-help.js` | Ski and boot sizing help. |
 | `js/2-original-features/13-my-season-tracker.js` | 'My season' page: log your ski days and see stats. |
@@ -61,7 +61,7 @@ The numbers are the load order. The folders group files by purpose.
 | `js/2-original-features/20-dark-mode.js` | Light and dark theme switch. |
 | `js/2-original-features/21-pip-chat.js` | Pip the penguin's chat box. Talks to the Pip function in netlify/functions. |
 | `js/2-original-features/22-pip-welcome-tour.js` | The first-visit tour led by Pip. |
-| `js/2-original-features/23-setup-on-load.js` | Page setup: saved theme, fade-in animations, scroll effects. |
+| `js/2-original-features/23-setup-on-load.js` | Page setup: saved theme, currency button, starter pass plan. |
 | `js/2-original-features/24-home-search-bar.js` | The big search box and stats at the top of the home page. |
 | `js/2-original-features/25-mountain-pages.js` | A page for each mountain, plus the popular-mountains grid on the home page. |
 | `js/2-original-features/26-passes-page-clicks.js` | Clicks on the passes page. |
@@ -74,7 +74,7 @@ The numbers are the load order. The folders group files by purpose.
 | `js/3-upgrades/28-about-privacy-contact-pages.js` | About, Privacy, Contact and 'How we estimate costs' pages, plus breadcrumbs and Start over. |
 | `js/3-upgrades/29-button-clicks-2.js` | Reacts to clicks (second batch): group size, kids, and similar. |
 | `js/3-upgrades/30-book-it-checklist-and-cost-split.js` | Newer 'Book it' page: checklist, packing, cost split, currency, share link. |
-| `js/3-upgrades/31-where-can-i-go-upgrade.js` | Newer 'Where can I go?' with filters and saved mountains. |
+| `js/3-upgrades/31-mountain-tags-and-similar.js` | Terrain tags and mountain sizes, plus the 'Similar mountains' and 'Cheaper nearby' lists on mountain pages. |
 | `js/3-upgrades/32-mountain-pages-upgrade.js` | Newer mountain pages: quick facts, cost for your group, getting there, where to stay. |
 | `js/3-upgrades/33-trip-summary-board.js` | One-page trip summary you can print or share. |
 | `js/3-upgrades/34-top-menu.js` | The top menu bar and its dropdowns. |
@@ -98,7 +98,8 @@ The numbers are the load order. The folders group files by purpose.
 | File | What it does |
 |---|---|
 | `netlify/functions/lodging.js` | Looks up real hotels and prices near a mountain (Amadeus) and, if a Google Places key is set, a photo of each hotel. Not on the Airbnb site: Airbnb does not allow this. |
-| `js/3-upgrades/42-booked-reservations.js` | Boxes in the cost breakdown for what you paid: one lodging total (split by people) and your flights (airline, flight number and takeoff time for there and back, the cost of one person's flights, and a 'count everyone on the same flight' box). Also the Individual / Group toggle on the trip board. Those amounts replace the estimates, and the shared trip board shows them. |
+| `js/3-upgrades/46-live-fares.js` | The 'Check live fares' box under Flights on the Book it page. Asks `netlify/functions/fares.js`, which combines Google Flights (SerpApi) and Amadeus prices. Shown for comparison; the cost estimate is not changed. |
+| `js/3-upgrades/42-booked-reservations.js` | Boxes in the cost breakdown for what you paid: one lodging total (split by people) and your flights (pick a flight from a list for your route and airline, or type the airline, flight number and times, for there and back, the cost of one person's flights, and a 'count everyone on the same flight' box). Also the Individual / Group toggle on the trip board. Those amounts replace the estimates, and the shared trip board shows them. |
 | `netlify/functions/flight.js` | Looks up takeoff and landing times from the airline, flight number and date. Needs a flight-data key in Netlify, otherwise people type the times. |
 | `netlify/functions/weather.js` | Gets the 3-day forecast from WeatherAPI.com. Needs `WEATHER_API_KEY` in Netlify, otherwise the forecast card is hidden. |
 | `js/3-upgrades/44-short-share-links.js` | Makes the link you send very short and opens it straight on the finished trip board. |

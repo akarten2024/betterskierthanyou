@@ -1,16 +1,11 @@
-// Looks up the scheduled takeoff and landing time of a flight from its flight number and date.
-// Uses the AeroDataBox flight API. Set these in Netlify: Site configuration > Environment variables.
-//   FLIGHT_API_KEY       your key (required)
-//   FLIGHT_API_BASE      optional. Default https://prod.api.market/api/v1/aedbx/aerodatabox (API.market).
-//                        For RapidAPI use https://aerodatabox.p.rapidapi.com
-//   FLIGHT_API_KEY_HEADER optional. Default x-api-market-key. For RapidAPI use x-rapidapi-key
-//   FLIGHT_API_HOST      optional. RapidAPI only: aerodatabox.p.rapidapi.com
+// Lists the flights on a route and date (optionally one airline) so a visitor can pick one.
+// Source: Google Flights, through SerpApi. Set SERPAPI_KEY in Netlify: Site configuration > Environment variables.
+// Query: from, to (3-letter airports), d (date), al (optional 2-character airline code).
 // Without a key this returns 503 and the site lets people type the times instead.
-// To switch provider later, replace lookup() and keep the returned shape the same.
-const KEY = process.env.FLIGHT_API_KEY;
-const BASE = (process.env.FLIGHT_API_BASE || "https://prod.api.market/api/v1/aedbx/aerodatabox").replace(/\/$/, "");
-const KEY_HEADER = process.env.FLIGHT_API_KEY_HEADER || "x-api-market-key";
-const HOST = process.env.FLIGHT_API_HOST;
+const KEYNAMES = ["SERPAPI_KEY", "SERPAPI_API_KEY", "SERP_API_KEY", "SERPAPI"];
+const getKey = () => { for (const n of KEYNAMES) { const v = (process.env[n] || "").trim().replace(/^["']|["']$/g, ""); if (v) return v; } return ""; };
+const seenNames = () => Object.keys(process.env).filter((k) => /serp|flight|amadeus|api_key/i.test(k)).slice(0, 10);
+const KEY = getKey();
 const hits = new Map();
 const cache = new Map();
 
@@ -20,47 +15,49 @@ const json = (code, obj, extra) => ({
   body: JSON.stringify(obj),
 });
 
-// "2027-02-10 08:15-07:00" or "2027-02-10T08:15:00-07:00" -> { date, tm }
+// "2027-02-10 08:15" -> { date, tm }
 function parseLocal(s) {
   const m = String(s || "").match(/(\d{4}-\d{2}-\d{2})[T ](\d{2}):(\d{2})/);
   return m ? { date: m[1], tm: m[2] + ":" + m[3] } : null;
 }
-// Reads both response styles the provider has used: scheduledTime.local and scheduledTimeLocal.
-function sched(end) {
-  end = end || {};
-  return parseLocal((end.scheduledTime && (end.scheduledTime.local || end.scheduledTime)) || end.scheduledTimeLocal);
-}
-function airport(end) {
-  const a = (end && end.airport) || {};
-  return String(a.iata || "").slice(0, 3);
-}
 
-async function lookup(code, date) {
-  const headers = { Accept: "application/json" };
-  headers[KEY_HEADER] = KEY;
-  if (HOST) headers["x-rapidapi-host"] = HOST;
-  const r = await fetch(BASE + "/flights/number/" + encodeURIComponent(code) + "/" + date, { headers });
-  if (r.status === 404 || r.status === 204) return null;
+async function lookup(date, from, to, al) {
+  const u = "https://serpapi.com/search.json?engine=google_flights&type=2&adults=1&hl=en&currency=USD" +
+    "&departure_id=" + from + "&arrival_id=" + to + "&outbound_date=" + date + "&api_key=" + encodeURIComponent(KEY);
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 20000);
+  let r;
+  try { r = await fetch(u, { signal: ctl.signal }); } finally { clearTimeout(t); }
   if (r.status === 429) { const e = new Error("rate"); e.rate = true; throw e; }
-  if (!r.ok) throw new Error("upstream " + r.status);
-  const list = await r.json();
-  const items = Array.isArray(list) ? list : list ? [list] : [];
-  // keep only the flight that leaves on the requested local date
-  for (const x of items) {
-    const dep = sched(x.departure), arr = sched(x.arrival);
-    if (!dep || !arr || dep.date !== date) continue;
-    return {
-      dep: { tm: dep.tm, ap: airport(x.departure) },
-      arr: { tm: arr.tm, ap: airport(x.arrival), nextDay: arr.date !== dep.date },
-      airline: String((x.airline && x.airline.name) || "").slice(0, 60),
-    };
+  if (!r.ok) { console.log("flight lookup: SerpApi status", r.status, (await r.text()).slice(0, 200)); throw new Error("serpapi " + r.status); }
+  const j = await r.json();
+  if (j.error) { console.log("flight lookup: SerpApi error:", j.error); if (/no results/i.test(j.error)) return []; throw new Error(j.error); }
+  const all = (j.best_flights || []).concat(j.other_flights || []);
+  const out = [];
+  for (const it of all) {
+    const legs = it.flights || [];
+    if (!legs.length) continue;
+    const first = legs[0], last = legs[legs.length - 1];
+    const m = String(first.flight_number || "").replace(/\s+/g, "").toUpperCase().match(/^([A-Z0-9]{2})(\d{1,4})$/);
+    const dep = parseLocal(first.departure_airport && first.departure_airport.time), arr = parseLocal(last.arrival_airport && last.arrival_airport.time);
+    if (!m || !dep || !arr) continue;
+    if (al && m[1] !== al) continue;
+    out.push({
+      al: m[1], no: m[2], name: String(first.airline || "").slice(0, 40),
+      dep: dep.tm, arr: arr.tm, nextDay: arr.date !== dep.date,
+      stops: legs.length - 1,
+      via: legs.slice(0, -1).map((f) => String((f.arrival_airport && f.arrival_airport.id) || "").slice(0, 3)).filter(Boolean),
+      mins: Math.round(it.total_duration) || 0,
+      price: it.price > 0 ? Math.round(it.price) : null,
+    });
   }
-  return null;
+  out.sort((a, b) => (a.dep < b.dep ? -1 : a.dep > b.dep ? 1 : 0));
+  return out.slice(0, 12);
 }
 
 exports.handler = async (event) => {
   if (event.httpMethod !== "GET") return json(405, { error: "GET only" });
-  if (!KEY) return json(503, { error: "not configured" });
+  if (!KEY) return json(503, { error: "not configured", seen: seenNames() });
 
   const ip = (event.headers["x-nf-client-connection-ip"] || event.headers["x-forwarded-for"] || "x").split(",")[0].trim();
   const now = Date.now();
@@ -69,21 +66,23 @@ exports.handler = async (event) => {
   recent.push(now); hits.set(ip, recent); if (hits.size > 5000) hits.clear();
 
   const q = event.queryStringParameters || {};
-  const code = String(q.n || "").replace(/\s+/g, "").toUpperCase();
+  const al = String(q.al || "").toUpperCase();
   const date = String(q.d || "");
-  if (!/^[A-Z0-9]{2}\d{1,4}$/.test(code)) return json(400, { error: "bad flight number" });
+  const from = String(q.from || "").toUpperCase(), to = String(q.to || "").toUpperCase();
+  if (al && !/^[A-Z0-9]{2}$/.test(al)) return json(400, { error: "bad airline" });
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return json(400, { error: "bad date" });
+  if (!/^[A-Z]{3}$/.test(from) || !/^[A-Z]{3}$/.test(to)) return json(400, { error: "need airports" });
   const t = Date.parse(date + "T00:00:00Z");
-  if (!(t >= now - 2 * 86400000 && t <= now + 400 * 86400000)) return json(400, { error: "date out of range" });
+  if (!(t >= now - 86400000 && t <= now + 330 * 86400000)) return json(400, { error: "date out of range" });
 
-  const ck = code + "|" + date;
+  const ck = al + "|" + date + "|" + from + to;
   const hit = cache.get(ck);
-  if (hit && now - hit.t < 6 * 3600000) return hit.v ? json(200, hit.v, { "Cache-Control": "public, max-age=3600" }) : json(404, { error: "not found" });
+  if (hit && now - hit.t < 3 * 3600000) return json(200, { options: hit.v }, { "Cache-Control": "public, max-age=1800" });
 
   try {
-    const v = await lookup(code, date);
+    const v = await lookup(date, from, to, al);
     cache.set(ck, { t: now, v }); if (cache.size > 500) cache.clear();
-    return v ? json(200, v, { "Cache-Control": "public, max-age=3600" }) : json(404, { error: "not found" });
+    return json(200, { options: v }, { "Cache-Control": "public, max-age=1800" });
   } catch (e) {
     return e && e.rate ? json(429, { error: "slow down" }) : json(502, { error: "flight service failed" });
   }

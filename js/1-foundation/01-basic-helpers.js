@@ -9,8 +9,7 @@ function D(n){return(CUR==="CAD"?"C$":"$")+Math.round(n*(CUR==="CAD"?FX:1)).toLo
 function dist(mi){return CUR==="CAD"?Math.round(mi*1.609)+" km":Math.round(mi)+" mi"}
 var clamp=function(v,a,b){return Math.min(b,Math.max(a,v))};
 var S={view:"home",sub:{plan:"trip",gear:"kit"},
-trip:{mt:"Vail",picked:0,from:LS.get("bsty-from",""),arr:"",dep:"",stay:3,days:3,solo:1,share:2,people:2,kids:0,trav:0,miles:150,tp:"none",ticket:1,lodge:1,gear:1,lunch:0,lesson:0,cn:"United States",st:"All",reg:"All",pf:"All",q:"",kf:0,lm:0,rp:1,beg:0,rc:1,sh:0,bud:"",tv:"pp",ap:[]},
-where:{amt:800,reg:"All",cn:"All",days:2,people:2,lodge:1,gear:0},cal:{mo:0},rb:{seasons:2,days:6},
+trip:{mt:"Vail",picked:0,from:LS.get("bsty-from",""),arr:"",dep:"",stay:3,days:3,solo:1,share:2,people:2,kids:0,trav:0,miles:150,tp:"none",ticket:1,lodge:1,gear:1,lunch:0,lesson:0,cn:"United States",st:"All",reg:"All",pf:"All",q:"",kf:0,lm:0,rp:1,beg:0,rc:1,sh:0,bud:"",tv:"pp",ap:[]},rb:{seasons:2,days:6},
 pass:{home:"CO",plan:[],as:"All",am:"",ad:3,u30:0,more:0},
 season:{logs:LS.get("bsty-season",[]),pc:LS.get("bsty-passcost",0)},size:{h:170,lv:1,foot:26.5,u:(LS.get("bsty-cur",null)||detectCur())==="CAD"?"met":"imp"}};
 function seg(t,k,o){return '<div class="seg">'+o.map(function(x){return '<button class="chip'+(String(S[t][k])===String(x[0])?' on':'')+'" data-t="'+t+'" data-k="'+k+'" data-v="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>'}

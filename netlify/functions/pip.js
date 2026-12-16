@@ -30,7 +30,8 @@ exports.handler = async (event) => {
   if (!lines.length || !lines[lines.length - 1].startsWith("Visitor")) return json(400, { error: "no question" });
   const ctx = typeof body.ctx === "string" ? body.ctx.slice(0, 400) : "";
 
-  const prompt = RULES + "\n" + ctx + "\n\nConversation so far:\n" + lines.join("\n") + "\n\nReply as Pip:";
+  const facts = typeof body.facts === "string" ? body.facts.slice(0, 1200) : "";
+  const prompt = RULES + "\n" + ctx + (facts ? "\n" + facts : "") + "\n\nConversation so far:\n" + lines.join("\n") + "\n\nReply as Pip:";
 
   try {
     if (process.env.GEMINI_API_KEY) {
@@ -42,7 +43,7 @@ exports.handler = async (event) => {
           generationConfig: { maxOutputTokens: 400, thinkingConfig: { thinkingLevel: "low" } },
         }),
       });
-      if (!r.ok) return json(502, { error: "upstream " + r.status });
+      if (!r.ok) return json(502, { error: "upstream " + r.status + " " + (await r.text()).slice(0, 300) });
       const j = await r.json();
       const parts = (((j.candidates || [])[0] || {}).content || {}).parts || [];
       const text = parts.map((p) => p.text || "").join("").trim();
@@ -57,11 +58,11 @@ exports.handler = async (event) => {
       },
       body: JSON.stringify({ model: MODEL, max_tokens: 300, messages: [{ role: "user", content: prompt }] }),
     });
-    if (!r.ok) return json(502, { error: "upstream " + r.status });
+    if (!r.ok) return json(502, { error: "upstream " + r.status + " " + (await r.text()).slice(0, 300) });
     const j = await r.json();
     const text = ((j.content || []).find((c) => c.type === "text") || {}).text || "";
     return json(200, { text: text.trim() });
   } catch (e) {
-    return json(502, { error: "upstream failed" });
+    return json(502, { error: "upstream failed: " + e.message });
   }
 };

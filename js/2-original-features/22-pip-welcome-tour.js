@@ -1,6 +1,6 @@
 /* WHAT THIS FILE DOES: The first-visit tour led by Pip. */
 /* ===== Pip tour ===== */
-var TS=[["Hi, I’m Pip","I help you ski for less. Here are four steps to get started."],["Plan a trip","Pick a mountain and I’ll add up the full cost, including parking, tips and food. “Where can I go?” finds mountains that fit your budget."],["Find the right pass","Add where you’ll ski. I compare day tickets, Epic, Ikon and local passes, and even two-pass combos."],["Gear and me","Build a gear kit, size your gear, and ask me anything by tapping Ask Pip. The moon button switches light and dark."]],ti=0;
+var TS=[["Hi, I’m Pip","I help you ski for less. Here are four steps to get started."],["Plan a trip","Pick a mountain and I’ll add up the full cost, including parking, tips and food."],["Find the right pass","Add where you’ll ski. I compare day tickets, Epic, Ikon and local passes, and even two-pass combos."],["Gear and me","Build a gear kit, size your gear, and ask me anything by tapping Ask Pip. The moon button switches light and dark."]],ti=0;
 function tourShow(){$("th").textContent=TS[ti][0];$("tp").textContent=TS[ti][1];$("td").innerHTML=TS.map(function(x,i){return '<i class="'+(i===ti?'on':'')+'"></i>'}).join("");$("tn").textContent=ti===TS.length-1?"Let’s go!":"Next"}
 function startTour(){ti=0;tourShow();$("tour").classList.add("on");$("tn").focus()}
 function tourNext(){if(ti>=TS.length-1){endTour();return}ti++;tourShow()}

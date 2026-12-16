@@ -1,4 +1,4 @@
-/* WHAT THIS FILE DOES: Passes you own, and the compare-the-big-passes table. */
+/* WHAT THIS FILE DOES: Passes you own. */
 /* ===== my passes ===== */
 S.own=LS.get("bsty-own",[]);S.oform={k:"epic",n:3,m:"Vail"};
 var OWNT=[["epic","Epic Pass",1245],["epicl","Epic Local Pass",959],["ikon","Ikon Premium Pass",1529],["ikonb","Ikon Base Pass",1099],["mc","Mountain Collective",759],["indy","Indy+ Pass",399],["epicday","Epic Day Pass",65,1],["ikons","Ikon Session Pass",120,1],["local","Local season pass",0]];
@@ -11,8 +11,3 @@ e.paid=f.k==="local"?Math.round(mfind(f.m).$*(mfind(f.m).$>120?8:6.5)/10)*10:t[3
 function ownHTML(){var ids=["epic","epicl","ikon","ikonb","mc","indy"],has=function(k){return S.own.some(function(e){return e.k===k})};
 return '<h2>Do you have a pass?</h2><p class="sub">Tap the passes you already have. The trip planner will use them. Ikon has a Premium and a Base pass. Epic has the Epic Pass and the cheaper Epic Local Pass. Saved on this device.</p><div class="seg">'+ids.map(function(k){var t=oinfo(k);return '<button class="chip'+(has(k)?' on':'')+'" data-own="'+k+'" aria-pressed="'+(has(k)?'true':'false')+'">'+esc(t[1])+'</button>'}).join("")+'</div><p class="fine" style="margin-top:10px">'+(S.own.length?'You have '+S.own.length+' pass'+(S.own.length>1?'es':'')+' selected.':'No pass selected. That’s fine, the box below can help you pick one.')+'</p>'}
 function renderOwn(){var e=$("mypass");if(e)e.innerHTML=ownHTML()}
-
-function renderCmp(){var e=$("cmp");if(!e)return;var C=[["Epic Pass","epic","https://www.epicpass.com/"],["Ikon Pass","ikon","https://www.ikonpass.com/"],["Mountain Collective","mc","https://www.mountaincollective.com/"],["Indy+ Pass","indy","https://www.indyskipass.com/"]];
-var price={epic:D(1245)+'<br><small>Epic Local '+D(959)+'</small>',ikon:D(1529)+'<br><small>Ikon Base '+D(1099)+'</small>',mc:D(759),indy:D(399)};
-var R=[["Adult price",["epic","ikon","mc","indy"].map(function(k){return'<span class="hl">'+price[k]+'</span>'})],["Unlimited days",["At Epic mountains","At core Ikon mountains","None","None"]],["Other mountains",["Up to 7 days at partners","Up to 7 days (5 on Base)","Half off tickets after 2 days","2 days at each partner"]],["Good for",["Frequent skiers near Epic mountains","Variety across many regions","A few trips to famous mountains","Budget skiers at independent hills. Often sells out"]],["",C.map(function(c){return ext(c[2],"Official site")})]];
-e.innerHTML='<h2>Compare the big passes</h2><p class="sub">Late-2026 adult prices. Coverage is best-effort, so confirm on each pass site.</p><div class="tblw"><table class="tbl"><thead><tr><th></th>'+C.map(function(c){return'<th>'+c[0]+'</th>'}).join("")+'</tr></thead><tbody>'+R.map(function(r){return'<tr><td>'+r[0]+'</td>'+r[1].map(function(v){return'<td>'+v+'</td>'}).join("")+'</tr>'}).join("")+'</tbody></table></div>'}
