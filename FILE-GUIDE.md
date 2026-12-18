@@ -114,9 +114,11 @@ The numbers are the load order. The folders group files by purpose.
 | `js/3-upgrades/58-flight-trip-types.js` | One way, Round trip or Multi-city buttons above the flights (multi-city has "Add a flight" for more flights, each with its own from, to and date). Each flight has a big Find flights button; the flights open in a popup box in the middle of the screen (a sheet from the bottom on phones), so visitors never leave the site with sorting (nonstop first, price, shortest), Nonstop only and airline filters. Extra multi-city flights show on the Transportation page only. |
 | `js/3-upgrades/59-pip-cleaner-chat.js` | A simpler Pip chat: two starters ("Help me build a trip", "What ski pass should I get?"), normal conversation, and after an answer a button that opens the right part of the site (like Compare season passes or Find flights). "Help me build a trip" opens the Trip planner. |
 | `js/3-upgrades/60-mountain-updates.js` | The Mountain updates tab: pick one of about 70 mountains to see lifts and trails open (with full lists), new snow, base depth, the week's snow forecast, Pip's picks for the best runs and a trail map (from OpenSkiMap, no key needed). |
+| `js/3-upgrades/61-trip-activities.js` | The Trip activities tab: four photo tiles (Food and drink, Snow fun and sights, Shopping, Spa and wellness), each with kinds like Restaurants or Hot springs, listing the most popular places near the chosen mountain with Google ratings, photos, price, distance, Website and Directions. Also lets Pip point to this tab and Mountain updates. |
 | `js/3-upgrades/42-booked-reservations.js` | Boxes in the cost breakdown for what you paid: one lodging total (split by people) and your flights (pick a flight from a list for your route and airline, or type the airline, flight number and times, for there and back, the cost of one person's flights, and a 'count everyone on the same flight' box). Also the Individual / Group toggle on the trip board. Those amounts replace the estimates, and the shared trip board shows them. |
 | `netlify/functions/flight.js` | Looks up takeoff and landing times from the airline, flight number and date. Needs a flight-data key in Netlify, otherwise people type the times. |
 | `netlify/functions/conditions.js` | Lift, trail and snow reports for the Mountain updates tab, from the free ski-run-scraper project on GitHub. Also asks Gemini to pick the best runs from each mountain's real trail list. |
+| `netlify/functions/places.js` | Popular places near a mountain for Trip activities, from Google Places. Needs `GOOGLE_PLACES_KEY` in Netlify. Netlify keeps each answer for 30 days so Google is asked about once a month per mountain and kind. |
 | `netlify/functions/weather.js` | Gets the 3-day forecast from WeatherAPI.com. Needs `WEATHER_API_KEY` in Netlify, otherwise the forecast card is hidden. |
 | `js/3-upgrades/44-short-share-links.js` | Makes the link you send very short and opens it straight on the finished trip board. |
 | `js/3-upgrades/45-mountain-forecast.js` | Adds the 3-day weather forecast card to each mountain page. |
@@ -125,3 +127,6 @@ The numbers are the load order. The folders group files by purpose.
 | `js/3-upgrades/37-lodging-explorer.js` | Also holds the 'Show live hotel prices' button and the hotel cards on mountain and booking pages. |
 
 Netlify settings it reads: `AMADEUS_CLIENT_ID`, `AMADEUS_CLIENT_SECRET` (prices), `GOOGLE_PLACES_API_KEY` (photos, optional). With none set, the site shows its normal estimates and search links.
+
+
+Category photos for Trip activities: `images/act-food`, `act-snow`, `act-shop`, `act-spa` (`.jpg` large for the banner, `-sm.jpg` for the tiles). Free photos from Unsplash (Unsplash License).
