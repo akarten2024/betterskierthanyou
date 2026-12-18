@@ -880,3 +880,27 @@ main h2,.card>h2,.h2s{font-size:clamp(1.9rem,3vw,2.5rem)}
 .xlr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 @media (max-width:560px){.xlr{grid-template-columns:1fr 1fr}.xlr .f:last-child{grid-column:1/-1}}
 .xadd{margin:4px 0 14px}
+/* Find flights button and the flights box beside each flight (js/3-upgrades/58-flight-trip-types.js) */
+.flfrow{display:flex;gap:8px;align-items:stretch;margin:2px 0 4px}
+.flfrow select.txt{flex:1;min-width:0;margin:0}
+.flfrow .flgo{flex:none;min-height:44px;padding:0 20px;font-size:1rem;font-weight:700;background:var(--blue);border-color:var(--blue);color:#fff}
+.flfrow .flgo:disabled{opacity:.45;cursor:not-allowed}
+.leg .xlh{margin-bottom:4px}
+#flpop{position:fixed;inset:auto;margin:0;padding:0;width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 96px);overflow:visible;display:none;flex-direction:column;
+  background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+#flpop[open]{display:flex}
+#flpop::backdrop{background:rgba(4,12,24,.35)}
+#flpop[data-side="r"]::before,#flpop[data-side="b"]::before{content:"";position:absolute;width:16px;height:16px;background:var(--card);transform:rotate(45deg)}
+#flpop[data-side="r"]::before{left:-9px;top:calc(var(--ay,40px) - 8px);border-left:1px solid var(--line);border-bottom:1px solid var(--line)}
+#flpop[data-side="b"]::before{top:-9px;left:calc(var(--ax,40px) - 8px);border-left:1px solid var(--line);border-top:1px solid var(--line)}
+#flpop[data-side="sheet"]{left:0;right:0;bottom:0;top:auto;width:100%;max-width:none;max-height:85dvh;border-radius:16px 16px 0 0;border-bottom:0}
+.flph{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.flph h2{margin:0 0 2px;font-size:1.15rem;line-height:1.25}
+.flph .fine{margin:0}
+.flpb{padding:12px 16px 16px;overflow:auto;overscroll-behavior:contain;min-height:0;flex:1}
+.flpb .fsort{margin-bottom:8px}
+.flpb .fals{padding-top:8px;border-top:1px solid var(--line)}
+.flpload{padding:24px 0;text-align:center}
+@media (prefers-reduced-motion:no-preference){#flpop[open]{animation:flpop .18s ease-out}@keyframes flpop{from{opacity:0;transform:translateY(6px)}}}
+/* Pip's button to the right part of the site (js/3-upgrades/59-pip-cleaner-chat.js) */
+.pipgo{margin:-4px 0 12px}

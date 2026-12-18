@@ -130,12 +130,12 @@ document.addEventListener("click",function(e){var t=e.target;if(!t.closest)retur
   mb.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12h-2z"/></svg>';
   f.insertBefore(mb,f.querySelector('button[type="submit"]'));
   var rec=null,on=false,heard="";
-  function stop(){on=false;mb.classList.remove("on");mb.setAttribute("aria-pressed","false");mb.setAttribute("aria-label","Talk to Pip");$("chi").placeholder="Pick a question or ask about a mountain"}
+  function stop(){on=false;mb.classList.remove("on");mb.setAttribute("aria-pressed","false");mb.setAttribute("aria-label","Talk to Pip");$("chi").placeholder="Ask Pip anything"}
   mb.addEventListener("click",function(){if(on){try{rec.stop()}catch(e){}return}
     rec=new SR();rec.lang=navigator.language||"en-US";rec.interimResults=true;rec.maxAlternatives=1;heard="";
     rec.onresult=function(ev){var s="";for(var i=0;i<ev.results.length;i++)s+=ev.results[i][0].transcript;heard=s;$("chi").value=s};
     rec.onerror=function(ev){stop();if(ev.error==="not-allowed"||ev.error==="service-not-allowed")bubble("I can’t hear you yet. Allow the microphone for this site in your browser settings, then tap the microphone again.","p")};
-    rec.onend=function(){var said=heard.trim();stop();if(said)say(said)};
+    rec.onend=function(){var said=heard.trim(),i=$("chi");stop();if(said&&i){i.value=said;i.focus();try{i.setSelectionRange(said.length,said.length)}catch(e){}}};
     try{rec.start();on=true;mb.classList.add("on");mb.setAttribute("aria-pressed","true");mb.setAttribute("aria-label","Stop listening");$("chi").placeholder="Listening…"}catch(e){stop()}});
 })();
 

@@ -96,7 +96,7 @@ exports.handler = async (event) => {
   const al = String(q.al || "").toUpperCase();
   // ?no=1234 finds one flight you already booked (any leg of the trip), instead of listing flights.
   const no = String(q.no || "").replace(/\D/g, "").replace(/^0+/, "");
-  const pick = (v) => (no ? v.filter((o) => o.al === al || !al).filter((o) => (o.nos || []).some((n) => n.replace(/^[A-Z0-9]{2}0*/, "") === no)) : v.slice(0, 12));
+  const pick = (v) => (no ? v.filter((o) => o.al === al || !al).filter((o) => (o.nos || []).some((n) => n.replace(/^[A-Z0-9]{2}0*/, "") === no)) : v.slice(0, 30));
   // No match for that number: also send that airline's other flights on the route, so the visitor can pick theirs.
   const reply = (v) => { const o = pick(v); return no && !o.length ? { options: o, near: v.filter((x) => x.al === al).slice(0, 8) } : { options: o }; };
   const date = String(q.d || "");
