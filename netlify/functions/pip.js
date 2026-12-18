@@ -51,6 +51,15 @@ function cleanPlan(p) {
 
 // If the visitor said how they're traveling ("flying", "we'll drive") but the AI missed it, fill it in.
 function fixTravel(out, lines) {
+  out = fillTravel(out, lines);
+  // Everything needed is known, but the AI tacked on another question. Confirm instead.
+  const p = out.plan;
+  if (p && p.mountain && p.arrive && p.adults && p.from && p.travel && /\?\s*$/.test(out.text) && !/[.!]\s/.test(out.text)) {
+    out.text = "Got it. Your " + p.mountain + " trip is filled in. Use the buttons below to review it, see flights and find a place to stay.";
+  }
+  return out;
+}
+function fillTravel(out, lines) {
   if (!out.plan || out.plan.travel) return out;
   let t = "";
   lines.filter((l) => l.startsWith("Visitor")).forEach((l) => {
