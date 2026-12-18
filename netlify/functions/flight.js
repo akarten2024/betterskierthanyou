@@ -1,7 +1,11 @@
 // Lists the flights on a route and date (optionally one airline) so a visitor can pick one.
 // Source: Google Flights, through SerpApi. Set SERPAPI_KEY in Netlify: Site configuration > Environment variables.
-// Query: from, to (3-letter airports), d (date), al (optional 2-character airline code).
-// Without a key this returns 503 and the site lets people type the times instead.
+// Query: from, to (one or more 3-letter airports, joined with "," or "/", so a whole city like ORD,MDW is searched at once),
+// d (date), al (optional 2-character airline code), no (optional flight number: find one flight you already booked).
+// Each flight it returns says which airports it actually leaves from (fa) and lands at (ta).
+// With AERODATABOX_KEY (a RapidAPI key for AeroDataBox) set, a flight number is looked up on its own, whatever airports
+// were typed. Without it, the number is searched among the flights on the route.
+// Without SERPAPI_KEY this returns 503 and the site lets people type the times instead.
 const KEYNAMES = ["SERPAPI_KEY", "SERPAPI_API_KEY", "SERP_API_KEY", "SERPAPI"];
 const getKey = () => { for (const n of KEYNAMES) { const v = (process.env[n] || "").trim().replace(/^["']|["']$/g, ""); if (v) return v; } return ""; };
 const seenNames = () => Object.keys(process.env).filter((k) => /serp|flight|amadeus|api_key/i.test(k)).slice(0, 10);
@@ -44,6 +48,8 @@ async function lookup(date, from, to, al) {
     if (al && m[1] !== al) continue;
     out.push({
       al: m[1], no: m[2], name: String(first.airline || "").slice(0, 40),
+      fa: String((first.departure_airport && first.departure_airport.id) || "").slice(0, 3),
+      ta: String((last.arrival_airport && last.arrival_airport.id) || "").slice(0, 3),
       nos: legs.map((f) => String(f.flight_number || "").replace(/\s+/g, "").toUpperCase()).filter(Boolean),
       dep: dep.tm, arr: arr.tm, nextDay: arr.date !== dep.date,
       stops: legs.length - 1,
@@ -54,6 +60,26 @@ async function lookup(date, from, to, al) {
   }
   out.sort((a, b) => (a.dep < b.dep ? -1 : a.dep > b.dep ? 1 : 0));
   return out;
+}
+
+// One flight by its number and date, from AeroDataBox (any airports). Returns [] if it isn't listed, null if unavailable.
+const ADB = (process.env.AERODATABOX_KEY || "").trim();
+async function byNumber(al, no, date) {
+  if (!ADB) return null;
+  try {
+    const r = await fetch("https://aerodatabox.p.rapidapi.com/flights/number/" + al + no + "/" + date + "?withAircraftImage=false&withLocation=false&dateLocalRole=Departure", {
+      headers: { "X-RapidAPI-Key": ADB, "X-RapidAPI-Host": "aerodatabox.p.rapidapi.com" }, signal: AbortSignal.timeout(12000),
+    });
+    if (r.status === 204 || r.status === 404) return [];
+    if (!r.ok) { console.log("flight number: AeroDataBox status", r.status, (await r.text()).slice(0, 200)); return null; }
+    const j = await r.json();
+    const t = (x) => parseLocal((x && x.scheduledTime && x.scheduledTime.local) || (x && x.scheduledTimeLocal) || "");
+    return (Array.isArray(j) ? j : []).map((f) => {
+      const d = t(f.departure), a = t(f.arrival);
+      if (!d || !a) return null;
+      return { al, no, name: String((f.airline && f.airline.name) || "").slice(0, 40), fa: String((f.departure.airport && f.departure.airport.iata) || "").slice(0, 3), ta: String((f.arrival.airport && f.arrival.airport.iata) || "").slice(0, 3), dep: d.tm, arr: a.tm, nextDay: a.date !== d.date, stops: 0, via: [], mins: 0, price: null };
+    }).filter(Boolean).filter((f) => f.dep && f.fa);
+  } catch (e) { console.log("flight number: AeroDataBox failed", e.message); return null; }
 }
 
 exports.handler = async (event) => {
@@ -71,22 +97,29 @@ exports.handler = async (event) => {
   // ?no=1234 finds one flight you already booked (any leg of the trip), instead of listing flights.
   const no = String(q.no || "").replace(/\D/g, "").replace(/^0+/, "");
   const pick = (v) => (no ? v.filter((o) => o.al === al || !al).filter((o) => (o.nos || []).some((n) => n.replace(/^[A-Z0-9]{2}0*/, "") === no)) : v.slice(0, 12));
+  // No match for that number: also send that airline's other flights on the route, so the visitor can pick theirs.
+  const reply = (v) => { const o = pick(v); return no && !o.length ? { options: o, near: v.filter((x) => x.al === al).slice(0, 8) } : { options: o }; };
   const date = String(q.d || "");
-  const from = String(q.from || "").toUpperCase(), to = String(q.to || "").toUpperCase();
+  const aps = (v) => [...new Set(String(v || "").toUpperCase().split(/[,\/\s]+/).filter(Boolean))].slice(0, 5);
+  const fromL = aps(q.from), toL = aps(q.to), from = fromL.join(","), to = toL.join(",");
   if (al && !/^[A-Z0-9]{2}$/.test(al)) return json(400, { error: "bad airline" });
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return json(400, { error: "bad date" });
-  if (!/^[A-Z]{3}$/.test(from) || !/^[A-Z]{3}$/.test(to)) return json(400, { error: "need airports" });
   const t = Date.parse(date + "T00:00:00Z");
   if (!(t >= now - 86400000 && t <= now + 330 * 86400000)) return json(400, { error: "date out of range" });
+  if (no && al) {
+    const f = await byNumber(al, no, date);
+    if (f && f.length) return json(200, { options: f, any: true });
+  }
+  if (!fromL.length || !toL.length || !fromL.concat(toL).every((c) => /^[A-Z]{3}$/.test(c))) return json(400, { error: "need airports" });
 
   const ck = al + "|" + date + "|" + from + to;
   const hit = cache.get(ck);
-  if (hit && now - hit.t < 3 * 3600000) return json(200, { options: pick(hit.v) }, { "Cache-Control": "public, max-age=1800" });
+  if (hit && now - hit.t < 3 * 3600000) return json(200, reply(hit.v), { "Cache-Control": "public, max-age=1800" });
 
   try {
     const v = await lookup(date, from, to, al);
     cache.set(ck, { t: now, v }); if (cache.size > 500) cache.clear();
-    return json(200, { options: pick(v) }, { "Cache-Control": "public, max-age=1800" });
+    return json(200, reply(v), { "Cache-Control": "public, max-age=1800" });
   } catch (e) {
     return e && e.rate ? json(429, { error: "slow down" }) : json(502, { error: "flight service failed" });
   }

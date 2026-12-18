@@ -869,3 +869,14 @@ main h2,.card>h2,.h2s{font-size:clamp(1.9rem,3vw,2.5rem)}
 .flnum .f{flex:1;margin:0}
 .flnum .btn{flex:none;min-height:40px}
 .flnmsg{margin:0 0 8px}
+/* One way / Round trip / Multi-city and flight sorting (js/3-upgrades/58-flight-trip-types.js) */
+.ftype,.fsort{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.fsb{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:600 .9rem var(--bf,inherit);cursor:pointer}
+.fsort .fsb{min-height:36px;font-size:.85rem;padding:0 12px}
+.fsb[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.fsb:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.flopt.on{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.xlh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.xlr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+@media (max-width:560px){.xlr{grid-template-columns:1fr 1fr}.xlr .f:last-child{grid-column:1/-1}}
+.xadd{margin:4px 0 14px}
