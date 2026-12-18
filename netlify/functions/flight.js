@@ -44,6 +44,7 @@ async function lookup(date, from, to, al) {
     if (al && m[1] !== al) continue;
     out.push({
       al: m[1], no: m[2], name: String(first.airline || "").slice(0, 40),
+      nos: legs.map((f) => String(f.flight_number || "").replace(/\s+/g, "").toUpperCase()).filter(Boolean),
       dep: dep.tm, arr: arr.tm, nextDay: arr.date !== dep.date,
       stops: legs.length - 1,
       via: legs.slice(0, -1).map((f) => String((f.arrival_airport && f.arrival_airport.id) || "").slice(0, 3)).filter(Boolean),
@@ -52,7 +53,7 @@ async function lookup(date, from, to, al) {
     });
   }
   out.sort((a, b) => (a.dep < b.dep ? -1 : a.dep > b.dep ? 1 : 0));
-  return out.slice(0, 12);
+  return out;
 }
 
 exports.handler = async (event) => {
@@ -67,6 +68,9 @@ exports.handler = async (event) => {
 
   const q = event.queryStringParameters || {};
   const al = String(q.al || "").toUpperCase();
+  // ?no=1234 finds one flight you already booked (any leg of the trip), instead of listing flights.
+  const no = String(q.no || "").replace(/\D/g, "").replace(/^0+/, "");
+  const pick = (v) => (no ? v.filter((o) => o.al === al || !al).filter((o) => (o.nos || []).some((n) => n.replace(/^[A-Z0-9]{2}0*/, "") === no)) : v.slice(0, 12));
   const date = String(q.d || "");
   const from = String(q.from || "").toUpperCase(), to = String(q.to || "").toUpperCase();
   if (al && !/^[A-Z0-9]{2}$/.test(al)) return json(400, { error: "bad airline" });
@@ -77,12 +81,12 @@ exports.handler = async (event) => {
 
   const ck = al + "|" + date + "|" + from + to;
   const hit = cache.get(ck);
-  if (hit && now - hit.t < 3 * 3600000) return json(200, { options: hit.v }, { "Cache-Control": "public, max-age=1800" });
+  if (hit && now - hit.t < 3 * 3600000) return json(200, { options: pick(hit.v) }, { "Cache-Control": "public, max-age=1800" });
 
   try {
     const v = await lookup(date, from, to, al);
     cache.set(ck, { t: now, v }); if (cache.size > 500) cache.clear();
-    return json(200, { options: v }, { "Cache-Control": "public, max-age=1800" });
+    return json(200, { options: pick(v) }, { "Cache-Control": "public, max-age=1800" });
   } catch (e) {
     return e && e.rate ? json(429, { error: "slow down" }) : json(502, { error: "flight service failed" });
   }

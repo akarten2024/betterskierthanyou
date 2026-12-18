@@ -138,3 +138,10 @@ document.addEventListener("click",function(e){var t=e.target;if(!t.closest)retur
     rec.onend=function(){var said=heard.trim();stop();if(said)say(said)};
     try{rec.start();on=true;mb.classList.add("on");mb.setAttribute("aria-pressed","true");mb.setAttribute("aria-label","Stop listening");$("chi").placeholder="Listening…"}catch(e){stop()}});
 })();
+
+/* When Pip's AI fills in a trip from free chat but misses the dates or group size, read them from the
+   visitor's own message with the same readers the step-by-step builder uses. */
+(function(orig){pipApply=function(p){if(p){var last=(HIST.filter(function(h){return h.r==="Visitor"}).slice(-1)[0]||{}).t||"";
+  if(!p.arrive){var d=pDates(last);if(d){p.arrive=d[0];p.depart=d[1]}}
+  if(!p.adults){var g=pGroup(last);if(g){if(g.g==="me")p.adults=1;else if(g.g==="couple")p.adults=2;else{p.adults=g.a||2;p.kids=g.k||0}}}}
+  return orig(p)}})(pipApply);
