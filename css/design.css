@@ -988,3 +988,8 @@ html.flpopon{overflow:hidden}
 .flpf{display:flex;justify-content:flex-end;gap:10px;padding:12px 20px;border-top:1px solid var(--line)}
 #flpop[data-side="sheet"] .flpf{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 @media (prefers-reduced-motion:no-preference){#flpop[data-side="c"][open]{animation:flpopc .2s ease-out}@keyframes flpopc{from{opacity:0;transform:scale(.97)}}}
+/* Flights popup: a fixed, tall box so the flight list always has room (some browsers squeezed it to one line) */
+#flpop[data-side="c"]{width:min(720px,calc(100vw - 48px));height:min(820px,calc(100dvh - 48px));max-height:none}
+#flpop[data-side="sheet"]{height:88dvh;max-height:88dvh}
+#flpop .flph,#flpop .flpf{flex:none}
+#flpop .flpb{flex:1 1 auto;min-height:0}
