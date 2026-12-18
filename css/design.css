@@ -975,3 +975,16 @@ main h2,.card>h2,.h2s{font-size:clamp(1.9rem,3vw,2.5rem)}
 .upmap.live .upmapcov{display:none}
 @media (hover:none){.upmapcov{align-items:center;padding:0;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);background:rgba(4,12,24,.18)}}
 @media (max-width:760px){.upmap{height:360px}}
+/* Flights popup: centered box like a dialog (overrides the side placement above) */
+#flpop[data-side="c"]{inset:0;margin:auto;width:min(620px,calc(100vw - 48px));height:fit-content;max-height:min(760px,calc(100dvh - 64px));border-radius:12px}
+#flpop::backdrop{background:rgba(4,12,24,.6)}
+html.flpopon{overflow:hidden}
+#flpop .flph{align-items:center;padding:16px 20px}
+#flpop .flph h2{font-size:1.25rem}
+#flpop .flpb{padding:14px 20px}
+.flpx{flex:none;width:44px;height:44px;margin:-8px -10px -8px 0;border:0;border-radius:8px;background:none;color:var(--muted);font-size:1.7rem;line-height:1;cursor:pointer}
+.flpx:hover{background:var(--soft);color:var(--ink)}
+.flpx:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.flpf{display:flex;justify-content:flex-end;gap:10px;padding:12px 20px;border-top:1px solid var(--line)}
+#flpop[data-side="sheet"] .flpf{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:no-preference){#flpop[data-side="c"][open]{animation:flpopc .2s ease-out}@keyframes flpopc{from{opacity:0;transform:scale(.97)}}}

@@ -57,7 +57,7 @@ async function bestRuns(id, name, trails) {
     const raw = ((((j.candidates || [])[0] || {}).content || {}).parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("").replace(/^```(?:json)?\s*|\s*```$/g, "");
     const by = new Map(list.map((t) => [t.n.toLowerCase(), t]));
     const out = ((JSON.parse(raw) || {}).runs || []).map((x) => { const t = by.get(String(x.name || "").toLowerCase().trim()); return t ? { n: t.n, d: t.d, why: cut(x.why, 120) } : null; }).filter(Boolean).slice(0, 7);
-    best.set(key, out); if (best.size > 200) best.clear();
+    if (out.length) { best.set(key, out); if (best.size > 200) best.clear(); }
     return out;
   } catch (e) { console.log("conditions best runs failed:", e.message); return []; }
 }
@@ -98,7 +98,7 @@ exports.handler = async (event) => {
       (g.Trails || []).forEach((t) => { const k = (g.Name || "") + "|" + t.Name; if (!t.Name || seen.has(k)) return; seen.add(k);
         trails.push({ n: cut(t.Name, 60), d: diff(t.Difficulty), o: !!t.IsOpen, g: !!t.IsGroomed, a: cut(g.Name, 40) }); });
     });
-    if (q.best) return json(200, { runs: await bestRuns(id, name, trails) }, 3600);
+    if (q.best) { const runs = await bestRuns(id, name, trails); return json(200, { runs }, runs.length ? 3600 : 0); }
     return json(200, { id, name, day, liftsDate: useLive ? L.date : day, lifts: liftList, trails, snow: snowOf((snow || {})[id]) }, 300);
   } catch (e) {
     console.log("conditions failed:", e.message);

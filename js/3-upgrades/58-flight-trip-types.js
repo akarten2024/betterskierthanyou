@@ -122,30 +122,23 @@ document.addEventListener("change",function(e){var t=e.target,k=t&&t.dataset&&t.
 function flPopEl(){var d=document.getElementById("flpop");if(d)return d;
   d=document.createElement("dialog");d.id="flpop";d.setAttribute("aria-labelledby","flpt");
   d.addEventListener("click",function(e){if(e.target===d)flPopClose()});
-  d.addEventListener("close",function(){var g=FLP.leg;FLP.leg="";if(g&&!FLP.quiet){var a=document.querySelector("#leg-"+g+" .flgo");if(a)a.focus()}FLP.quiet=0});
+  d.addEventListener("close",function(){document.documentElement.classList.remove("flpopon");var g=FLP.leg;FLP.leg="";if(g&&!FLP.quiet){var a=document.querySelector("#leg-"+g+" .flgo");if(a)a.focus()}FLP.quiet=0});
   document.body.appendChild(d);return d}
 function flPopHTML(leg){var L=legLists(leg)[leg]||{},ro=legRoute(leg),d=legDate(leg),l=legObj(leg)||{},al=l.al&&l.al!=="XX"?alName(l.al):"",x=legX(leg),
   ttl=leg==="to"?"Flight there":leg==="bk"?"Flight back":"Flight "+(+leg.slice(1)+3);
-  var h='<div class="flph"><div><h2 id="flpt">'+ttl+': '+esc(rtTxt(ro[0]))+' to '+esc(rtTxt(ro[1]))+'</h2><p class="fine">'+esc(d?fmtd(d):"")+(al?" · "+esc(al)+" only":" · any airline")+'. Prices are one way, per person, from Google Flights.</p></div><button type="button" class="btn ghost sm" data-flpclose>Close</button></div><div class="flpb">';
+  var h='<div class="flph"><div><h2 id="flpt">'+ttl+': '+esc(rtTxt(ro[0]))+' to '+esc(rtTxt(ro[1]))+'</h2><p class="fine">'+esc(d?fmtd(d):"")+(al?" · "+esc(al)+" only":" · any airline")+'. Prices are one way, per person.</p></div><button type="button" class="flpx" data-flpclose aria-label="Close">&times;</button></div><div class="flpb">';
   if(L.st==="load")h+='<p class="fine flpload" role="status">Finding flights…</p>';
   else if(L.st==="err")h+='<p class="fine" role="status">'+esc(L.msg)+'</p><button type="button" class="btn sm" data-flgo="'+leg+'">Try again</button>';
   else if(L.st==="ok"&&L.list.length)h+=flListHTML(leg,L.list,l,x?"data-xpick":"data-flpick");
   else if(L.st==="ok")h+='<p class="fine" role="status">No flights found. Try any airline, check the airports and date, or type your flight number.</p>';
-  return h+'</div>'}
-function flPopOpen(leg){FLP.leg=leg;var d=flPopEl();d.innerHTML=flPopHTML(leg);if(!d.open){if(d.showModal)d.showModal();else d.setAttribute("open","")}flPopPlace();try{d.querySelector("[data-flpclose]").focus()}catch(e){}}
+  return h+'</div><div class="flpf"><button type="button" class="btn ghost" data-flpclose>Close</button></div>'}
+function flPopOpen(leg){FLP.leg=leg;var d=flPopEl();d.innerHTML=flPopHTML(leg);if(!d.open){if(d.showModal)d.showModal();else d.setAttribute("open","")}flPopPlace();document.documentElement.classList.add("flpopon");try{d.querySelector(".flpx").focus()}catch(e){}}
 function flPopRefresh(){var d=document.getElementById("flpop");if(!d||!d.open||!FLP.leg)return;var b=d.querySelector(".flpb"),y=b?b.scrollTop:0,f=document.activeElement&&d.contains(document.activeElement)?document.activeElement.outerHTML:"";
   d.innerHTML=flPopHTML(FLP.leg);flPopPlace();b=d.querySelector(".flpb");if(b)b.scrollTop=y;
   if(f){var m=f.match(/data-(fsort|fal|flpclose|fnso)(?:="([^"]*)")?/);if(m){var el=d.querySelector("[data-"+m[1]+(m[2]!=null?'="'+m[2]+'"':"")+"]");if(el)el.focus()}}}
 function flPopClose(quiet){var d=document.getElementById("flpop");if(d&&d.open){FLP.quiet=quiet?1:0;d.close()}}
-/* Beside the flight on wide screens (arrow pointing at its Find flights button), below it if there's no room,
-   and a sheet from the bottom on phones. */
-function flPopPlace(){var d=document.getElementById("flpop");if(!d||!d.open)return;var leg=FLP.leg,box=document.getElementById("leg-"+leg),a=box&&box.querySelector(".flgo"),W=innerWidth,H=innerHeight;
-  d.style.cssText="";if(W<=760||!box){d.dataset.side="sheet";return}
-  var br=box.getBoundingClientRect(),ar=(a||box).getBoundingClientRect(),room=W-br.right-36,w,left,top,side;
-  if(room>=360){w=Math.min(460,room);left=br.right+20;side="r"}else{w=Math.min(520,W-32);left=Math.max(16,Math.min(ar.left,W-w-16));side="b"}
-  d.dataset.side=side;d.style.width=w+"px";d.style.left=left+"px";
-  if(side==="r"){var mh=Math.min(H-96,640);d.style.maxHeight=mh+"px";var hh=d.offsetHeight;top=Math.max(80,Math.min(ar.top+ar.height/2-48,H-hh-16));d.style.top=top+"px";d.style.setProperty("--ay",Math.max(18,Math.min(ar.top+ar.height/2-top,hh-18))+"px")}
-  else{top=Math.max(80,Math.min(ar.bottom+14,H-260));d.style.top=top+"px";d.style.maxHeight=(H-top-16)+"px";d.style.setProperty("--ax",Math.max(18,Math.min(ar.left+ar.width/2-left,w-18))+"px");if(ar.bottom+14>top+4)d.dataset.side="bn"}}
-addEventListener("resize",flPopPlace);addEventListener("scroll",flPopPlace,{passive:true});
+/* A box in the middle of the screen on computers and tablets, and a sheet from the bottom on phones. */
+function flPopPlace(){var d=document.getElementById("flpop");if(!d||!d.open)return;d.style.cssText="";d.dataset.side=innerWidth<=760?"sheet":"c"}
+addEventListener("resize",flPopPlace);
 /* Search results arriving for the there or back flight refresh the box too. */
 (function(o){flPaint=function(leg){o(leg);flPopRefresh()}})(flPaint);
