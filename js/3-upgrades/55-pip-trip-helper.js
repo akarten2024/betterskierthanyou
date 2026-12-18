@@ -51,3 +51,13 @@ function pipActions(done){var b=$("chb");if(!b||!done.length)return;var s=S.trip
 
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-pipact]");if(!b)return;var a=b.dataset.pipact;
   if(a==="review")pipGoStep(0);else if(a==="fly")pipGoStep(4);else if(a==="stay"){if(typeof s22Open==="function")s22Open(b);else pipGoStep(5)}else if(a==="book")setStep(3)});
+
+/* "Let me Build a Ski Trip for You": the first option in Pip's chat. Starts the trip-building questions. */
+var PIPBUILD="Let me Build a Ski Trip for You";
+function pipBuildChip(){var c=$("chs");if(!c||c.querySelector("[data-pipbuild]"))return;
+  var b=document.createElement("button");b.type="button";b.className="chip pipbuild";b.setAttribute("data-pipbuild","1");b.textContent=PIPBUILD;c.insertBefore(b,c.firstChild)}
+(function(orig){openChat=function(){orig.apply(this,arguments);pipBuildChip()}})(openChat);
+function pipBuildStart(){if(busy)return;$("chs").innerHTML="";bubble("Build me a ski trip","u");HIST.push({r:"Visitor",t:"Build me a ski trip"});
+  var q="Which mountain do you want to ski? You can also tell me your dates, how many people are going and where you're leaving from, all in one message.";
+  bubble(q,"p");HIST.push({r:"Pip",t:q});HIST=HIST.slice(-8);try{$("chi").focus()}catch(e){}}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-pipbuild]");if(b){e.preventDefault();pipBuildStart()}});

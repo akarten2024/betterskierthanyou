@@ -852,3 +852,4 @@ main h2,.card>h2,.h2s{font-size:clamp(1.9rem,3vw,2.5rem)}
 .pipdone{margin:2px 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 .pipdone .fine{margin:0 0 8px}
 .pipbtns{display:flex;flex-wrap:wrap;gap:6px}
+.chip.pipbuild{background:var(--blue);color:var(--blue-ink);border-color:var(--blue);font-weight:600}
