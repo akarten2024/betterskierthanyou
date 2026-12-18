@@ -59,7 +59,17 @@ function fixTravel(out, lines) {
     else if (/\b(drive|driving|car|road trip)\b/.test(x)) t = "drive";
     else if (/\b(bus|train|shuttle)\b/.test(x)) t = "bus";
   });
-  if (t) out.plan.travel = t;
+  if (!t) return out;
+  out.plan.travel = t;
+  // The AI asked how they're traveling even though they already said. Ask for the next missing detail instead.
+  if (/\?\s*$/.test(out.text) && /travel|getting there|get there|fly|flying|driv|bus/i.test(out.text)) {
+    const p = out.plan;
+    out.text = !p.mountain ? "Which mountain do you want to ski?"
+      : !p.arrive ? "What day do you want to arrive at " + p.mountain + ", and when will you leave?"
+      : !p.adults ? "How many people are going, and are any of them kids?"
+      : !p.from ? "What city or airport are you leaving from?"
+      : "Got it. Your " + p.mountain + " trip is filled in. Use the buttons below to review it, see flights and find a place to stay.";
+  }
   return out;
 }
 
