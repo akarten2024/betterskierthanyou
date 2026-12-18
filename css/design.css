@@ -837,3 +837,14 @@ main h2,.card>h2,.h2s{font-size:clamp(1.9rem,3vw,2.5rem)}
   .bdgrid .bdi{width:24px;height:24px}
 }
 .bdband h1{max-width:none!important;width:auto}
+/* Stay22 lodging map pop-up (js/3-upgrades/54-stay22-lodging-map.js) */
+.s22btn{margin:0 0 10px}
+.s22or{margin:0 0 6px}
+#s22dlg{width:min(1100px,calc(100vw - 24px));height:min(780px,calc(100dvh - 24px));max-width:none;max-height:none;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);display:none;flex-direction:column;overflow:hidden}
+#s22dlg[open]{display:flex}
+#s22dlg::backdrop{background:rgba(7,20,35,.6)}
+.s22top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line)}
+.s22top h2{margin:0;font-size:1.1rem}
+#s22dlg iframe{flex:1;width:100%;border:0;min-height:0}
+.s22fine{margin:0;padding:8px 16px;border-top:1px solid var(--line)}
+@media (max-width:600px){#s22dlg{width:100vw;height:100dvh;border-radius:0;border:0}}
