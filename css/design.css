@@ -1043,3 +1043,14 @@ html.flpopon{overflow:hidden}
   .acthero{min-height:170px;padding:18px}.acthero h2{font-size:1.5rem}.actsubs{padding:12px 14px 2px;flex-wrap:nowrap;overflow-x:auto}.actsubs .fsb{flex:none}#actlist{padding:10px 14px 16px}.actgrid{grid-template-columns:1fr}}
 .bbar{grid-template-columns:repeat(4,1fr)!important}
 .aimg{background-size:cover;background-position:center}.aimg:not(:has(img)){filter:saturate(.6) brightness(.85)}
+.aimg{position:relative}
+.apick{position:absolute;left:10px;top:10px;background:var(--blue);color:#fff;font-size:.75rem;font-weight:700;padding:3px 9px;border-radius:999px}
+.adesc{margin:2px 0 0;font-size:.92rem;line-height:1.45}
+.actguide{margin:14px 0 0}
+/* Trip activities cards without photos: text cards, travel-guide picks marked with a blue edge */
+.acard .apick{position:static;align-self:flex-start;margin-bottom:4px}
+.acard.guide{border-left:4px solid var(--blue)}
+.acard .abody{padding:16px 16px 16px}
+.acard h3{font-size:1.15rem}
+.actgrid{align-items:stretch}
+.acard.sk .aimg{display:none}
