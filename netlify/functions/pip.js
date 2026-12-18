@@ -22,7 +22,7 @@ const SCHEMA = {
       properties: {
         mountain: { type: "STRING" }, arrive: { type: "STRING" }, depart: { type: "STRING" },
         adults: { type: "INTEGER" }, kids: { type: "INTEGER" }, from: { type: "STRING" },
-        travel: { type: "STRING", enum: ["", "fly", "drive", "bus"] },
+        travel: { type: "STRING", description: "fly, drive, bus, or empty if unknown" },
       },
     },
   },
@@ -120,9 +120,9 @@ exports.handler = async (event) => {
         }),
         signal: AbortSignal.timeout(9000),
       });
-      let r = await ask(true);
-      if (r.status === 400) { console.log("pip: Gemini 400 with full settings:", (await r.text()).slice(0, 300)); r = await ask(false); } // some models don't accept every setting
-      if (r.status === 503 || r.status === 429) { await new Promise((ok) => setTimeout(ok, 800)); r = await ask(true); } // Google busy: try once more
+      let full = true, r = await ask(full);
+      if (r.status === 400) { console.log("pip: Gemini 400 with full settings:", (await r.text()).slice(0, 300)); full = false; r = await ask(full); } // some models don't accept every setting
+      if (r.status === 503 || r.status === 429) { await new Promise((ok) => setTimeout(ok, 800)); r = await ask(full); } // Google busy: try once more
       if (!r.ok) { const t = (await r.text()).slice(0, 300); console.log("pip: Gemini", GEMINI_MODEL, r.status, t); return json(502, { error: "upstream " + r.status + " " + t }); }
       const j = await r.json();
       const parts = (((j.candidates || [])[0] || {}).content || {}).parts || [];

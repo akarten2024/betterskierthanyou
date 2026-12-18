@@ -853,3 +853,12 @@ main h2,.card>h2,.h2s{font-size:clamp(1.9rem,3vw,2.5rem)}
 .pipdone .fine{margin:0 0 8px}
 .pipbtns{display:flex;flex-wrap:wrap;gap:6px}
 .chip.pipbuild{background:var(--blue);color:var(--blue-ink);border-color:var(--blue);font-weight:600}
+/* Pip builds a trip step by step, and the microphone (js/3-upgrades/56-pip-guided-trip.js) */
+.pipq{margin:-2px 0 12px}
+.pipq .pipbtns{margin-bottom:6px}
+.pipq .pipo:disabled{opacity:.5;cursor:default}
+.pipfoot{display:flex;flex-wrap:wrap;gap:14px;font-size:.9rem}
+.ch-f .pipmic{flex:none;width:40px;height:40px;display:inline-grid;place-items:center}
+.ch-f .pipmic.on{background:var(--red);color:#fff;border-color:var(--red)}
+@media (prefers-reduced-motion:no-preference){.ch-f .pipmic.on{animation:pipmic 1.2s ease-in-out infinite}}
+@keyframes pipmic{50%{opacity:.6}}
