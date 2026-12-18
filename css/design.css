@@ -904,3 +904,74 @@ main h2,.card>h2,.h2s{font-size:clamp(1.9rem,3vw,2.5rem)}
 @media (prefers-reduced-motion:no-preference){#flpop[open]{animation:flpop .18s ease-out}@keyframes flpop{from{opacity:0;transform:translateY(6px)}}}
 /* Pip's button to the right part of the site (js/3-upgrades/59-pip-cleaner-chat.js) */
 .pipgo{margin:-4px 0 12px}
+/* Mountain updates tab (js/3-upgrades/60-mountain-updates.js) */
+.uphead h1{margin:8px 0 4px}
+.uphead .fine{margin:0 0 18px;max-width:62ch}
+.upcols{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start}
+.uplist{position:sticky;top:84px;max-height:calc(100dvh - 104px);overflow:auto;padding-right:6px}
+.upq{margin:0 0 6px}
+.upg{font-size:.95rem;margin:14px 0 4px;color:var(--muted)}
+.upul{list-style:none;margin:0;padding:0}
+.uprow{display:block;width:100%;text-align:left;padding:8px 10px;border:1px solid transparent;border-radius:10px;background:none;color:var(--ink);cursor:pointer;font:inherit}
+.uprow b{display:block;font-weight:700}
+.uprow .fine{display:block;margin:0}
+.uprow:hover{background:var(--soft)}
+.uprow.on{border-color:var(--blue);background:var(--soft)}
+.uprow:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.updet{min-width:0}
+.updh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:12px}
+.updh h2{margin:2px 0;font-size:2rem;line-height:1.1}
+.updh .fine{margin:0}
+.upback{display:none}
+.upempty{border:1px dashed var(--line);border-radius:14px;padding:28px;text-align:center}
+.upempty p{margin:0 0 12px}
+.upnote{background:var(--soft);border-radius:10px;padding:10px 12px;margin:0 0 12px}
+.upstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 10px}
+.upst{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);display:flex;flex-direction:column;gap:2px;min-width:0}
+.upst .lab{margin:0;font-size:.82rem;color:var(--muted)}
+.upst b{font:700 1.9rem/1.1 var(--cf,inherit)}
+.upst b small,.upst small{font-size:.85rem;font-weight:500;color:var(--muted)}
+.upbar{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
+.upbar i{display:block;height:100%;background:var(--blue);border-radius:3px}
+.upcard{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card);margin:12px 0}
+.upcard h3{margin:0 0 8px;font-size:1.25rem}
+.upcard h4{margin:12px 0 4px;font-size:.95rem;color:var(--muted)}
+.upch{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.upch h3{margin:0}
+.upfcs{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0 0 10px}
+.upfcs b{font:700 1.4rem var(--cf,inherit)}
+.upfc{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:4px;height:170px;align-items:end;margin:0 0 6px}
+.upfd{display:grid;grid-template-rows:18px 1fr 18px 16px;height:100%;text-align:center;min-width:0}
+.upfd i{align-self:end;display:block;width:70%;margin:0 auto;background:var(--blue);opacity:.35;border-radius:4px 4px 0 0}
+.upfd.fut i{opacity:1}
+.upfd .upv{font-size:.72rem;font-weight:700;align-self:end}
+.upfd .upx{font-size:.72rem;color:var(--muted);white-space:nowrap;overflow:hidden}
+.upfd.now .upx{color:var(--ink);font-weight:700}
+.upfd .upt{font-size:.68rem;color:var(--muted)}
+.uplines{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+.uplines li{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);min-width:0;flex-wrap:wrap}
+.uplines li b{font-weight:600}
+.uplines li .fine{margin:0 0 0 auto;font-size:.8rem}
+.uptr{max-height:520px;overflow:auto}
+.updot{width:10px;height:10px;border-radius:50%;flex:none;background:#c0392b}
+.updot.open{background:#1f9d55}.updot.hold,.updot.soon{background:#e0a100}
+.updi{flex:none;vertical-align:-3px;color:var(--ink)}
+.upbest{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.upbest li{display:flex;gap:10px;align-items:flex-start}
+.upbest li .fine{display:block;margin:2px 0 0}
+.uptag{font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:999px;margin-left:4px}
+.uptag.on{background:#1f9d55;color:#fff}.uptag.off{background:var(--line);color:var(--ink)}
+.updet .fsort .fsb small{font-weight:500;opacity:.8}
+@media (max-width:980px){.upstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.upcols{grid-template-columns:1fr}.uplist{position:static;max-height:none}.upwrap.has .uplist{display:none}.upwrap:not(.has) .updet{display:none}.upback{display:inline-block;margin-bottom:4px}
+  .uplines{grid-template-columns:1fr}.upfc{height:150px;gap:2px}.upfd .upt{display:none}.upfd{grid-template-rows:18px 1fr 18px}.updh{flex-wrap:wrap}}
+.bbar{grid-template-columns:repeat(3,1fr)!important}
+/* Trail map on Mountain updates */
+.upmap{position:relative;height:440px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#e9eef3;margin-bottom:6px}
+.upmap iframe{display:block;width:100%;height:100%;border:0}
+.upmapcov{position:absolute;inset:0;width:100%;border:0;background:rgba(4,12,24,0);color:transparent;cursor:pointer;font:600 1rem var(--bf,inherit);display:flex;align-items:flex-end;justify-content:center;padding-bottom:16px}
+.upmapcov:hover,.upmapcov:focus-visible{background:rgba(4,12,24,.12);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.upmapcov:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.upmap.live .upmapcov{display:none}
+@media (hover:none){.upmapcov{align-items:center;padding:0;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);background:rgba(4,12,24,.18)}}
+@media (max-width:760px){.upmap{height:360px}}
