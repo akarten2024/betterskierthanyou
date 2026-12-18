@@ -13,11 +13,11 @@ function okUrl(u){u=okText(u,300);if(!u)return"";if(!/^[a-z][a-z0-9+.-]*:/i.test
 function okTm(v){v=String(v||"");return/^([01]\d|2[0-3]):[0-5]\d$/.test(v)?v:""}
 function fmt12(t){if(!t)return"";var h=+t.slice(0,2),m=t.slice(3);return(h%12||12)+":"+m+" "+(h<12?"AM":"PM")}
 function okLeg(l){l=l||{};return{al:okAl(l.al),no:okNo(l.no),tm:okTm(l.tm),ar:okTm(l.ar),nd:l.nd?1:0}}
-function rsClean(r){r=r||{};return{lodge:okAmt(r.lodge),ln:okText(r.ln,60),lu:okUrl(r.lu),to:okLeg(r.to),bk:okLeg(r.bk),fc:okAmt(r.fc),fe:(r.fe===0||r.fe===false||r.fe==="0")?0:1,fu:okUrl(r.fu)}}
-function rsHas(r){return!!(r&&(r.lodge||r.ln||r.lu||r.to.no||r.to.al||r.to.tm||r.to.ar||r.bk.no||r.bk.al||r.bk.tm||r.bk.ar||r.fc||r.fu))}
+function rsClean(r){r=r||{};return{lodge:okAmt(r.lodge),ln:okText(r.ln,60),lu:okUrl(r.lu),to:okLeg(r.to),bk:okLeg(r.bk),fc:okAmt(r.fc),fe:(r.fe===0||r.fe===false||r.fe==="0")?0:1,fu:okUrl(r.fu),cu:okUrl(r.cu)}}
+function rsHas(r){return!!(r&&(r.lodge||r.ln||r.lu||r.to.no||r.to.al||r.to.tm||r.to.ar||r.bk.no||r.bk.al||r.bk.tm||r.bk.ar||r.fc||r.fu||r.cu))}
 
 /* ---------- where it lives: on the trip, so it is remembered ---------- */
-function rsGet(create){var t=S.trip;if(create&&(!t.rs||t.rs.mt!==t.mt))t.rs={mt:t.mt,lodge:0,ln:"",lu:"",to:{al:"",no:"",tm:"",ar:"",nd:0},bk:{al:"",no:"",tm:"",ar:"",nd:0},fc:0,fe:1,fu:""};return t.rs&&t.rs.mt===t.mt?t.rs:null}
+function rsGet(create){var t=S.trip;if(create&&(!t.rs||t.rs.mt!==t.mt))t.rs={mt:t.mt,lodge:0,ln:"",lu:"",to:{al:"",no:"",tm:"",ar:"",nd:0},bk:{al:"",no:"",tm:"",ar:"",nd:0},fc:0,fe:1,fu:"",cu:""};return t.rs&&t.rs.mt===t.mt?t.rs:null}
 function rsAct(){var r=(S.board&&S.board.shared)?S.shareRs:rsGet(false);return r?rsClean(r):null}
 function bkAmt(id){var r=rsAct();if(!r)return 0;return id==="lodge"?r.lodge:r.fc}
 /* Called by the cost math: real amounts that replace estimates. Only for the mountain you are planning. */
@@ -28,10 +28,10 @@ function legText(l){return l.al&&l.al!=="XX"?alName(l.al):""}
 
 /* ---------- share link ---------- */
 function shareUrl(u){try{var x=new URL(u);if(/(^|\.)airbnb\.[a-z.]+$/.test(x.hostname)&&/^\/rooms\/\d+/.test(x.pathname))return x.origin+x.pathname}catch(e){}return u}
-function bkShareStr(){var r=rsAct();if(!rsHas(r))return"";var o={l:[r.lodge,r.ln,shareUrl(r.lu)],t:[r.to.al,r.to.no,r.to.tm,r.to.ar,r.to.nd],b:[r.bk.al,r.bk.no,r.bk.tm,r.bk.ar,r.bk.nd],c:r.fc,e:r.fe,f:r.fu};return"&k=BK2-"+b64e(o)}
+function bkShareStr(){var r=rsAct();if(!rsHas(r))return"";var o={l:[r.lodge,r.ln,shareUrl(r.lu)],t:[r.to.al,r.to.no,r.to.tm,r.to.ar,r.to.nd],b:[r.bk.al,r.bk.no,r.bk.tm,r.bk.ar,r.bk.nd],c:r.fc,e:r.fe,f:r.fu,u:r.cu};return"&k=BK2-"+b64e(o)}
 function bkShareLoad(raw){S.shareRs=null;var m=String(raw).match(/[#?&]k=BK2-([A-Za-z0-9+\/=]+)/);if(!m)return;var o;try{o=b64d(m[1])}catch(e){return}
 if(!o||typeof o!=="object")return;var a=function(x,n){return Array.isArray(x)?x:[]},l=a(o.l),t=a(o.t),b=a(o.b);
-var r=rsClean({lodge:l[0],ln:l[1],lu:l[2],to:{al:t[0],no:t[1],tm:t[2],ar:t[3],nd:t[4]},bk:{al:b[0],no:b[1],tm:b[2],ar:b[3],nd:b[4]},fc:o.c,fe:o.e,fu:o.f});if(rsHas(r))S.shareRs=r}
+var r=rsClean({lodge:l[0],ln:l[1],lu:l[2],to:{al:t[0],no:t[1],tm:t[2],ar:t[3],nd:t[4]},bk:{al:b[0],no:b[1],tm:b[2],ar:b[3],nd:b[4]},fc:o.c,fe:o.e,fu:o.f,cu:o.u});if(rsHas(r))S.shareRs=r}
 
 /* ---------- the entry boxes inside the cost breakdown ---------- */
 function resAir(path,v){return'<select class="txt" data-res="'+path+'" aria-label="Airline"><option value="">Airline</option>'+AIRLINES.map(function(a){return'<option value="'+a[0]+'"'+(a[0]===v?' selected':'')+'>'+esc(a[1])+'</option>'}).join("")+'</select>'}
@@ -46,7 +46,7 @@ function rsSet(path,val){var r=rsGet(true),p=path.split("."),v=String(val);
 if(path==="lodge"){r.lodge=v===""?0:okAmt(toUSD(+v));return}
 if(path==="fc"){r.fc=v===""?0:okAmt(toUSD(+v));return}
 if(path==="fe"){r.fe=v==="1"?1:0;return}
-if(path==="ln"){r.ln=v.slice(0,60);return}if(path==="lu"){r.lu=v.slice(0,300);return}if(path==="fu"){r.fu=v.slice(0,300);return}
+if(path==="ln"){r.ln=v.slice(0,60);return}if(path==="lu"){r.lu=v.slice(0,300);return}if(path==="fu"){r.fu=v.slice(0,300);return}if(path==="cu"){r.cu=v.slice(0,300);return}
 var l=r[p[0]];if(!l)return;if(p[1]==="al")l.al=okAl(v);else if(p[1]==="no")l.no=okNo(v);else if(p[1]==="tm")l.tm=okTm(v);else if(p[1]==="ar")l.ar=okTm(v)}
 var RST=null;
 function rsRedraw(){var a=document.activeElement,d=a&&a.dataset?a.dataset:{},key=d.res?'[data-res="'+d.res+'"]':d.dpc?"[data-dpc]":d.oc!==undefined?'[data-oc="'+d.oc+'"]':"",pos=null;try{if(key&&a.selectionStart!=null)pos=a.selectionStart}catch(e){}
@@ -102,7 +102,7 @@ FLS[leg]={st:"load",msg:"",key:key,list:[]};flPaint(leg);
 var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},25000);
 fetch("/.netlify/functions/flight?from="+ro[0]+"&to="+ro[1]+"&d="+d+(al?"&al="+al:""),{signal:ctl.signal}).then(function(x){return x.json().catch(function(){return{}}).then(function(j){return{ok:x.ok,code:x.status,j:j}})}).then(function(x){clearTimeout(tm);if(FLS[leg].key!==key)return;
 if(x.ok&&x.j&&Array.isArray(x.j.options)){FLS[leg].st="ok";FLS[leg].list=x.j.options}
-else{FLS[leg].st="err";FLS[leg].msg=x.code===503?"Flight search can’t find the SerpApi key on the server. "+(x.j&&x.j.seen&&x.j.seen.length?"Variables it can see: "+x.j.seen.join(", ")+". It needs one named SERPAPI_KEY.":"It sees no variables with that name. Check the name and scopes in Netlify, then deploy again."):x.code===400?"I can only search dates within the next 11 months. Type your flight details instead.":x.code===429?"Too many searches. Wait a minute and try again.":x.code===404||x.code===501?"Flight search only works on the live site, not on a local copy. Type your flight details instead.":"Couldn’t get flights right now. Type your flight details instead."}
+else{FLS[leg].st="err";FLS[leg].msg=x.code===503?"Flight search can’t find the SerpApi key on the server. "+(x.j&&x.j.seen&&x.j.seen.length?"Variables it can see: "+x.j.seen.join(", ")+". It needs one named SERPAPI_KEY.":"It sees no variables with that name. Check the name and scopes in Netlify, then deploy again."):x.code===400?"I can only search dates within the next 11 months. Type your flight details instead.":x.code===429?"Too many searches. Wait a minute and try again.":x.code===404||x.code===501?(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)||location.protocol==="file:"?"Flight search only works on the live site, not on a local copy. Type your flight details instead.":"Flight search isn’t switched on for this site yet. Type your flight details below instead."):"Couldn’t get flights right now. Type your flight details instead."}
 flPaint(leg)}).catch(function(){clearTimeout(tm);if(FLS[leg].key!==key)return;FLS[leg].st="err";FLS[leg].msg="Couldn’t reach the flight service. Type your flight details instead.";flPaint(leg)})}
 function flAuto(){}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-fl]");if(b){e.preventDefault();flFind(b.dataset.fl==="bk"?"bk":"to");return}

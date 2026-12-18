@@ -1,6 +1,6 @@
 /* WHAT THIS FILE DOES: The top menu bar and its dropdowns. */
 /* ===== top nav: bigger text and dropdown menus ===== */
-var DDM={plan:[["Trip planner","plan:trip"],["Map","plan:map"],["Book it","plan:book"]],
+var DDM={plan:[["Trip planner","plan:trip"],["Cost breakdown","plan:cost"],["Book it","plan:book"]],
 pass:[["Help me find a pass","pass:quiz"],["My passes and season","pass:my"]],
 gear:[["Build my kit","gear:kit"],["Rent vs. buy","gear:rb"],["Sizing help","gear:size"]]};
 (function(){var nav=document.querySelector(".dnav");if(!nav)return;
