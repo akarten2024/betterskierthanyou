@@ -41,7 +41,7 @@ exports.handler = async (event) => {
         headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
         body: JSON.stringify({
           contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: withThinking ? { maxOutputTokens: 400, thinkingConfig: { thinkingLevel: "low" } } : { maxOutputTokens: 400 },
+          generationConfig: withThinking ? { maxOutputTokens: 2048, thinkingConfig: { thinkingLevel: "low" } } : { maxOutputTokens: 2048 },
         }),
         signal: AbortSignal.timeout(12000),
       });
@@ -50,7 +50,9 @@ exports.handler = async (event) => {
       if (!r.ok) { const t = (await r.text()).slice(0, 300); console.log("pip: Gemini", GEMINI_MODEL, r.status, t); return json(502, { error: "upstream " + r.status + " " + t }); }
       const j = await r.json();
       const parts = (((j.candidates || [])[0] || {}).content || {}).parts || [];
-      const text = parts.map((p) => p.text || "").join("").trim();
+      let text = parts.filter((p) => !p.thought).map((p) => p.text || "").join("").trim();
+      // If the answer still ran out of room, end it at the last full sentence instead of mid-word.
+      if (((j.candidates || [])[0] || {}).finishReason === "MAX_TOKENS") { const k = Math.max(text.lastIndexOf(". "), text.lastIndexOf("! "), text.lastIndexOf("? ")); if (k > 40) text = text.slice(0, k + 1); }
       return json(200, { text });
     }
     const r = await fetch("https://api.anthropic.com/v1/messages", {
@@ -60,7 +62,7 @@ exports.handler = async (event) => {
         "x-api-key": process.env.ANTHROPIC_API_KEY,
         "anthropic-version": "2023-06-01",
       },
-      body: JSON.stringify({ model: MODEL, max_tokens: 300, messages: [{ role: "user", content: prompt }] }),
+      body: JSON.stringify({ model: MODEL, max_tokens: 600, messages: [{ role: "user", content: prompt }] }),
     });
     if (!r.ok) return json(502, { error: "upstream " + r.status + " " + (await r.text()).slice(0, 300) });
     const j = await r.json();
