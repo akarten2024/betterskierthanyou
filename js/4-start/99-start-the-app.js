@@ -5,4 +5,6 @@ if(/[#&?](s|b|t)=/.test((location.hash||"")+(location.search||"")))openingShow()
 go("home");
 if(RESTORE&&S.trip.picked)go(RESTORE);
 try{loadLink()}catch(e){}
+/* skitripkit.com/#privacy, #about or #contact opens that page directly (Google's sign-in setup links to #privacy). */
+(function(){var m=/^#(privacy|about|contact)$/.exec(location.hash||"");if(m){S.info=m[1];go("info");try{scrollTo(0,0)}catch(e){}}})();
 if(!/[#&?]s=/.test(location.hash||""))openingHide();

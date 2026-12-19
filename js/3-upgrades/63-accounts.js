@@ -21,7 +21,7 @@ function acctClient(){if(AC.sb)return Promise.resolve(AC.sb);if(AC.ready)return 
   AC.ready=fetch("/.netlify/functions/auth-config").then(function(r){if(!r.ok)throw new Error("config");return r.json()}).then(function(cfg){
     return new Promise(function(ok,no){if(window.supabase&&window.supabase.createClient)return ok(cfg);var s=document.createElement("script");s.src=SBLIB;s.async=true;s.crossOrigin="anonymous";
       s.onload=function(){ok(cfg)};s.onerror=function(){no(new Error("lib"))};document.head.appendChild(s)})}).then(function(cfg){
-    AC.sb=window.supabase.createClient(cfg.url,cfg.key,{auth:{flowType:"pkce",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"bsty-auth"}});return AC.sb});
+    AC.cfg=cfg;AC.sb=window.supabase.createClient(cfg.url,cfg.key,{auth:{flowType:"pkce",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"bsty-auth"}});return AC.sb});
   AC.ready.catch(function(){AC.ready=null});return AC.ready}
 
 function acctRow(){return AC.sb.from("trip_data").select("data,updated_at").eq("user_id",AC.user.id).maybeSingle().then(function(r){if(r.error)throw r.error;return r.data})}
@@ -63,7 +63,9 @@ function acctStart(){var back=/[?&](code|error)=/.test(location.search);if(!ACCT
     return ACCT?acctResume(u):acctAdopt(u)})}).catch(function(e){console.log("account:",e&&e.message);AC.st=ACCT?"offline":"";acctPaint()})}
 
 function acctSignIn(){AC.busy=1;AC.err="";acctPaint();
-  acctClient().then(function(sb){return sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}})}).then(function(r){if(r&&r.error)throw r.error})
+  acctClient().then(function(sb){/* make sure Google sign-in is switched on, so nobody lands on a bare error page */
+    return fetch(AC.cfg.url+"/auth/v1/settings",{headers:{apikey:AC.cfg.key}}).then(function(r){return r.json()}).catch(function(){return null}).then(function(st){
+      if(st&&st.external&&st.external.google===false)throw new Error("config");return sb})}).then(function(sb){return sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}})}).then(function(r){if(r&&r.error)throw r.error})
   .catch(function(e){AC.busy=0;AC.err=e&&e.message==="config"?"Sign-in isn’t switched on yet. Please try again later.":"Couldn’t reach Google sign-in. Check your connection and try again.";acctPaint()})}
 function acctSignOut(){AC.busy=1;acctPaint();var done=function(){window.LSOFF=1;acctWipeLocal();try{Object.keys(acctKeys(sessionStorage)).forEach(function(k){sessionStorage.removeItem(k)})}catch(e){}location.href=location.pathname};
   (AC.t?acctPush():Promise.resolve()).then(function(){return acctClient()}).then(function(sb){return sb.auth.signOut()}).then(done,done)}
