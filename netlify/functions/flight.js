@@ -6,6 +6,7 @@
 // With AERODATABOX_KEY (a RapidAPI key for AeroDataBox) set, a flight number is looked up on its own, whatever airports
 // were typed. Without it, the number is searched among the flights on the route.
 // Without SERPAPI_KEY this returns 503 and the site lets people type the times instead.
+// ?book=1 (with from, to, d, al, no) returns where to buy that exact flight: see below.
 const KEYNAMES = ["SERPAPI_KEY", "SERPAPI_API_KEY", "SERP_API_KEY", "SERPAPI"];
 const getKey = () => { for (const n of KEYNAMES) { const v = (process.env[n] || "").trim().replace(/^["']|["']$/g, ""); if (v) return v; } return ""; };
 const seenNames = () => Object.keys(process.env).filter((k) => /serp|flight|amadeus|api_key/i.test(k)).slice(0, 10);
@@ -56,6 +57,7 @@ async function lookup(date, from, to, al) {
       via: legs.slice(0, -1).map((f) => String((f.arrival_airport && f.arrival_airport.id) || "").slice(0, 3)).filter(Boolean),
       mins: Math.round(it.total_duration) || 0,
       price: it.price > 0 ? Math.round(it.price) : null,
+      bt: typeof it.booking_token === "string" ? it.booking_token : "",
     });
   }
   out.sort((a, b) => (a.dep < b.dep ? -1 : a.dep > b.dep ? 1 : 0));
@@ -98,7 +100,8 @@ exports.handler = async (event) => {
   const no = String(q.no || "").replace(/\D/g, "").replace(/^0+/, "");
   const pick = (v) => (no ? v.filter((o) => o.al === al || !al).filter((o) => (o.nos || []).some((n) => n.replace(/^[A-Z0-9]{2}0*/, "") === no)) : v.slice(0, 30));
   // No match for that number: also send that airline's other flights on the route, so the visitor can pick theirs.
-  const reply = (v) => { const o = pick(v); return no && !o.length ? { options: o, near: v.filter((x) => x.al === al).slice(0, 8) } : { options: o }; };
+  const strip = (v) => v.map((x) => { const y = Object.assign({}, x); delete y.bt; return y; });
+  const reply = (v) => { const o = strip(pick(v)); return no && !o.length ? { options: o, near: strip(v.filter((x) => x.al === al).slice(0, 8)) } : { options: o }; };
   const date = String(q.d || "");
   const aps = (v) => [...new Set(String(v || "").toUpperCase().split(/[,\/\s]+/).filter(Boolean))].slice(0, 5);
   const fromL = aps(q.from), toL = aps(q.to), from = fromL.join(","), to = toL.join(",");
@@ -111,6 +114,42 @@ exports.handler = async (event) => {
     if (f && f.length) return json(200, { options: f, any: true });
   }
   if (!fromL.length || !toL.length || !fromL.concat(toL).every((c) => /^[A-Z]{3}$/.test(c))) return json(400, { error: "need airports" });
+
+  // ?book=1&from&to&d&al&no: where to buy that exact flight. Finds it in the route's flights (searching again if the
+  // list is older than 3 hours), then asks Google Flights for its booking options: the airline's own site first, then
+  // travel agencies. Each option is a web address plus, for some sellers, form data the browser posts to open the
+  // seller's page with the flight already picked.
+  if (q.book) {
+    if (!al || !no) return json(400, { error: "need flight" });
+    const bk = "book|" + date + "|" + from + to + "|" + al + no, bh = cache.get(bk);
+    if (bh && now - bh.t < 20 * 60000) return json(200, bh.v);
+    try {
+      const lk = "|" + date + "|" + from + to;
+      let list = (cache.get(lk) && now - cache.get(lk).t < 3 * 3600000) ? cache.get(lk).v : null;
+      if (!list) { list = await lookup(date, from, to, ""); cache.set(lk, { t: now, v: list }); }
+      const f = list.find((o) => o.al === al && (o.nos || []).some((n) => n.replace(/^[A-Z0-9]{2}0*/, "") === no)) || list.find((o) => o.al === al && o.no === no);
+      if (!f) return json(404, { error: "flight not found", msg: "That flight isn't on sale for this date anymore." });
+      if (!f.bt) return json(404, { error: "no booking", msg: "Google Flights has no booking link for this flight." });
+      const u = "https://serpapi.com/search.json?engine=google_flights&type=2&adults=1&hl=en&currency=USD&departure_id=" + from + "&arrival_id=" + to +
+        "&outbound_date=" + date + "&booking_token=" + encodeURIComponent(f.bt) + "&api_key=" + encodeURIComponent(KEY);
+      const r = await fetch(u, { signal: AbortSignal.timeout(20000) });
+      if (r.status === 429) return json(429, { error: "slow down" });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || j.error) { console.log("flight booking: SerpApi", r.status, String(j.error || "").slice(0, 200)); return json(502, { error: "booking options failed" }); }
+      const name = (f.name || "").toLowerCase();
+      const opts = (j.booking_options || []).map((b) => b.together || b).map((t) => {
+        const br = t.booking_request || {}, url = String(br.url || "");
+        if (!/^https:\/\/[^\s"<>]+$/.test(url)) return null;
+        const who = String(t.book_with || "").slice(0, 60);
+        return { who, price: t.price > 0 ? Math.round(t.price) : null, own: !!t.airline || (!!name && who.toLowerCase().includes(name.split(" ")[0])), url: url.slice(0, 2000), post: String(br.post_data || "").slice(0, 8000) };
+      }).filter(Boolean).sort((a, b) => (b.own - a.own) || ((a.price || 1e9) - (b.price || 1e9))).slice(0, 6);
+      const v = { flight: { al: f.al, no: f.no, name: f.name, fa: f.fa, ta: f.ta, dep: f.dep, price: f.price }, options: opts };
+      cache.set(bk, { t: now, v });
+      return json(200, v);
+    } catch (e) {
+      return e && e.rate ? json(429, { error: "slow down" }) : json(502, { error: "booking options failed" });
+    }
+  }
 
   const ck = al + "|" + date + "|" + from + to;
   const hit = cache.get(ck);

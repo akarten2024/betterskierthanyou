@@ -1054,3 +1054,9 @@ html.flpopon{overflow:hidden}
 .acard h3{font-size:1.15rem}
 .actgrid{align-items:stretch}
 .acard.sk .aimg{display:none}
+
+/* Book the picked flight on the airline's site (62-book-flight-on-airline.js) */
+.flbuy{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.flbuy .btn{min-height:44px}
+.flbuy .btn[aria-busy="true"]{opacity:.7;cursor:progress}
+.flbuy .flbuymsg{flex-basis:100%;margin:2px 0 0}
