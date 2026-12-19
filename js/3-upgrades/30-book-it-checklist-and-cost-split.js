@@ -132,11 +132,11 @@ function pkCount(){var el=$("pk-cnt");if(!el||!S.bkp)return;var pc=packHTML(S.bk
 /* ---------- calendar ---------- */
 function icsText(P){var s=P.s,M=P.M,d=function(x){return x.replace(/-/g,"")},esc2=function(t){return String(t).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n")},
 fold=function(l){var o=[];while(l.length>73){o.push(l.slice(0,73));l=" "+l.slice(73)}o.push(l);return o.join("\r\n")},
-desc="Ski trip planned with BetterSkierThanYou.\n"+P.loc+"\n"+(s.stay||s.days)+" days away, "+s.days+" ski days.\n"+shareLink(),
+desc="Ski trip planned with Ski Trip Kit.\n"+P.loc+"\n"+(s.stay||s.days)+" days away, "+s.days+" ski days.\n"+shareLink(),
 st=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
-return["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//BetterSkierThanYou//Ski Trip//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH","BEGIN:VEVENT","UID:"+hash36(bkKey())+"@betterskierthanyou","DTSTAMP:"+st,"DTSTART;VALUE=DATE:"+d(P.dt),"DTEND;VALUE=DATE:"+d(addDays(P.ret,1)),"SUMMARY:"+esc2("Ski trip: "+M.n),"LOCATION:"+esc2(P.loc),"DESCRIPTION:"+esc2(desc),"END:VEVENT","END:VCALENDAR"].map(fold).join("\r\n")+"\r\n"}
+return["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Ski Trip Kit//Ski Trip//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH","BEGIN:VEVENT","UID:"+hash36(bkKey())+"@betterskierthanyou","DTSTAMP:"+st,"DTSTART;VALUE=DATE:"+d(P.dt),"DTEND;VALUE=DATE:"+d(addDays(P.ret,1)),"SUMMARY:"+esc2("Ski trip: "+M.n),"LOCATION:"+esc2(P.loc),"DESCRIPTION:"+esc2(desc),"END:VEVENT","END:VCALENDAR"].map(fold).join("\r\n")+"\r\n"}
 function outlookLink(P){return"https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&allday=true&subject="+encodeURIComponent("Ski trip: "+P.M.n)+"&startdt="+P.dt+"&enddt="+addDays(P.ret,1)+"&location="+encodeURIComponent(P.loc)}
-function gcalLink(P){var d=function(x){return x.replace(/-/g,"")};return"https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("Ski trip: "+P.M.n)+"&dates="+d(P.dt)+"/"+d(addDays(P.ret,1))+"&location="+encodeURIComponent(P.loc)+"&details="+encodeURIComponent("Ski trip planned with BetterSkierThanYou. "+shareLink())}
+function gcalLink(P){var d=function(x){return x.replace(/-/g,"")};return"https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("Ski trip: "+P.M.n)+"&dates="+d(P.dt)+"/"+d(addDays(P.ret,1))+"&location="+encodeURIComponent(P.loc)+"&details="+encodeURIComponent("Ski trip planned with Ski Trip Kit. "+shareLink())}
 
 /* ---------- split costs ---------- */
 function spDefaults(P){var s=P.s,c=P.c,nl=P.nl,td=c.td,rooms=s.lodge===2?Math.ceil(nl/2):Math.ceil(nl/4),cars=Math.ceil(nl/4),fly=s.trav===1,ra=typeof rsAct==="function"?rsAct():null,
@@ -154,7 +154,7 @@ return{owe:owe}}
 function spText(P){var st=spState(P),sp=st.sp,r=spCalc(sp),nm=function(i){return sp.names[i]||"Person "+(i+1)},t="Cost split for the "+P.M.n+" trip"+(P.dt?" ("+rangeLbl(P.dt,P.ret)+")":"")+"\n";
 st.df.lab.forEach(function(l,j){if(+sp.amt[j])t+=l+": "+money2(+sp.amt[j])+"\n"});
 t+="\nEach person's share:\n"+sp.names.map(function(n,i){return"- "+nm(i)+": "+money2(r.owe[i])}).join("\n");
-t+="\n\n"+(st.df.ent?"Lodging is the total entered in the cost breakdown. ":"")+"Estimates from BetterSkierThanYou. Use the real receipts when you have them.";return t}
+t+="\n\n"+(st.df.ent?"Lodging is the total entered in the cost breakdown. ":"")+"Estimates from Ski Trip Kit. Use the real receipts when you have them.";return t}
 function spHTML(P){var st=spState(P),sp=st.sp,h='<p class="fine">These come from the costs above ('+st.df.lab.map(function(l,j){return esc(l)+" "+money2(+sp.amt[j])}).join(", ")+(st.df.ent?"; the lodging is the total you entered":"")+'). Tick who shares each one and rename people if you like.</p>';
 h+='<div class="spwrap"><table class="sptb"><thead><tr><th scope="col">Who</th>'+st.df.lab.map(function(l,j){return'<th scope="col">'+esc(l.split(" (")[0])+'</th>'}).join("")+'</tr></thead><tbody>';
 sp.names.forEach(function(n,i){h+='<tr><td><input class="txt spn" data-sp="name" data-i="'+i+'" value="'+esc(n)+'" maxlength="24" aria-label="Name of person '+(i+1)+'"></td>'+[0,1].map(function(j){return'<td><label class="chk"><input type="checkbox" data-sp="inc" data-j="'+j+'" data-i="'+i+'"'+(sp.inc[j][i]?" checked":"")+' aria-label="'+esc(n)+' shares '+esc(st.df.lab[j])+'"><span class="sr">Shares</span></label></td>'}).join("")+'</tr>'});
@@ -180,7 +180,7 @@ v=packHTML(P);
 h+='<section class="bkg" id="bkpack"><h3>Packing list <span class="cnt" id="pk-cnt"></span></h3>'+v.html+'</section>';
 h+='<section class="bkg" id="spbox"><h3>Split costs with your group</h3>'+spHTML(P)+'</section>';
 var anyAff=Object.keys(AFF).some(function(k){return AFF[k]});
-h+='<div class="stnav"><button class="btn ghost" data-step="2">← Back to costs</button></div>'+pip("I don’t sell anything myself yet. These links open each partner’s site so you can compare and book.")+'<p class="fine">'+(anyAff?'Some links may earn BetterSkierThanYou a commission at no extra cost to you. ':'')+'Prices and availability are set by each partner. Airport suggestions are a starting point, so check the nearest airport and drive time.</p>';
+h+='<div class="stnav"><button class="btn ghost" data-step="2">← Back to costs</button></div>'+pip("I don’t sell anything myself yet. These links open each partner’s site so you can compare and book.")+'<p class="fine">'+(anyAff?'Some links may earn Ski Trip Kit a commission at no extra cost to you. ':'')+'Prices and availability are set by each partner. Airport suggestions are a starting point, so check the nearest airport and drive time.</p>';
 return h};
 function bkAfter(){if(!S.bkp)return;bkNums(S.bkp);pkCount();fillPrint()}
 
@@ -194,7 +194,7 @@ h+='<h2>Itinerary</h2><ol>'+itin(M,null,tsettings(M)).map(function(l){return'<li
 h+='<h2>Packing list</h2><p class="ppf">'+esc(pk.wx)+'</p><div class="ppcols">'+pk.g.map(function(g){return'<div><h3>'+esc(g.g)+'</h3><ul>'+g.i.map(function(t){var id=slug(g.g+"-"+t).slice(0,60);return'<li><span class="pbox">'+(b.pk[id]?'x':'')+'</span>'+esc(t)+'</li>'}).join("")+'</ul></div>'}).join("")+'</div>';
 if(sp.sp.names.length&&(+sp.sp.amt[0]||+sp.sp.amt[1]||+sp.sp.amt[2]))h+='<h2>Split costs</h2><pre class="pppre">'+esc(spText(P))+'</pre>';
 h+='<h2>Links</h2><ul class="ppl"><li>'+esc(M.n)+' tickets: '+esc(turl(M))+'</li>'+P.items.filter(function(i){return i.id!=="tix"&&i.links.length}).map(function(i){return'<li>'+esc(i.lab)+': '+i.links.map(function(l){return esc(l[0])+' ('+esc(shortHost(l[1].indexOf("http")===0?decodeURIComponent((l[1].match(/[?&]url=([^&]+)/)||[0,l[1]])[1]):l[1]))+')'}).join(", ")+'</li>'}).join("")+'</ul>';
-h+='<div class="ppqr">'+qr+'<p>Open this trip online:<br>'+esc(link.length>150?SITE:link)+(link.length>150?'<br><small>Scan the code to load the same trip.</small>':'')+'</p></div><p class="ppf">Made with BetterSkierThanYou. All prices are estimates for planning.</p></div>';
+h+='<div class="ppqr">'+qr+'<p>Open this trip online:<br>'+esc(link.length>150?SITE:link)+(link.length>150?'<br><small>Scan the code to load the same trip.</small>':'')+'</p></div><p class="ppf">Made with Ski Trip Kit. All prices are estimates for planning.</p></div>';
 return h}
 function fillPrint(){var e=$("printplan");if(!e)return;try{e.innerHTML=planHTML()}catch(x){e.innerHTML=""}}
 function planText(){var P=S.bkp||bkPlan(),s=P.s,M=P.M,c=P.c,b=S.bk,v=bkVal(P),pk=packList(P),t="SKI TRIP: "+M.n+", "+(SN[M.s]||M.s)+"\n"+rangeLbl(P.dt,P.ret)+" | "+(s.stay||s.days)+" days away, "+s.days+" ski days\n\nCOSTS (estimates)\n"+c.it.map(function(x){return"- "+x[1]+": "+D(x[2])}).join("\n")+"\nTotal: "+D(c.tot)+"\n\nBOOKING\n"+P.items.map(function(i){return(b.chk[i.id]?"[x] ":"[ ] ")+i.lab+" ("+(i.ent?(i.kind==="tot"&&i.pn>1?"total "+D(i.tot)+", "+D(i.mine)+" each":D(i.mine)):(i.kind==="tot"&&i.pn>1?"total about "+D(i.tot)+", about "+D(i.mine)+" each":"about "+D(i.mine)))+")"}).join("\n")+"\nYour share remaining to book: "+D(v.rem)+"\n\nITINERARY\n"+itin(M,null,tsettings(M)).map(function(l,i){return(i+1)+". "+l}).join("\n")+"\n\nPACKING\n"+pk.g.map(function(g){return g.g+":\n"+g.i.map(function(x){return"  "+(b.pk[slug(g.g+"-"+x).slice(0,60)]?"[x] ":"[ ] ")+x}).join("\n")}).join("\n")+"\n\nOpen this trip: "+shareLink();return t}

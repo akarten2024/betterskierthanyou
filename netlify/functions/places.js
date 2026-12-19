@@ -6,7 +6,7 @@
 // Query: ?c=<kind>&n=<mountain name>&s=<state or region>&lat=<lat>&lon=<lon>  (lat/lon optional: found by name if missing)
 // Netlify keeps each answer for 30 days, so each mountain and kind is only looked up about once a month.
 // Wikivoyage text is CC BY-SA and OpenStreetMap data is ODbL: the page must credit both (it does, under the list).
-const UA = "BetterSkierThanYou/1.0 (ski trip planner; netlify function)";
+const UA = "SkiTripKit/1.0 (ski trip planner; netlify function)";
 const hits = new Map();
 const mem = new Map();
 const geo = new Map();

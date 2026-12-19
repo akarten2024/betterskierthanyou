@@ -116,8 +116,10 @@ The numbers are the load order. The folders group files by purpose.
 | `js/3-upgrades/60-mountain-updates.js` | The Mountain updates tab: pick one of about 70 mountains to see lifts and trails open (with full lists), new snow, base depth, the week's snow forecast, Pip's picks for the best runs and a trail map (from OpenSkiMap, no key needed). |
 | `js/3-upgrades/61-trip-activities.js` | The Trip activities tab: four photo tiles (Food and drink, Snow fun and sights, Shopping, Spa and wellness), each with kinds like Restaurants or Hot springs. Lists places near the chosen mountain: picks from the town's Wikivoyage travel guide first (with a short description), then other nearby places from OpenStreetMap, each with address, distance, Website and Directions. Also lets Pip point to this tab and Mountain updates. |
 | `js/3-upgrades/62-book-flight-on-airline.js` | On the Book it page's Flight box, adds a "Book on Delta" (or whichever airline) button for each flight you picked. Clicking it opens the airline's own site in a new tab with that exact flight already chosen, ready to pay. If the airline doesn't sell it directly, it opens the cheapest seller. Each flight is booked as a one-way ticket. The buttons go away once a confirmation number is saved. |
+| `js/3-upgrades/63-accounts.js` | Accounts. Adds the **Sign in** button at the top. People sign in with Google; their trips, saved plans and booking details are then saved to their account (in Supabase) and come back on any device, and they stay signed in on their next visit. People who don't sign in start fresh on every new visit. The menu also has Sign out and Delete my saved trips. Setup steps are in `SETUP-ACCOUNTS.md`. |
 | `js/3-upgrades/42-booked-reservations.js` | Boxes in the cost breakdown for what you paid: one lodging total (split by people) and your flights (pick a flight from a list for your route and airline, or type the airline, flight number and times, for there and back, the cost of one person's flights, and a 'count everyone on the same flight' box). Also the Individual / Group toggle on the trip board. Those amounts replace the estimates, and the shared trip board shows them. |
 | `netlify/functions/flight.js` | Looks up takeoff and landing times from the airline, flight number and date. Needs a flight-data key in Netlify, otherwise people type the times. It also finds where to buy a picked flight (the "Book on" buttons): it asks Google Flights, through the same SerpApi key, for that flight's sellers, airline first. |
+| `netlify/functions/auth-config.js` | Hands the browser the two public Supabase settings (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, set in Netlify) so sign-in works. Refuses a secret key by mistake. |
 | `netlify/functions/conditions.js` | Lift, trail and snow reports for the Mountain updates tab, from the free ski-run-scraper project on GitHub. Also asks Gemini to pick the best runs from each mountain's real trail list. |
 | `netlify/functions/places.js` | Places near a mountain for Trip activities, free with no key: the Wikivoyage travel guide's listings plus OpenStreetMap's search (Nominatim). Restaurants, bars, shops and spas from the guide are only shown if they're also on the map, since guides go out of date. Netlify keeps each answer for 30 days. |
 | `netlify/functions/weather.js` | Gets the 3-day forecast from WeatherAPI.com. Needs `WEATHER_API_KEY` in Netlify, otherwise the forecast card is hidden. |
@@ -131,3 +133,14 @@ Netlify settings it reads: `AMADEUS_CLIENT_ID`, `AMADEUS_CLIENT_SECRET` (prices)
 
 
 Category photos for Trip activities: `images/act-food`, `act-snow`, `act-shop`, `act-spa` (`.jpg` large for the banner, `-sm.jpg` for the tiles). Free photos from Unsplash (Unsplash License).
+
+
+## Icons and link preview
+
+| File | What it is |
+|---|---|
+| `images/icon.svg`, `images/icon-32.png` | The browser-tab icon: Pip's head on a blue tile. |
+| `images/apple-touch-icon.png`, `images/icon-192.png`, `images/icon-512.png` | Icons for phone home screens. |
+| `images/link-preview.png` | The picture that shows when someone texts or posts a skitripkit.com link (1200 × 630). |
+| `site.webmanifest` | Tells phones the site's name and icons. |
+| `SETUP-ACCOUNTS.md` | Step-by-step for turning on Google sign-in (Supabase + Google Cloud). |

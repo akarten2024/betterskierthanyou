@@ -5,12 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#EEF4FA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#071423" media="(prefers-color-scheme: dark)">
-<title>BetterSkierThanYou: Pip’s Ski Budget Buddy</title>
+<title>Ski Trip Kit: plan and price your ski trip with Pip</title>
+<meta name="description" content="Plan and price your whole ski trip: lift tickets, season passes, lodging, flights and gas, split so everyone in your group sees their own share.">
+<link rel="icon" href="/images/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/images/icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="canonical" href="https://skitripkit.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ski Trip Kit">
+<meta property="og:title" content="Ski Trip Kit: plan and price your ski trip">
+<meta property="og:description" content="Passes, lodging, flights and gas for your whole group, split so everyone sees their own share.">
+<meta property="og:url" content="https://skitripkit.com/">
+<meta property="og:image" content="https://skitripkit.com/images/link-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pip the penguin on skis next to the words Ski Trip Kit">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://skitripkit.com/images/link-preview.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=20261220e">
-<link rel="stylesheet" href="css/design.css?v=20261220e">
-<link rel="stylesheet" href="css/motion.css?v=20261220e">
+<link rel="stylesheet" href="css/styles.css?v=20261221a">
+<link rel="stylesheet" href="css/design.css?v=20261221a">
+<link rel="stylesheet" href="css/motion.css?v=20261221a">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="pip" viewBox="0 0 160 200">
@@ -32,7 +49,7 @@
 
 <a class="skip" href="#content">Skip to content</a>
 <header class="top"><div class="wrap">
-<button class="logo" data-nav="home" aria-label="BetterSkierThanYou home"><svg viewBox="0 0 160 200" aria-hidden="true"><use href="#pip"/></svg><span>BetterSkierThanYou</span></button>
+<button class="logo" data-nav="home" aria-label="Ski Trip Kit home"><svg viewBox="0 0 160 200" aria-hidden="true"><use href="#pip"/></svg><span>Ski Trip Kit</span></button>
 <nav class="dnav" aria-label="Main"><button data-nav="plan">Plan a trip</button><button data-nav="pass">Passes</button></nav>
 <div class="right">
 <button class="ibtn" id="cur" aria-label="Switch currency" title="Switch currency">USD</button>
@@ -79,7 +96,7 @@
 
 </main>
 <div id="printplan" aria-hidden="true"></div>
-<footer><div class="wrap"><div class="fmin"><div class="logo2"><svg viewBox="0 0 160 200" aria-hidden="true"><use href="#pip"/></svg>BetterSkierThanYou</div><div class="flinks" role="navigation" aria-label="Footer"><button data-gosub="plan:trip">Plan a trip</button><button data-nav="pass">Passes</button><button data-gosub="plan:book">Book it</button><button data-info="about">About</button><button data-info="contact">Contact</button><button data-info="privacy">Privacy</button><button data-info="costs">How we estimate costs</button></div></div><p class="legal">Prices are estimates based on published pass prices and typical window rates for an adult. Holiday and peak days cost more, so always confirm on the mountain’s own site before you buy. We don’t sell tickets or passes. Saved trips stay on this device. Epic, Ikon and other pass or resort names belong to their owners and are used only to describe what each pass covers.</p></div></footer>
+<footer><div class="wrap"><div class="fmin"><div class="logo2"><svg viewBox="0 0 160 200" aria-hidden="true"><use href="#pip"/></svg>Ski Trip Kit</div><div class="flinks" role="navigation" aria-label="Footer"><button data-gosub="plan:trip">Plan a trip</button><button data-nav="pass">Passes</button><button data-gosub="plan:book">Book it</button><button data-info="about">About</button><button data-info="contact">Contact</button><button data-info="privacy">Privacy</button><button data-info="costs">How we estimate costs</button></div></div><p class="legal">Prices are estimates based on published pass prices and typical window rates for an adult. Holiday and peak days cost more, so always confirm on the mountain’s own site before you buy. We don’t sell tickets or passes. Saved trips stay on this device. Epic, Ikon and other pass or resort names belong to their owners and are used only to describe what each pass covers.</p></div></footer>
 
 <div class="tbar" id="tbar" hidden><div class="tbt"><small id="tbl">Trip total</small><b id="tbv"></b></div><button class="btn" id="tbn" type="button">Next</button></div>
 <nav class="bbar" aria-label="Main">
@@ -94,71 +111,72 @@
 <form class="ch-f" id="chf"><input class="txt" id="chi" placeholder="Pick a question or ask about a mountain" autocomplete="off" aria-label="Message to Pip"><button class="btn sm" type="submit">Send</button></form></div>
 
 <div class="tour" id="tour"><div class="tbox"><svg viewBox="0 0 160 200" aria-hidden="true"><use href="#pip"/></svg><h2 id="th"></h2><p id="tp"></p><div class="dots" id="td"></div><button class="btn" id="tn">Next</button> <button class="btn dl" id="ts">Skip</button></div></div>
-<script src="js/0-data/urls.js?v=20261220e"></script>
-<script src="js/0-data/map-shapes.js?v=20261220e"></script>
-<script src="js/0-data/places.js?v=20261220e"></script>
-<script src="js/0-data/mountain-facts.js?v=20261220e"></script>
-<script src="js/1-foundation/01-basic-helpers.js?v=20261220e"></script>
-<script src="js/1-foundation/02-mountains-and-pass-rules.js?v=20261220e"></script>
-<script src="js/1-foundation/03-trip-cost-math.js?v=20261220e"></script>
-<script src="js/2-original-features/04-trip-planner-page.js?v=20261220e"></script>
-<script src="js/2-original-features/06-crowd-levels.js?v=20261220e"></script>
-<script src="js/2-original-features/07-map-page.js?v=20261220e"></script>
-<script src="js/2-original-features/08-save-and-share-trip.js?v=20261220e"></script>
-<script src="js/2-original-features/09-pass-finder-quiz.js?v=20261220e"></script>
-<script src="js/2-original-features/10-my-passes-and-compare.js?v=20261220e"></script>
-<script src="js/2-original-features/11-rent-or-buy-page.js?v=20261220e"></script>
-<script src="js/2-original-features/12-sizing-help.js?v=20261220e"></script>
-<script src="js/2-original-features/13-my-season-tracker.js?v=20261220e"></script>
-<script src="js/2-original-features/14-free-stuff-list.js?v=20261220e"></script>
-<script src="js/2-original-features/15-step-by-step-flow.js?v=20261220e"></script>
-<script src="js/2-original-features/16-page-switching.js?v=20261220e"></script>
-<script src="js/2-original-features/17-free-deals-page.js?v=20261220e"></script>
-<script src="js/2-original-features/18-book-your-trip-links.js?v=20261220e"></script>
-<script src="js/2-original-features/19-button-clicks.js?v=20261220e"></script>
-<script src="js/2-original-features/20-dark-mode.js?v=20261220e"></script>
-<script src="js/2-original-features/21-pip-chat.js?v=20261220e"></script>
-<script src="js/2-original-features/22-pip-welcome-tour.js?v=20261220e"></script>
-<script src="js/2-original-features/23-setup-on-load.js?v=20261220e"></script>
-<script src="js/2-original-features/24-home-search-bar.js?v=20261220e"></script>
-<script src="js/2-original-features/25-mountain-pages.js?v=20261220e"></script>
-<script src="js/2-original-features/26-passes-page-clicks.js?v=20261220e"></script>
-<script src="js/3-upgrades/27-trip-step-1-and-city-autocomplete.js?v=20261220e"></script>
-<script src="js/3-upgrades/28-about-privacy-contact-pages.js?v=20261220e"></script>
-<script src="js/3-upgrades/29-button-clicks-2.js?v=20261220e"></script>
-<script src="js/3-upgrades/30-book-it-checklist-and-cost-split.js?v=20261220e"></script>
-<script src="js/3-upgrades/31-mountain-tags-and-similar.js?v=20261220e"></script>
-<script src="js/3-upgrades/32-mountain-pages-upgrade.js?v=20261220e"></script>
-<script src="js/3-upgrades/33-trip-summary-board.js?v=20261220e"></script>
-<script src="js/3-upgrades/34-top-menu.js?v=20261220e"></script>
-<script src="js/3-upgrades/35-snow-check.js?v=20261220e"></script>
-<script src="js/3-upgrades/36-pip-snow-bubble.js?v=20261220e"></script>
-<script src="js/3-upgrades/37-lodging-explorer.js?v=20261220e"></script>
-<script src="js/3-upgrades/38-mountain-ratings.js?v=20261220e"></script>
-<script src="js/3-upgrades/39-booking-next-step-card.js?v=20261220e"></script>
-<script src="js/3-upgrades/40-pass-picker-in-cost-breakdown.js?v=20261220e"></script>
-<script src="js/3-upgrades/41-phone-bottom-tabs.js?v=20261220e"></script>
-<script src="js/3-upgrades/42-booked-reservations.js?v=20261220e"></script>
-<script src="js/3-upgrades/43-remember-choices.js?v=20261220e"></script>
-<script src="js/3-upgrades/44-short-share-links.js?v=20261220e"></script>
-<script src="js/3-upgrades/45-mountain-forecast.js?v=20261220e"></script>
-<script src="js/3-upgrades/46-live-fares.js?v=20261220e"></script>
-<script src="js/3-upgrades/47-hero-video.js?v=20261220e"></script>
-<script src="js/3-upgrades/48-motion.js?v=20261220e"></script>
-<script src="js/3-upgrades/49-removed-features-and-group-split.js?v=20261220e"></script>
-<script src="js/3-upgrades/50-planner-steps-redesign.js?v=20261220e"></script>
-<script src="js/3-upgrades/51-book-it-and-trip-board.js?v=20261220e"></script>
-<script src="js/3-upgrades/52-destination-map.js?v=20261220e"></script>
-<script src="js/3-upgrades/53-trip-fixes.js?v=20261220e"></script>
-<script src="js/3-upgrades/54-stay22-lodging-map.js?v=20261220e"></script>
-<script src="js/3-upgrades/55-pip-trip-helper.js?v=20261220e"></script>
-<script src="js/3-upgrades/56-pip-guided-trip.js?v=20261220e"></script>
-<script src="js/3-upgrades/57-flight-number-lookup.js?v=20261220e"></script>
-<script src="js/3-upgrades/58-flight-trip-types.js?v=20261220e"></script>
-<script src="js/3-upgrades/59-pip-cleaner-chat.js?v=20261220e"></script>
-<script src="js/3-upgrades/60-mountain-updates.js?v=20261220e"></script>
-<script src="js/3-upgrades/61-trip-activities.js?v=20261220e"></script>
-<script src="js/3-upgrades/62-book-flight-on-airline.js?v=20261220e"></script>
-<script src="js/4-start/99-start-the-app.js?v=20261220e"></script>
+<script src="js/0-data/urls.js?v=20261221a"></script>
+<script src="js/0-data/map-shapes.js?v=20261221a"></script>
+<script src="js/0-data/places.js?v=20261221a"></script>
+<script src="js/0-data/mountain-facts.js?v=20261221a"></script>
+<script src="js/1-foundation/01-basic-helpers.js?v=20261221a"></script>
+<script src="js/1-foundation/02-mountains-and-pass-rules.js?v=20261221a"></script>
+<script src="js/1-foundation/03-trip-cost-math.js?v=20261221a"></script>
+<script src="js/2-original-features/04-trip-planner-page.js?v=20261221a"></script>
+<script src="js/2-original-features/06-crowd-levels.js?v=20261221a"></script>
+<script src="js/2-original-features/07-map-page.js?v=20261221a"></script>
+<script src="js/2-original-features/08-save-and-share-trip.js?v=20261221a"></script>
+<script src="js/2-original-features/09-pass-finder-quiz.js?v=20261221a"></script>
+<script src="js/2-original-features/10-my-passes-and-compare.js?v=20261221a"></script>
+<script src="js/2-original-features/11-rent-or-buy-page.js?v=20261221a"></script>
+<script src="js/2-original-features/12-sizing-help.js?v=20261221a"></script>
+<script src="js/2-original-features/13-my-season-tracker.js?v=20261221a"></script>
+<script src="js/2-original-features/14-free-stuff-list.js?v=20261221a"></script>
+<script src="js/2-original-features/15-step-by-step-flow.js?v=20261221a"></script>
+<script src="js/2-original-features/16-page-switching.js?v=20261221a"></script>
+<script src="js/2-original-features/17-free-deals-page.js?v=20261221a"></script>
+<script src="js/2-original-features/18-book-your-trip-links.js?v=20261221a"></script>
+<script src="js/2-original-features/19-button-clicks.js?v=20261221a"></script>
+<script src="js/2-original-features/20-dark-mode.js?v=20261221a"></script>
+<script src="js/2-original-features/21-pip-chat.js?v=20261221a"></script>
+<script src="js/2-original-features/22-pip-welcome-tour.js?v=20261221a"></script>
+<script src="js/2-original-features/23-setup-on-load.js?v=20261221a"></script>
+<script src="js/2-original-features/24-home-search-bar.js?v=20261221a"></script>
+<script src="js/2-original-features/25-mountain-pages.js?v=20261221a"></script>
+<script src="js/2-original-features/26-passes-page-clicks.js?v=20261221a"></script>
+<script src="js/3-upgrades/27-trip-step-1-and-city-autocomplete.js?v=20261221a"></script>
+<script src="js/3-upgrades/28-about-privacy-contact-pages.js?v=20261221a"></script>
+<script src="js/3-upgrades/29-button-clicks-2.js?v=20261221a"></script>
+<script src="js/3-upgrades/30-book-it-checklist-and-cost-split.js?v=20261221a"></script>
+<script src="js/3-upgrades/31-mountain-tags-and-similar.js?v=20261221a"></script>
+<script src="js/3-upgrades/32-mountain-pages-upgrade.js?v=20261221a"></script>
+<script src="js/3-upgrades/33-trip-summary-board.js?v=20261221a"></script>
+<script src="js/3-upgrades/34-top-menu.js?v=20261221a"></script>
+<script src="js/3-upgrades/35-snow-check.js?v=20261221a"></script>
+<script src="js/3-upgrades/36-pip-snow-bubble.js?v=20261221a"></script>
+<script src="js/3-upgrades/37-lodging-explorer.js?v=20261221a"></script>
+<script src="js/3-upgrades/38-mountain-ratings.js?v=20261221a"></script>
+<script src="js/3-upgrades/39-booking-next-step-card.js?v=20261221a"></script>
+<script src="js/3-upgrades/40-pass-picker-in-cost-breakdown.js?v=20261221a"></script>
+<script src="js/3-upgrades/41-phone-bottom-tabs.js?v=20261221a"></script>
+<script src="js/3-upgrades/42-booked-reservations.js?v=20261221a"></script>
+<script src="js/3-upgrades/43-remember-choices.js?v=20261221a"></script>
+<script src="js/3-upgrades/44-short-share-links.js?v=20261221a"></script>
+<script src="js/3-upgrades/45-mountain-forecast.js?v=20261221a"></script>
+<script src="js/3-upgrades/46-live-fares.js?v=20261221a"></script>
+<script src="js/3-upgrades/47-hero-video.js?v=20261221b"></script>
+<script src="js/3-upgrades/48-motion.js?v=20261221a"></script>
+<script src="js/3-upgrades/49-removed-features-and-group-split.js?v=20261221a"></script>
+<script src="js/3-upgrades/50-planner-steps-redesign.js?v=20261221a"></script>
+<script src="js/3-upgrades/51-book-it-and-trip-board.js?v=20261221a"></script>
+<script src="js/3-upgrades/52-destination-map.js?v=20261221a"></script>
+<script src="js/3-upgrades/53-trip-fixes.js?v=20261221a"></script>
+<script src="js/3-upgrades/54-stay22-lodging-map.js?v=20261221a"></script>
+<script src="js/3-upgrades/55-pip-trip-helper.js?v=20261221a"></script>
+<script src="js/3-upgrades/56-pip-guided-trip.js?v=20261221a"></script>
+<script src="js/3-upgrades/57-flight-number-lookup.js?v=20261221a"></script>
+<script src="js/3-upgrades/58-flight-trip-types.js?v=20261221a"></script>
+<script src="js/3-upgrades/59-pip-cleaner-chat.js?v=20261221a"></script>
+<script src="js/3-upgrades/60-mountain-updates.js?v=20261221a"></script>
+<script src="js/3-upgrades/61-trip-activities.js?v=20261221a"></script>
+<script src="js/3-upgrades/62-book-flight-on-airline.js?v=20261221a"></script>
+<script src="js/3-upgrades/63-accounts.js?v=20261221a"></script>
+<script src="js/4-start/99-start-the-app.js?v=20261221a"></script>
 </body>
 </html>

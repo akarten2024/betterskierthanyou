@@ -24,7 +24,7 @@ function s22Dialog(){
   d=document.createElement("dialog");d.id="s22dlg";d.setAttribute("aria-labelledby","s22ttl");
   d.innerHTML='<div class="s22top"><h2 id="s22ttl">Places to stay</h2><button type="button" class="btn ghost sm" data-s22close>Close</button></div>'+
     '<iframe title="Map of places to stay" loading="lazy"></iframe>'+
-    '<p class="fine s22fine">Prices and booking are provided by Stay22 and its partners (Booking.com, Vrbo, Expedia and others). BetterSkierThanYou may earn a commission when you book.</p>';
+    '<p class="fine s22fine">Prices and booking are provided by Stay22 and its partners (Booking.com, Vrbo, Expedia and others). Ski Trip Kit may earn a commission when you book.</p>';
   d.addEventListener("click",function(e){if(e.target===d||e.target.hasAttribute("data-s22close"))d.close()});
   document.body.appendChild(d);return d}
 

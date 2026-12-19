@@ -6,8 +6,9 @@
    - Past the first screen it fades in extra darkness (the --dim setting on
      .hbg) so the sections below stay easy to read.
    - Computers get the wide version (images/hero-carve-wide.mp4), phones a tall
-     crop (images/hero-carve-tall.mp4). The whole file is downloaded first so
-     jumping around in it is smooth.
+     crop (images/hero-carve-tall.mp4). It starts streaming right away so the
+     skier moves at once; the whole file downloads in the background and the
+     page swaps to that copy when it arrives, so jumping around is smooth.
    - People who turned on "reduce motion" on their device see a still picture
      instead (the CSS hides the video).
    - It also tells the header when you have scrolled past the first screen, so
@@ -31,19 +32,27 @@ var phone=window.matchMedia&&matchMedia("(max-width: 760px)").matches;
 var src=phone?"images/hero-carve-tall.mp4":"images/hero-carve-wide.mp4";
 var dur=0,cur=0,raf=0,ready=false,lastSeek=0;
 
-v.addEventListener("loadedmetadata",function(){dur=v.duration||0;schedule()});
-v.addEventListener("loadeddata",function(){ready=true;v.classList.add("ready");
-  // Safari on iPhone only shows a new frame after the video has played once
-  var p=v.play();if(p&&p.then)p.then(function(){v.pause();schedule()}).catch(function(){});schedule()},{once:true});
-// Safari will not load a video marked preload="none" until it is played, so
-// switch preloading on before giving it the file, and ask it to load.
-function use(url){v.preload="auto";v.src=url;v.load();
-  setTimeout(function(){if(!ready&&v.readyState<2)v.load()},4000)}
-if(window.fetch&&location.protocol!=="file:"){
-  fetch(src).then(function(r){if(!r.ok)throw new Error(r.status);return r.blob()})
-  .then(function(b){use(URL.createObjectURL(b))})
-  .catch(function(){use(src)});
-}else{use(src)}
+// Safari on iPhone only shows a new frame after the video has played once.
+function prime(el,cb){var p;try{p=el.play()}catch(e){}if(p&&p.then)p.then(function(){el.pause();cb()}).catch(cb);else cb()}
+v.addEventListener("loadedmetadata",function(){dur=v.duration||0;schedule()},{once:true});
+v.addEventListener("loadeddata",function(){ready=true;v.classList.add("ready");prime(v,schedule);schedule()},{once:true});
+// 1) Stream the video straight away, so the skier moves while the file is still downloading.
+//    (Safari will not load a video marked preload="none", so preloading is switched on first.)
+v.preload="metadata";v.src=src;v.load();
+// 2) Meanwhile download the whole file. Once it is in memory, quietly swap to that copy, because jumping around in
+//    a file that is already downloaded is smoother. If the download is slow or fails, the streamed copy just stays.
+if(window.fetch&&window.URL&&URL.createObjectURL&&location.protocol!=="file:"){
+  var ctl=window.AbortController?new AbortController():null,stop=setTimeout(function(){if(ctl)ctl.abort()},90000);
+  fetch(src,ctl?{signal:ctl.signal}:undefined).then(function(r){if(!r.ok)throw new Error(r.status);return r.blob()}).then(function(b){clearTimeout(stop);
+    var n=document.createElement("video"),old=v,done=false;n.className="hv";n.muted=true;n.defaultMuted=true;n.playsInline=true;n.setAttribute("playsinline","");n.setAttribute("muted","");n.tabIndex=-1;n.preload="auto";
+    function swap(){if(done)return;done=true;n.classList.add("ready");v=n;dur=n.duration||dur;ready=true;n.id="hv";old.removeAttribute("id");schedule();
+      setTimeout(function(){old.removeAttribute("src");try{old.load()}catch(e){}old.remove()},700)}
+    n.addEventListener("loadeddata",function(){prime(n,function(){n.addEventListener("seeked",swap,{once:true});try{n.currentTime=cur||0.001}catch(e){swap()}setTimeout(swap,1500)})},{once:true});
+    n.addEventListener("error",function(){n.remove()},{once:true});
+    old.parentNode.insertBefore(n,old.nextSibling);n.src=URL.createObjectURL(b);n.load()}).catch(function(){clearTimeout(stop)});
+}
+// If the streamed copy hasn't shown a frame after a few seconds, ask again.
+setTimeout(function(){if(!ready&&v.readyState<2){v.preload="auto";v.load()}},5000);
 
 // 0 at the top of the home page, 1 at the bottom
 function progress(){var room=document.documentElement.scrollHeight-innerHeight;if(room<=0)return 0;var p=scrollY/room;return p<0?0:p>1?1:p}
