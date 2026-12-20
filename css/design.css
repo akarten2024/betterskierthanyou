@@ -1225,3 +1225,23 @@ body.ishome main .card,body.ishome .snowsec .card{background:rgba(255,255,255,.7
 body.ishome:not(.past-hero) .top{--ink:#EEF4FA;--muted:#B7C6D8;--line:rgba(255,255,255,.22);--soft:rgba(255,255,255,.12);--card:rgba(7,20,35,.28);--blue:#6CB8FF}
 body.ishome:not(.past-hero) .top .wrap{border-color:rgba(255,255,255,.18)}
 @media (max-width:520px){.pcopt{flex-direction:column;align-items:flex-start;gap:4px;padding:10px 12px}.pcopt b{font-size:.92rem}.pcopt small{font-size:.78rem}}
+/* the glass panels: rounded with room at the sides, and the sticky Next bar stays inside the panel instead of
+   painting a strip across the whole screen */
+main .card{border-radius:24px!important;padding-left:clamp(18px,3vw,40px)!important;padding-right:clamp(18px,3vw,40px)!important}
+main .card .card{padding-left:0!important;padding-right:0!important;background:transparent!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+.wznav:before{content:none!important}
+.wznav{background:rgba(255,255,255,.88)!important;border-top:1px solid var(--line);border-radius:0 0 24px 24px;margin-left:calc(-1 * clamp(18px,3vw,40px));margin-right:calc(-1 * clamp(18px,3vw,40px));padding-left:clamp(18px,3vw,40px)!important;padding-right:clamp(18px,3vw,40px)!important}
+@media (max-width:760px){main .card{border-radius:18px!important}.wznav{border-radius:0 0 18px 18px}}
+main .card .tsum{background:transparent!important}
+/* How it works: the video beside the steps */
+.hhowg{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
+.hvid{position:relative;margin:0;border-radius:26px;overflow:hidden;aspect-ratio:9/16;background:#1b2536;box-shadow:0 18px 48px rgba(7,20,35,.22)}
+.hvid video{display:block;width:100%;height:100%;object-fit:cover}
+.hvsnd{position:absolute;right:12px;bottom:12px;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:rgba(7,20,35,.72);color:#fff;font:600 .9rem var(--bf);cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.hvsnd:hover{background:rgba(7,20,35,.88)}.hvsnd:focus-visible{outline:3px solid #6CB8FF;outline-offset:2px}
+.hhowl{margin:6px 0 0;font-size:1.15rem;color:var(--muted);max-width:44ch}
+.hhowt .hsteps3{grid-template-columns:1fr;gap:18px;margin:22px 0 26px}
+.hhowt .hsteps3 li{display:grid;grid-template-columns:44px 1fr;column-gap:14px;align-items:start}
+.hhowt .hsn{position:static;grid-row:span 2;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:var(--blue);color:#fff;font:700 1.15rem var(--cf)}
+.hhowt .hsteps3 h3{margin:4px 0 2px}
+@media (max-width:760px){.hhowg{grid-template-columns:1fr}.hvid{width:min(78vw,300px);justify-self:center;order:2}.hhowt{order:1}}

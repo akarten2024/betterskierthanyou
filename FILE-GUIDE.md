@@ -124,7 +124,7 @@ The numbers are the load order. The folders group files by purpose.
 | `js/3-upgrades/68-departure-places.js` | Where you leave from: ZIP codes are placed exactly (before, only the first 3 digits were used, which put Mammoth Lakes near Mojave and made drives hours too long). You can also leave from a state ("Colorado" starts from Denver) or a ski resort ("Mammoth Mountain (ski resort)"). Both show up in the suggestions. |
 | `js/3-upgrades/69-stay-on-page.js` | Refreshing the page keeps you on the same page, step and mountain. A new visit (or a new tab) starts on the home page. |
 | `js/3-upgrades/70-look-and-feel.js` | Today's US to Canadian dollar rate for the USD/CAD button (free central-bank rates, checked twice a day), the soft ski photo behind each page, and the light that follows the mouse on computers. |
-| `js/3-upgrades/71-home-extras.js` | Home page: "Most snow this week" (the 5 ski areas with the most new snow, live) and "How it works" (3 steps with photos). |
+| `js/3-upgrades/71-home-extras.js` | Two home page sections under the opening video: "Most snow this week" (top 5 snowiest ski areas, live) and "How it works" (the short how-it-works video beside three steps; it plays silently while on screen, with a Sound on button). |
 | `js/3-upgrades/72-pass-cards.js` | Passes page: "Do you have a pass?" as four tall cards (Epic, Ikon, Mountain Collective, Indy), each with its kinds underneath and a link to its website. The card art is our own photos, not the companies' logos. |
 | `js/3-upgrades/73-updates-dropdowns.js` | "Mountain updates" in the top menu has a dropdown of regions; picking one opens that region's first mountain. The page itself keeps its mountain list on the left and opens on your trip's mountain or Vail. Also removes the home page's old "How much snow fell" section: "See recent snowfall" goes to "Most snow this week", and Pip's snow bubble opens that mountain's updates. |
 | `js/3-upgrades/74-pip-finds.js` | Pip answers snow and things-to-do questions with live facts (snow in the past week, real nearby places) and its button opens Mountain updates or Trip activities on that mountain with the right kind picked. |
@@ -157,3 +157,5 @@ Category photos for Trip activities: `images/act-food`, `act-snow`, `act-shop`, 
 | `images/bg-carve.jpg`, `bg-jump.jpg`, `bg-racer.jpg`, `bg-lift.jpg`, `bg-ridge.jpg` | Ski photos you supplied (Dec 2026), shown faded behind the pages, on the pass cards and in "How it works". bg-carve is cropped so the orange "coaching" box in the original is left out. |
 | `site.webmanifest` | Tells phones the site's name and icons. |
 | `SETUP-ACCOUNTS.md` | Step-by-step for turning on Google sign-in (Supabase + Google Cloud). |
+
+| `images/how-it-works.mp4` and `how-it-works.jpg` | The 21-second "9 tabs vs one booking" video in the home page's How it works section, and its still picture shown before it loads. |
