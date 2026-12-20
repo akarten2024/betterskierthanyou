@@ -34,7 +34,7 @@ pgBg();
 /* ---------- 3. a light that follows the mouse ---------- */
 (function(){try{if(!matchMedia("(hover:hover) and (pointer:fine)").matches)return}catch(e){return}
   var g=document.createElement("div");g.id="cglow";g.setAttribute("aria-hidden","true");document.body.appendChild(g);
-  var x=0,y=0,q=0;function paint(){q=0;g.style.transform="translate3d("+(x-170)+"px,"+(y-170)+"px,0)"}
+  var x=0,y=0,q=0;function paint(){q=0;g.style.transform="translate3d("+(x-110)+"px,"+(y-110)+"px,0)"}
   document.addEventListener("mousemove",function(e){x=e.clientX;y=e.clientY;g.classList.add("on");if(!q)q=requestAnimationFrame(paint)},{passive:true});
   document.addEventListener("mouseleave",function(){g.classList.remove("on")});
   /* buttons and cards light up a little where the mouse is */
