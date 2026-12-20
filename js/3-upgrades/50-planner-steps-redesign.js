@@ -180,4 +180,5 @@ document.addEventListener("change",function(e){var t=e.target;if(!t.dataset||t.d
 document.addEventListener("keydown",function(e){var t=e.target;if(e.key==="Enter"&&t.dataset&&t.dataset.cntin==="days"){e.preventDefault();t.blur()}});
 document.addEventListener("focusin",function(e){var t=e.target;if(t.dataset&&t.dataset.cntin==="days"){t.dataset.fresh="1";setTimeout(function(){try{t.select()}catch(x){}},0)}});
 document.addEventListener("click",function(e){var t=e.target;if(t.dataset&&t.dataset.cntin==="days"&&t.dataset.fresh){delete t.dataset.fresh;try{t.select()}catch(x){}}});
+window.wzGo=wzGo;window.PG=PG;/* shared so Find flights (58) can open the Dates or Departure question */
 })();

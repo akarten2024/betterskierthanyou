@@ -5,12 +5,12 @@
    2. You can leave from a state or province ("Colorado" starts from its biggest city, Denver) or from a ski resort
       ("Mammoth Mountain (ski resort)", for trips from one mountain to another). Both show up in the suggestions. */
 
-var GEO=LS.get("bsty-geo",{})||{};
+var GEOC=LS.get("bsty-geo",{})||{};
 /* only found places are kept on the device, so a lookup that failed once is tried again next visit */
-function geoSave(){try{var o={},k=Object.keys(GEO).filter(function(x){return Array.isArray(GEO[x])}).slice(-200);k.forEach(function(x){o[x]=GEO[x]});LS.set("bsty-geo",o)}catch(e){}}
+function geoSave(){try{var o={},k=Object.keys(GEOC).filter(function(x){return Array.isArray(GEOC[x])}).slice(-200);k.forEach(function(x){o[x]=GEOC[x]});LS.set("bsty-geo",o)}catch(e){}}
 /* Look a place up once; redraw the planner when the answer comes back. */
-function geoAsk(key,url){if(GEO[key]!==undefined)return GEO[key];GEO[key]="load";
-  fetch(url).then(function(r){return r.ok?r.json():null}).then(function(j){GEO[key]=j&&isFinite(j.lat)?[j.lat,j.lon]:"none";geoSave();if(typeof drvRedraw==="function")drvRedraw()}).catch(function(){GEO[key]="none"});return"load"}
+function geoAsk(key,url){if(GEOC[key]!==undefined)return GEOC[key];GEOC[key]="load";
+  fetch(url).then(function(r){return r.ok?r.json():null}).then(function(j){GEOC[key]=j&&isFinite(j.lat)?[j.lat,j.lon]:"none";geoSave();if(typeof drvRedraw==="function")drvRedraw()}).catch(function(){GEOC[key]="none"});return"load"}
 function geoLL(v){return v&&v!=="load"&&v!=="none"?v:null}
 function stateBig(code){var b=null;pidx().forEach(function(p){if(p.st===code&&(!b||p.n>b.n))b=p});return b}
 function stateOf(v){var l=v.toLowerCase().replace(/\s*\((state|province)\)\s*$/,"").trim();

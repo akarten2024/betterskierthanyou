@@ -44,11 +44,15 @@ function flListHTML(leg,list,l,pick){var ix=flOrder(list),
 function xClean(x){x=x||{};return{f:okText(x.f,60),t:okText(x.t,60),d:/^\d{4}-\d{2}-\d{2}$/.test(x.d||"")?x.d:"",al:okAl(x.al),no:okNo(x.no),tm:okTm(x.tm),ar:okTm(x.ar),nd:x.nd?1:0}}
 /* ---------- one flight's box: airline + Find flights, what was found, flight number, times ---------- */
 function rtTxt(v){return String(v||"").replace(/\//g," or ")}
+/* Find flights before the dates or home city are in: takes you to that question instead of doing nothing */
+function flNeed(leg){var ro=legRoute(leg);if(legX(leg))return;if(typeof wzGo!=="function")return;
+  var pg=function(k){for(var i=0;i<PG.length;i++)if(PG[i][0]===k)return i;return-1};
+  var n=!legDate(leg)?pg("dates"):(!ro[0]||!ro[1])?pg("from"):-1;if(n>-1){if(S.step!==1)setStep(1);wzGo(n);window.scrollTo(0,0)}}
 function flReady(leg){var ro=legRoute(leg);return!!(ro[0]&&ro[1]&&legDate(leg))}
 function flStat(leg){var L=legLists(leg)[leg]||{},ro=legRoute(leg),d=legDate(leg),l=legObj(leg)||{},x=legX(leg),
-  al=l.al&&l.al!=="XX"?alName(l.al):"",p=function(t){return'<p class="fine legst" role="status">'+t+'</p>'};
-  if(!ro[0]||!ro[1])return p(x?"Type where this flight leaves from and lands, a city or an airport, to find flights.":"Add your home city in the trip planner to find flights.");
-  if(!d)return p(x?"Pick this flight’s date to find flights.":"Pick your trip dates to find flights.");
+  al=l.al&&l.al!=="XX"?alName(l.al):"",p=function(t){return'<p class="fine legst" role="status" id="flneed-'+leg+'">'+t+'</p>'};
+  if(!ro[0]||!ro[1])return p(x?"Type where this flight leaves from and lands, a city or an airport, to find flights.":"Add your home city to find flights. Find flights takes you there.");
+  if(!d)return p(x?"Pick this flight’s date to find flights.":"Pick your trip dates to find flights. Find flights takes you there.");
   var what=esc(rtTxt(ro[0]))+" to "+esc(rtTxt(ro[1]))+" on "+esc(fmtd(d))+(al?" with "+esc(al):"");
   if(L.st==="load")return p("Finding flights from "+what+"…");
   if(L.st==="ok"&&L.list&&L.list.length){var n=L.list.length+" flight"+(L.list.length>1?"s":""),see=" <button class=\"lnkb\" type=\"button\" data-flopen=\""+leg+"\">See all "+n+"</button>";
@@ -63,7 +67,7 @@ function legHTML(leg,title,l,i){var x=i!=null,pre=x?i+".":leg+".",at=x?'data-x="
     '<label class="f"><span>To</span><input class="txt" type="text" maxlength="60" data-x="'+pre+'t" value="'+esc(l.t)+'" placeholder="City or airport"></label>'+
     '<label class="f"><span>Date</span><input class="txt" type="date" data-x="'+pre+'d" value="'+esc(l.d)+'"></label></div>';
   var air=resAir(pre+"al",l.al);if(x)air=air.replace('data-res="','data-x="');
-  h+='<div class="flfrow">'+air+'<button type="button" class="btn flgo" data-flgo="'+leg+'"'+(flReady(leg)?'':' disabled')+'>Find flights</button></div>'+flStat(leg)+flnBox(leg,l);
+  h+='<div class="flfrow">'+air+'<button type="button" class="btn flgo" data-flgo="'+leg+'"'+(flReady(leg)?'':' aria-describedby="flneed-'+leg+'"')+'>Find flights</button></div>'+flStat(leg)+flnBox(leg,l);
   return h+'<div class="legtms"><label class="f"><span>Takes off</span><input class="txt" type="time" '+at+pre+'tm" value="'+esc(l.tm)+'"></label><label class="f"><span>Lands'+(l.nd?' (next day)':'')+'</span><input class="txt" type="time" '+at+pre+'ar" value="'+esc(l.ar)+'"></label></div></div>'}
 function xLeg(i,x){return legHTML("x"+i,"Flight "+(i+3),x,i)}
 
@@ -98,7 +102,7 @@ document.addEventListener("click",function(e){var t=e.target,b;if(!t.closest)ret
   if(b=t.closest("[data-fsort]")){e.preventDefault();FSORT.by=b.dataset.fsort;flPopRefresh();return}
   if(b=t.closest("[data-fnso]")){e.preventDefault();FSORT.only=FSORT.only?0:1;flPopRefresh();return}
   if(b=t.closest("[data-fal]")){e.preventDefault();FSORT.al=b.dataset.fal;flPopRefresh();return}
-  if(b=t.closest("[data-flgo]")){e.preventDefault();var g=legKey(b.dataset.flgo);if(!flReady(g))return;if(legX(g))xFind(+g.slice(1));else flFind(g);flPopOpen(g);return}
+  if(b=t.closest("[data-flgo]")){e.preventDefault();var g=legKey(b.dataset.flgo);if(!flReady(g)){flNeed(g);return}if(legX(g))xFind(+g.slice(1));else flFind(g);flPopOpen(g);return}
   if(b=t.closest("[data-flopen]")){e.preventDefault();flPopOpen(legKey(b.dataset.flopen));return}
   if(b=t.closest("[data-flpclose]")){e.preventDefault();flPopClose();return}
   if(b=t.closest("[data-xadd]")){e.preventDefault();var L=S.trip.xl,prev=L[L.length-1];if(L.length>=XMAX)return;L.push(xClean({f:prev?prev.t:"",d:prev&&prev.d?prev.d:S.trip.dep}));xSave();draw("trip");flJump('[data-x="'+(L.length-1)+'.f"]');return}

@@ -36,8 +36,8 @@ pgBg();
   var g=document.createElement("div");g.id="cglow";g.setAttribute("aria-hidden","true");document.body.appendChild(g);
   var x=0,y=0,q=0;function paint(){q=0;g.style.transform="translate3d("+(x-110)+"px,"+(y-110)+"px,0)"}
   /* the light hides over anything you can click or type in, and when you click, so it never sits on a button */
-  var HOT="button,a,input,select,textarea,label,summary,[role=button],[role=tab],[role=option],[role=menuitem],.aco,.pcface,.acttile";
-  document.addEventListener("mousemove",function(e){x=e.clientX;y=e.clientY;var hot=e.target.closest&&e.target.closest(HOT);g.classList.toggle("on",!hot);if(!q)q=requestAnimationFrame(paint)},{passive:true});
+  var HOT="button,a,input,select,textarea,label,summary,[role=button],[role=tab],[role=option],[role=menuitem],[role=menu],[role=listbox],.aco,.pcface,.acttile,.ddm,.dd,.dnav,header,.top,.wzmap,svg,#chat,#flpop,.dcal";
+  document.addEventListener("mousemove",function(e){x=e.clientX;y=e.clientY;var t=e.target,hot=t.closest&&t.closest(HOT);if(!hot&&t.nodeType===1)try{hot=getComputedStyle(t).cursor==="pointer"}catch(z){}g.classList.toggle("on",!hot);if(!q)q=requestAnimationFrame(paint)},{passive:true});
   document.addEventListener("mousedown",function(){g.classList.remove("on")},{passive:true});
   document.addEventListener("mouseleave",function(){g.classList.remove("on")});
   /* buttons and cards light up a little where the mouse is */

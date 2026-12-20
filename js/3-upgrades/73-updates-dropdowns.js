@@ -1,15 +1,18 @@
 /* WHAT THIS FILE DOES: Mountain updates in the top menu, and the home page snow buttons.
-   1. "Mountain updates" in the top menu has a dropdown of regions (Colorado, Utah, California and Washington...).
+   1. "Mountain updates" in the top menu has a dropdown of US regions (Rockies, West Coast, Northeast, Mid-Atlantic,
+      Midwest) and International (Canada and Australia). The page's mountain list uses the same groups.
       Picking one opens the page on that region's first mountain, with the list scrolled to that region.
    2. The page opens on a mountain right away (your trip's mountain if it has a report, otherwise Vail).
    3. The home page's "How much snow fell" section was removed (Dec 2026). "See recent snowfall" now goes to
       "Most snow this week", and Pip's snow bubble opens that mountain's updates (or its mountain page). */
 
 /* ---------- 1. the menu dropdown ---------- */
+UPREG=[["Rockies",["CO","UT","MT","WY","NM"]],["West Coast",["CA","WA","OR"]],["Northeast",["VT","NH","ME","NY","MA"]],
+  ["Mid-Atlantic",["PA","WV","VA","NC","MD","NJ"]],["Midwest",["MN","OH","MI","IN","MO","WI"]],["International",["BC","AB","QC","ON","VIC","NSW"]]];
 (function(){var nav=document.querySelector(".dnav"),a=nav&&nav.querySelector('button[data-nav="upd"]');if(!a||a.parentNode.classList.contains("dd"))return;
   var w=document.createElement("div");w.className="dd";nav.insertBefore(w,a);w.appendChild(a);a.setAttribute("aria-haspopup","true");
   var m=document.createElement("div");m.className="ddm";m.setAttribute("role","menu");
-  m.innerHTML=UPREG.map(function(g,i){return'<button type="button" role="menuitem" data-dd="upd:'+i+'">'+esc(g[0])+'</button>'}).join("");w.appendChild(m);
+  m.innerHTML=UPREG.map(function(g,i){return(i===0?'<span class="ddsep" role="presentation">United States</span>':g[0]==="International"?'<span class="ddsep" role="presentation">Outside the US</span>':'')+'<button type="button" role="menuitem" data-dd="upd:'+i+'">'+esc(g[0])+'</button>'}).join("");w.appendChild(m);
   w.addEventListener("mouseleave",function(){w.classList.remove("shut")})})();
 function upRegFirst(g){return UPR.filter(function(r){return g[1].indexOf(r[2])>-1})[0]}
 document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest('[data-dd^="upd:"]');if(!t)return;e.stopPropagation();e.preventDefault();

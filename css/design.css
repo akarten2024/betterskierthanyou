@@ -1245,3 +1245,8 @@ main .card .tsum{background:transparent!important}
 .hhowt .hsn{position:static;grid-row:span 2;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:var(--blue);color:#fff;font:700 1.15rem var(--cf)}
 .hhowt .hsteps3 h3{margin:4px 0 2px}
 @media (max-width:760px){.hhowg{grid-template-columns:1fr}.hvid{width:min(78vw,300px);justify-self:center;order:2}.hhowt{order:1}}
+/* top menu dropdowns: always solid white with dark text, even over the home video */
+.dnav .ddm,body.ishome .dnav .ddm,.top .dnav .ddm{background:#fff!important;border:1px solid #D5E0EC!important;box-shadow:0 14px 36px rgba(7,20,35,.18)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;opacity:1!important}
+.dnav .ddm button,body.ishome .dnav .ddm button{color:#0D1B2A!important}
+.dnav .ddm button:hover,.dnav .ddm button:focus-visible{background:#1667C7!important;color:#fff!important}
+.dnav .ddm .ddsep{display:block;margin:6px 12px 2px;font-size:.78rem;font-weight:600;color:#5A6B7E}
