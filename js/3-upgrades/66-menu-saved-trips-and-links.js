@@ -81,3 +81,7 @@ function snowPt(M){var a=SNOWAREAS.filter(function(x){return snowMt(x[0])===M.n}
 (function(o){driveInfo=function(fi,M,s){var h=o.apply(this,arguments);if(!s||!s.from||!M)return h;
   var u="https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(s.from)+"&destination="+encodeURIComponent(M.n+", "+(SN[M.s]||M.s)+(M.c&&M.c!=="United States"?", "+M.c:""))+"&travelmode=driving";
   return h+'<p style="margin:0 0 14px"><a class="btn ghost sm" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">Open this drive in Google Maps ↗</a></p>'}})(driveInfo);
+
+/* Hover labels, since these header buttons show only an icon on most laptop screens */
+(function(o){acctPaint=function(){o.apply(this,arguments);var b=$("acctbtn");if(b)b.title=ACCT?"Your account":"Sign in";var s=$("svbtn");if(s)s.title="Saved trips"}})(acctPaint);
+acctPaint();

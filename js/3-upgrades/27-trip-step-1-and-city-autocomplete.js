@@ -131,7 +131,7 @@ return '<div class="cmpbox"><div class="cmph"><b>Compare</b><button class="lnkb"
 RES.trip=function(){ensureDates();var P=planState(),s=P.s,M=P.M,o=P.o,c=P.c,T=c.n,tv=(s.tv==="pt"&&T<2)?"pp":(s.tv||"pp"),td=c.td,mul=tv==="pt"?T:tv==="pd"?1/Math.max(1,td):1,sc=function(x){return x*mul},cutG=(tv==="pt"&&c.fl&&!c.fl.all)?c.fl.per*T:0,mx=Math.max.apply(null,c.it.map(function(x){return x[2]}));
 LAST="Ski trip to "+M.n+", "+M.s+": "+o.days+" days, total individual cost "+D(c.tot)+" "+CUR+". Ski Trip Kit";
 var fixed=c.tot-c.it.filter(function(x){var k=rowKey(x);return k==="tix"||k==="lodge"||k==="travel"}).reduce(function(a,x){return a+x[2]},0),vr=c.tot-fixed,lo=Math.max(0,Math.round((.9*vr+.95*fixed)/10)*10),hi=Math.round((1.18*vr+1.08*fixed)/10)*10;
-var who=o.solo?"just you":T+" people",trip=c.d+" ski day"+(c.d>1?"s":"")+" at "+esc(M.n)+" for "+who+", "+(o.trav?"flying":"driving");
+var who=o.solo||T<=1?"just you":T+" people",trip=c.d+" ski day"+(c.d>1?"s":"")+" at "+esc(M.n)+" for "+who+", "+(o.trav?"flying":"driving");
 var sumline='<p class="sumline">'+trip+': about <b>'+D(c.tot)+'</b> '+(T>1?'each':'in total')+'.</p>';
 var h='<div class="lab">'+esc(M.n)+', '+M.s+' <span class="tag'+(M.p!=="-"?' g '+M.p:'')+'">'+plab(M)+'</span></div>'+sumline+'<div class="total">'+D(sc(c.tot)-cutG)+' <span class="curtag">'+CUR+'</span></div><div class="sub">'+{pp:"Per person",pd:"Per person, per day",pt:"Whole group"}[tv]+' · includes parking, tips and extras'+(cutG?' · other travelers’ flights are not counted':'')+'</div>'+
 '<div class="seg tvs" role="group" aria-label="Show total as">'+[["pp","Per person"],["pd","Per day"]].concat(T>1?[["pt","Whole group"]]:[]).map(function(x){return '<button class="chip'+(tv===x[0]?' on':'')+'" data-tv="'+x[0]+'" type="button">'+x[1]+'</button>'}).join("")+'</div>'+
@@ -209,7 +209,7 @@ return "Ski trip idea: "+M.n+", "+(SN[M.s]||M.s)+"\nWhen: "+dt+" ("+ds+" ski day
 /* ---------- Pip answers from site data ---------- */
 function findMts(q){var out=[];MT.slice().sort(function(a,b){return b.n.length-a.n.length}).forEach(function(m){var re=new RegExp("(^|[^a-z0-9])"+m.n.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"([^a-z0-9]|$)"),r=re.exec(q);if(r){var i=r.index+r[1].length,e=i+m.n.length;if(out.every(function(x){return i>=x.e||e<=x.i}))out.push({m:m,i:i,e:e})}});return out.sort(function(a,b){return a.i-b.i}).map(function(x){return x.m})}
 function tripFor(m,d){var o=tsettings(m);o.bk=null;o.days=d;o.stay=d;o.arr="";o.dep="";var c=indiv(tcalc(o));return c}
-function whoTxt(){var s=S.trip;return s.solo?"one person":(s.people+s.kids)+" people"}
+function whoTxt(){var s=S.trip;return s.solo||s.people+s.kids<=1?"one person":(s.people+s.kids)+" people"}
 function localAnswer(text){var q=text.toLowerCase(),ms=findMts(q);if(!ms.length)return null;var dm=q.match(/(\d+)\s*(?:-|\s)?\s*(day|night)/),d=dm?clamp(+dm[1]+(dm[2]==="night"?1:0),1,14):Math.max(1,S.trip.days),s=S.trip;
 var base=" Estimates use your Trip planner choices ("+whoTxt()+", "+(["no lodging","budget lodging","resort hotel"][s.lodge])+", "+(["own gear","rented gear","bought gear"][s.gear])+(s.trav?", flying":", driving")+").";
 var passWord=/epic|ikon|indy|collective|pass|cover|include|work at|valid/.test(q)&&!/cheaper|cheapest|cost|price|how much/.test(q);

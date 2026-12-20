@@ -1106,3 +1106,16 @@ html.flpopon{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.bdsave{transition:none}}
 .acctbtn{white-space:nowrap}
 @media (max-width:1180px){.accttx{display:none}.acctbtn{padding:0 9px}.svn{position:absolute;top:-6px;right:-6px}}
+
+/* Header spacing (Dec 2026): use the full width, keep the logo whole, menu in the middle, buttons on the right */
+@media (min-width:761px){
+  .top .wrap{max-width:1440px!important;width:100%;gap:20px;justify-content:space-between}
+  .top .logo{flex:none;white-space:nowrap}
+  .top .dnav{flex:0 1 auto;margin:0 auto!important;gap:4px;min-width:0}
+  .top .right{flex:none;gap:8px}
+}
+@media (min-width:761px) and (max-width:1439px){.accttx{display:none}.acctbtn{padding:0 9px}.svn{position:absolute;top:-6px;right:-6px}}
+@media (min-width:761px) and (max-width:1100px){.top .dnav button{font-size:.95rem!important;padding:8px 9px!important}.top .wrap{gap:12px}}
+@media (min-width:761px) and (max-width:960px){.askpip span{display:none}}
+/* date warnings (67-trip-checks.js) */
+.warnb{border-left:4px solid #E8A33A!important;margin:0 0 14px}
