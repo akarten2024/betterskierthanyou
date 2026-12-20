@@ -12,13 +12,14 @@
    - People who turned on "reduce motion" on their device see a still picture
      instead (the CSS hides the video).
    - It also tells the header when you have scrolled past the first screen, so
-     the header gets a dark background behind it. */
+     the header gets a background behind it (it switches about a third of the way
+     down the first screen, before the page turns light, so its words stay readable). */
 (function(){
 var hero=document.getElementById("hero"),bg=hero&&hero.querySelector(".hbg"),v=document.getElementById("hv"),bar=document.getElementById("hprog");
 if(!hero)return;
 function onHome(){return document.body.classList.contains("ishome")}
 
-function pastHero(){document.body.classList.toggle("past-hero",hero.getBoundingClientRect().bottom<=90)}
+function pastHero(){document.body.classList.toggle("past-hero",hero.getBoundingClientRect().bottom<=innerHeight*.7)}
 addEventListener("scroll",pastHero,{passive:true});addEventListener("resize",pastHero);pastHero();
 // Pip's snowfall bubble is placed next to Pip on "resize" (36-pip-snow-bubble.js);
 // nudge it when the home page appears, since it was measured while hidden

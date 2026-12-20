@@ -12,9 +12,9 @@
      Patrol Red #C62D24  prices
    The home hero is always dark, in both themes, with the ski-run video in a
    tall glowing frame (js/3-upgrades/47-hero-video.js plays it).
-   Headlines and big numbers: Barlow Condensed. Everything else: Barlow.
-     Both are modeled on road and trail signs, which suits a drive-to-the-
-     mountain planner. Condensed type is never squeezed: no negative tracking.
+   Type (Dec 2026): one family, Geist (free, Google Fonts), the way Hipcamp's
+     trip-booking site uses it: heavy, slightly tight headlines and plain 400
+     body text. The "type: Geist" block at the end of this file sets the sizes.
    ========================================================================== */
 
 /* ---------- tokens ---------- */
@@ -24,8 +24,8 @@
   --night:#071423;--panel:#0E2034;--frost:#EEF4FA;--cta:#FF7A1A;--cta-ink:#160800;
   --glow:linear-gradient(120deg,#A8EEFF,#4DB0FF 50%,#1F6FE0);
   --r-lg:24px;--r-md:16px;--r-sm:12px;
-  --cf:"Barlow Condensed","Arial Narrow",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --bf:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --cf:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --bf:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   color-scheme:light}
 :root[data-theme="dark"]{
   --bg:#071423;--card:#0E2034;--ink:#EEF4FA;--muted:#9DB0C6;--line:#1C3049;--soft:#122740;
@@ -929,7 +929,7 @@ main h2,.card>h2,.h2s{font-size:clamp(1.9rem,3vw,2.5rem)}
 .upstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 10px}
 .upst{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);display:flex;flex-direction:column;gap:2px;min-width:0}
 .upst .lab{margin:0;font-size:.82rem;color:var(--muted)}
-.upst b{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:1.9rem;line-height:1.1}
+.upst b{font-family:var(--cf);font-weight:700;font-size:1.9rem;line-height:1.1}
 .upst b small,.upst small{font-size:.85rem;font-weight:500;color:var(--muted)}
 .upbar{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
 .upbar i{display:block;height:100%;background:var(--blue);border-radius:3px}
@@ -939,7 +939,7 @@ main h2,.card>h2,.h2s{font-size:clamp(1.9rem,3vw,2.5rem)}
 .upch{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
 .upch h3{margin:0}
 .upfcs{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0 0 10px}
-.upfcs b{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:1.4rem}
+.upfcs b{font-family:var(--cf);font-weight:700;font-size:1.4rem}
 .upfc{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:4px;height:170px;align-items:end;margin:0 0 6px}
 .upfd{display:grid;grid-template-rows:18px 1fr 18px 16px;height:100%;text-align:center;min-width:0}
 .upfd i{align-self:end;display:block;width:70%;margin:0 auto;background:var(--blue);opacity:.35;border-radius:4px 4px 0 0}
@@ -1006,7 +1006,7 @@ html.flpopon{overflow:hidden}
 .acttile:hover::before{background:linear-gradient(180deg,rgba(4,12,24,0) 10%,rgba(4,12,24,.75))}
 .acttile.on{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--blue)}
 .acttile:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-.acttt{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:1.55rem;line-height:1.1;text-shadow:0 1px 4px rgba(0,0,0,.45)}
+.acttt{font-family:var(--cf);font-weight:700;font-size:1.55rem;line-height:1.1;text-shadow:0 1px 4px rgba(0,0,0,.45)}
 .acttd{font-size:.85rem;line-height:1.35;opacity:.92;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 .actpanel{border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
 .acthero{position:relative;isolation:isolate;min-height:220px;display:flex;align-items:flex-end;padding:22px 24px;background:#1b2a3a center/cover no-repeat;color:#fff}
@@ -1250,3 +1250,41 @@ main .card .tsum{background:transparent!important}
 .dnav .ddm button,body.ishome .dnav .ddm button{color:#0D1B2A!important}
 .dnav .ddm button:hover,.dnav .ddm button:focus-visible{background:#1667C7!important;color:#fff!important}
 .dnav .ddm .ddsep{display:block;margin:6px 12px 2px;font-size:.78rem;font-weight:600;color:#5A6B7E}
+/* Dec 2026 tidy-up: a deep night footer on every page so its words are readable, and a slightly wider headline */
+body.ishome footer,footer{background:#0A1B2E!important;color:#B3C2D4;-webkit-backdrop-filter:none;backdrop-filter:none}
+footer .legal{color:#A3B1C2}
+.hero h1{max-width:14ch}
+/* the pages that had no panel (Mountain updates, Trip activities, mountain pages, About and the other info pages)
+   get the same frosted panel as Passes and the planner, so their words never sit straight on the photo */
+#v-upd>div,#v-act>div,#v-mtn>div,#v-info>div{background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:24px;padding:32px clamp(18px,3vw,40px)}
+#v-upd>div .card,#v-act>div .card,#v-mtn>div .card,#v-info>div .card{background:transparent!important;-webkit-backdrop-filter:none;backdrop-filter:none;padding-left:0!important;padding-right:0!important}
+@media (max-width:760px){#v-upd>div,#v-act>div,#v-mtn>div,#v-info>div{border-radius:18px;padding:22px 16px}}
+/* info pages: the page title is the biggest heading, the sections under it smaller */
+#v-info h1{font-size:clamp(2.2rem,4vw,3rem)}
+#v-info h2{font-size:clamp(1.4rem,2.2vw,1.75rem);margin-top:28px}
+/* the price notice under the header sits on a solid strip */
+.ban .wrap{background:rgba(255,255,255,.86);border-radius:12px;padding:8px 14px;margin-top:8px;color:#24384F}
+
+/* ---------- type: Geist (Dec 2026) ----------
+   Modeled on Hipcamp: one family; headlines heavy (800) with slightly tight tracking, sentence case; body 400 at
+   16px with roomy lines; numbers line up (tabular). Geist is wider than the old condensed face, so the big sizes
+   are a step smaller than before. Buttons are pills, like Hipcamp's. */
+body{font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+h1,h2,h3,.sech,.total,.stat b,.tbox h2,.ft,.tile b,.h2s,.logo2,.hero h1,.mh h1{font-weight:800!important;letter-spacing:-.03em!important;line-height:1.08}
+h3,.t1sec h3{font-weight:700!important;letter-spacing:-.015em!important}
+.logo,.logo2{font-weight:800!important;letter-spacing:-.03em!important}
+.hero h1{font-size:clamp(2.6rem,min(5.4vw,9vh),4.75rem);line-height:1;letter-spacing:-.045em!important;max-width:15ch}
+@media (max-width:760px){.hero h1{font-size:clamp(2.3rem,10vw,3rem)}}
+.hero .lede{font-size:1.15rem;line-height:1.55}
+main h2,.card>h2,.h2s{font-size:clamp(1.7rem,2.6vw,2.2rem)}
+#st1 h2:first-of-type,#st2 #in-cost>h2,#v-pass>.card>h2:first-child{font-size:clamp(2rem,3.4vw,2.7rem)!important}
+#v-info h1{font-size:clamp(2rem,3.6vw,2.7rem)}
+#res-trip .total{font-size:clamp(2.4rem,4vw,3.1rem)!important}
+.hn{font-size:3rem}.pmh i,#mtnbox .prall b,.bxtn b,.bdcost b{font-size:2.2rem}
+.pcname{font-size:clamp(1.6rem,2.4vw,2.1rem);font-weight:800;letter-spacing:-.03em}
+.hrow2 b,.hrow2:before{font-size:1.35rem;font-weight:700;letter-spacing:-.02em}
+.total,.hrow2 b,.prall b,.pmh i,.hn,.bxtn b,.bdcost b,.crow>b,.tsplit-r b,.pcopt em{font-variant-numeric:tabular-nums}
+.btn{border-radius:999px!important;font-weight:600;letter-spacing:-.005em}
+.top nav button,.dnav button{font-weight:500;letter-spacing:-.005em}
+.hero .tkt .hsearch .txt,.hero .tkt .hsearch .btn,.hero .tkt .hrow .btn.ghost{border-radius:999px!important}
+.hero .tkt .hsearch .txt{padding-left:22px}
