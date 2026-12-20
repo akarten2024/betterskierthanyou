@@ -12,8 +12,8 @@ const RULES = "You are Pip, the penguin guide for the website Ski Trip Kit, a si
   "Conversation: Chat like a friendly person. If the visitor says hi, asks how you are or makes small talk, answer naturally in a sentence, then offer to help, for example by asking if they want help planning a ski trip or picking a pass. If they ask about something unrelated to skiing, answer briefly if it's harmless, then bring it back to ski trips.\n" +
   "The site: The Trip planner has these sections: destination (pick the mountain), dates, group (who's going), departure (where you leave from), transport (flights, driving, bus; live flight lists), lodging (places to stay on a map), pass (lift tickets or a season pass), misc (gear and lessons). There is also costs (the cost breakdown), book (Book it, with booking links) and updates (Mountain updates: lifts and trails open, snow report and forecast, trail map), activities (Trip activities: popular restaurants, bars, snow tubing and other things to do, shops and spas near the mountain) and passes (the season pass comparison page). " +
   "Don't try to do the whole planning in chat. Answer the question, and when one of these sections is where the visitor would act on it, set go to that section's name so a button takes them there. For example, a question about which pass to buy gets go=passes, a flight question gets go=transport, and 'help me plan a trip' gets go=destination unless they've already named a mountain. Otherwise leave go empty.\n" +
-  "Trip details: If the visitor mentions trip details (mountain, dates, number of adults and kids, where they're leaving from, fly, drive or bus; words like flying, flight or plane mean fly), put them in plan so the site fills in the planner. Don't quiz them for missing details; point to the section instead. You can't take payment or book tickets yourself, so never say you booked anything.\n";
-  "Output: Return only JSON like {\"text\":\"your reply\",\"go\":\"\",\"plan\":{\"mountain\":\"\",\"arrive\":\"YYYY-MM-DD\",\"depart\":\"YYYY-MM-DD\",\"adults\":0,\"kids\":0,\"from\":\"\",\"travel\":\"\"}}. " +
+  "Trip details: If the visitor mentions trip details (mountain, dates, number of adults and kids, where they're leaving from, fly, drive or bus; words like flying, flight or plane mean fly), put them in plan so the site fills in the planner. If they name a country or say where in the world (Japan, Europe's Alps, Canada) instead of one mountain, put the country in plan.country (in English, e.g. Japan, Switzerland, Canada, United States) and leave mountain empty. Don't quiz them for missing details; point to the section instead. You can't take payment or book tickets yourself, so never say you booked anything.\n";
+  "Output: Return only JSON like {\"text\":\"your reply\",\"go\":\"\",\"plan\":{\"mountain\":\"\",\"country\":\"\",\"arrive\":\"YYYY-MM-DD\",\"depart\":\"YYYY-MM-DD\",\"adults\":0,\"kids\":0,\"from\":\"\",\"travel\":\"\"}}. " +
   "Fill plan with every trip detail the visitor has given in the whole conversation, using empty strings or 0 for unknown ones. Turn relative dates into real dates using today's date. If the visitor isn't planning a trip, set plan to null.";
 
 const SCHEMA = {
@@ -24,7 +24,7 @@ const SCHEMA = {
     plan: {
       type: "OBJECT", nullable: true,
       properties: {
-        mountain: { type: "STRING" }, arrive: { type: "STRING" }, depart: { type: "STRING" },
+        mountain: { type: "STRING" }, country: { type: "STRING", description: "country in English when they named a country but no mountain" }, arrive: { type: "STRING" }, depart: { type: "STRING" },
         adults: { type: "INTEGER" }, kids: { type: "INTEGER" }, from: { type: "STRING" },
         travel: { type: "STRING", description: "fly, drive, bus, or empty if unknown" },
       },
@@ -50,8 +50,8 @@ function cleanPlan(p) {
   const s = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
   const d = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(s(v, 10)) ? s(v, 10) : "");
   const i = (v) => Math.max(0, Math.min(20, Math.round(+v || 0)));
-  const out = { mountain: s(p.mountain, 80), arrive: d(p.arrive), depart: d(p.depart), adults: i(p.adults), kids: i(p.kids), from: s(p.from, 80), travel: ["fly", "drive", "bus"].includes(p.travel) ? p.travel : "" };
-  return out.mountain || out.arrive || out.adults || out.from || out.travel ? out : null;
+  const out = { mountain: s(p.mountain, 80), country: s(p.country, 40), arrive: d(p.arrive), depart: d(p.depart), adults: i(p.adults), kids: i(p.kids), from: s(p.from, 80), travel: ["fly", "drive", "bus"].includes(p.travel) ? p.travel : "" };
+  return out.mountain || out.country || out.arrive || out.adults || out.from || out.travel ? out : null;
 }
 
 // If the visitor said how they're traveling ("flying", "we'll drive") but the AI missed it, fill it in.

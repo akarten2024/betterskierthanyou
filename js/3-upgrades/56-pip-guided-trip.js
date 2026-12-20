@@ -144,4 +144,6 @@ document.addEventListener("click",function(e){var t=e.target;if(!t.closest)retur
 (function(orig){pipApply=function(p){if(p){var last=(HIST.filter(function(h){return h.r==="Visitor"}).slice(-1)[0]||{}).t||"";
   if(!p.arrive){var d=pDates(last);if(d){p.arrive=d[0];p.depart=d[1]}}
   if(!p.adults){var g=pGroup(last);if(g){if(g.g==="me")p.adults=1;else if(g.g==="couple")p.adults=2;else{p.adults=g.a||2;p.kids=g.k||0}}}}
+  /* "Japan" in their words but no mountain picked: filter to that country */
+  if(p&&!p.mountain&&!p.country){var cs={};MT.forEach(function(m){cs[m.c]=1});Object.keys(cs).some(function(c){if(new RegExp("\\b"+c+"\\b","i").test(last)){p.country=c;return true}})}
   return orig(p)}})(pipApply);

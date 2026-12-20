@@ -29,6 +29,9 @@ function pipFrom(v){v=(v||"").trim();if(!v)return"";try{if(originOf(v))return v}
 /* Puts Pip's trip details into the planner. Returns a short list of what changed. */
 function pipApply(p){if(!p)return[];var s=S.trip,done=[],t0=pipToday();
   var M=pipMt(p.mountain);if(M){s.mt=M.n;s.picked=1;s.open=0;s.cn=M.c;s.st="All";s.reg="All";s.pf="All";s.q="";done.push(M.n)}
+  /* a country without a mountain ("somewhere in Japan"): filter the mountain list to it, like choosing it in the planner */
+  else if(p.country){var cs={},lc=String(p.country).toLowerCase().trim(),al={usa:"United States","us":"United States","united states of america":"United States",america:"United States",korea:"South Korea",switzerland:"Switzerland"};MT.forEach(function(m){cs[m.c.toLowerCase()]=m.c});
+    var C=cs[lc]||al[lc];if(C){s.cn=C;s.st="All";s.reg="All";s.pf="All";s.q="";if(s.picked&&mfind(s.mt).c!==C){s.picked=0;s.open=1}done.push(C)}}
   if(p.arrive&&p.arrive>=t0){s.auto=0;s.arr=p.arrive;s.dep=p.depart&&p.depart>=p.arrive?p.depart:addDays(p.arrive,Math.max(1,s.stay||1)-1);
     s.stay=clamp(Math.round((pdate(s.dep)-pdate(s.arr))/864e5)+1,1,366);s.days=s.stay;S.book.date=s.arr;done.push(rangeLbl(s.arr,s.dep))}
   var a=+p.adults||0,k=+p.kids||0;if(a>0){if(a+k===1){s.solo=1;s.kids=0}else{s.solo=0;s.people=clamp(a,1,20);s.kids=clamp(k,0,20)}done.push(a+k===1?"just you":(a+k)+" people")}
