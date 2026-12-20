@@ -3,7 +3,8 @@
 var RESTORE="";try{RESTORE=sessLoad()}catch(e){}
 if(/[#&?](s|b|t)=/.test((location.hash||"")+(location.search||"")))openingShow();
 go("home");
-if(RESTORE&&S.trip.picked)go(RESTORE);
+/* a refresh reopens the page you were on (69-stay-on-page.js); a new visit starts on the home page */
+if(typeof pageBack==="function")pageBack();
 try{loadLink()}catch(e){}
 /* skitripkit.com/#privacy, #about or #contact opens that page directly (Google's sign-in setup links to #privacy). */
 (function(){var m=/^#(privacy|about|contact)$/.exec(location.hash||"");if(m){S.info=m[1];go("info");try{scrollTo(0,0)}catch(e){}}})();

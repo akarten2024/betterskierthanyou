@@ -12,15 +12,18 @@ const RULES = "You are Pip, the penguin guide for the website Ski Trip Kit, a si
   "Conversation: Chat like a friendly person. If the visitor says hi, asks how you are or makes small talk, answer naturally in a sentence, then offer to help, for example by asking if they want help planning a ski trip or picking a pass. If they ask about something unrelated to skiing, answer briefly if it's harmless, then bring it back to ski trips.\n" +
   "The site: The Trip planner has these sections: destination (pick the mountain), dates, group (who's going), departure (where you leave from), transport (flights, driving, bus; live flight lists), lodging (places to stay on a map), pass (lift tickets or a season pass), misc (gear and lessons). There is also costs (the cost breakdown), book (Book it, with booking links) and updates (Mountain updates: lifts and trails open, snow report and forecast, trail map), activities (Trip activities: popular restaurants, bars, snow tubing and other things to do, shops and spas near the mountain) and passes (the season pass comparison page). " +
   "Don't try to do the whole planning in chat. Answer the question, and when one of these sections is where the visitor would act on it, set go to that section's name so a button takes them there. For example, a question about which pass to buy gets go=passes, a flight question gets go=transport, and 'help me plan a trip' gets go=destination unless they've already named a mountain. Otherwise leave go empty.\n" +
+  "Places and conditions: When the visitor asks about snow, conditions, weather, lifts or trails at a mountain, answer in the chat (use any live numbers the site gives you below, and say where they come from), set go=updates and put that mountain's name in about. When they ask about restaurants, bars, coffee, things to do (tubing, snowmobiles, sleigh rides, snowshoeing, hikes, sights), shops, groceries, spas, massage or hot springs near a mountain, answer in the chat (name a few places if the site lists them below, never invent places), set go=activities, put the mountain's name in about, and put the closest kind in kind: restaurants, bars, coffee, tubing, snowmobile, sleigh, snowshoe, hiking, sights, skishops, shopping, grocery, spa, hotsprings or wellness. If they don't name a mountain, use the trip's mountain from the context, if any. about is only the mountain the question is about: it doesn't change their trip.\n" +
   "Trip details: If the visitor mentions trip details (mountain, dates, number of adults and kids, where they're leaving from, fly, drive or bus; words like flying, flight or plane mean fly), put them in plan so the site fills in the planner. If they name a country or say where in the world (Japan, Europe's Alps, Canada) instead of one mountain, put the country in plan.country (in English, e.g. Japan, Switzerland, Canada, United States) and leave mountain empty. Only fill in what the visitor actually said: never guess. A month alone (\"in February\") is not dates, so leave arrive and depart empty; only give dates when they name days or a length of stay. Leave adults and kids at 0 unless they say who is going (\"me\", \"my wife and I\", \"4 of us\"). Don't quiz them for missing details; point to the section instead. You can't take payment or book tickets yourself, so never say you booked anything.\n";
-  "Output: Return only JSON like {\"text\":\"your reply\",\"go\":\"\",\"plan\":{\"mountain\":\"\",\"country\":\"\",\"arrive\":\"YYYY-MM-DD\",\"depart\":\"YYYY-MM-DD\",\"adults\":0,\"kids\":0,\"from\":\"\",\"travel\":\"\"}}. " +
+  "Output: Return only JSON like {\"text\":\"your reply\",\"go\":\"\",\"about\":\"\",\"kind\":\"\",\"plan\":{\"mountain\":\"\",\"country\":\"\",\"arrive\":\"YYYY-MM-DD\",\"depart\":\"YYYY-MM-DD\",\"adults\":0,\"kids\":0,\"from\":\"\",\"travel\":\"\"}}. " +
   "Fill plan with every trip detail the visitor has given in the whole conversation, using empty strings or 0 for unknown ones. Turn relative dates into real dates using today's date. If the visitor isn't planning a trip, set plan to null.";
 
 const SCHEMA = {
   type: "OBJECT",
   properties: {
     text: { type: "STRING" },
-    go: { type: "STRING", description: "destination, dates, group, departure, transport, lodging, pass, misc, costs, book, passes, or empty" },
+    go: { type: "STRING", description: "destination, dates, group, departure, transport, lodging, pass, misc, costs, book, passes, updates, activities, or empty" },
+    about: { type: "STRING", description: "the mountain a snow, conditions or things-to-do question is about, or empty" },
+    kind: { type: "STRING", description: "for go=activities: restaurants, bars, coffee, tubing, snowmobile, sleigh, snowshoe, hiking, sights, skishops, shopping, grocery, spa, hotsprings, wellness, or empty" },
     plan: {
       type: "OBJECT", nullable: true,
       properties: {
@@ -33,6 +36,7 @@ const SCHEMA = {
   required: ["text"],
 };
 
+const KINDS = ["restaurants", "bars", "coffee", "tubing", "snowmobile", "sleigh", "snowshoe", "hiking", "sights", "skishops", "shopping", "grocery", "spa", "hotsprings", "wellness"];
 const GOS = ["destination", "dates", "group", "departure", "transport", "lodging", "pass", "misc", "costs", "book", "passes", "updates", "activities"];
 const json = (code, obj) => ({ statusCode: code, headers: { "Content-Type": "application/json" }, body: JSON.stringify(obj) });
 
@@ -41,9 +45,9 @@ function readOut(raw) {
   raw = (raw || "").trim().replace(/^```(?:json)?\s*|\s*```$/g, "");
   try {
     const o = JSON.parse(raw);
-    if (o && typeof o.text === "string") return { text: o.text.trim(), plan: cleanPlan(o.plan), go: GOS.includes(o.go) ? o.go : "" };
+    if (o && typeof o.text === "string") return { text: o.text.trim(), plan: cleanPlan(o.plan), go: GOS.includes(o.go) ? o.go : "", about: typeof o.about === "string" ? o.about.trim().slice(0, 80) : "", kind: KINDS.includes(o.kind) ? o.kind : "" };
   } catch (e) {}
-  return { text: raw, plan: null, go: "" };
+  return { text: raw, plan: null, go: "", about: "", kind: "" };
 }
 function cleanPlan(p) {
   if (!p || typeof p !== "object") return null;
@@ -90,7 +94,7 @@ exports.handler = async (event) => {
     .map((h) => (h.r === "Pip" ? "Pip" : "Visitor") + ": " + h.t.slice(0, 600));
   if (!lines.length || !lines[lines.length - 1].startsWith("Visitor")) return json(400, { error: "no question" });
   const ctx = typeof body.ctx === "string" ? body.ctx.slice(0, 400) : "";
-  const facts = typeof body.facts === "string" ? body.facts.slice(0, 1200) : "";
+  const facts = typeof body.facts === "string" ? body.facts.slice(0, 2000) : "";
   const today = /^\d{4}-\d{2}-\d{2}$/.test(body.today || "") ? body.today : new Date().toISOString().slice(0, 10);
   const prompt = RULES + "\nToday's date: " + today + "\n" + ctx + (facts ? "\n" + facts : "") + "\n\nConversation so far:\n" + lines.join("\n") + "\n\nReply as Pip, as JSON:";
 

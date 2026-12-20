@@ -2,6 +2,7 @@
 // Free, no key: the mountain is found on OpenStreetMap (Nominatim) when the page doesn't already know where it is,
 // and the road route comes from the public OSRM route server (router.project-osrm.org).
 // Query: ?from=<lat>,<lon> (rounded by the page) &n=<mountain> &s=<state> &c=<country>  [&to=<lat>,<lon> if known]
+// Also finds where a ZIP code or a mountain is (see ?geo= below).
 // Replies { mi, mins, to:[lat,lon] }  (one way). 404 when there is no road route (another continent, an island).
 // Netlify keeps each answer for 30 days, so each home area and mountain pair is only routed about once a month.
 const UA = "SkiTripKit/1.0 (ski trip planner; netlify function)";
@@ -40,6 +41,17 @@ exports.handler = async (event) => {
   recent.push(now); hits.set(ip, recent); if (hits.size > 5000) hits.clear();
 
   const q = event.queryStringParameters || {};
+  // Where is a place? ?geo=zip&z=93546 (a US ZIP code) or ?geo=mtn&n=<mountain>&s=<state>&c=<country>. Replies {lat,lon}.
+  // Used when someone types a ZIP code or a ski resort as the place they leave from.
+  if (q.geo === "zip") {
+    const z = String(q.z || "").match(/^\d{5}$/); if (!z) return json(400, { error: "need a 5-digit ZIP" });
+    const j = await getJSON("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&postalcode=" + z[0]).catch(() => []);
+    return j && j[0] ? json(200, { lat: +(+j[0].lat).toFixed(3), lon: +(+j[0].lon).toFixed(3) }, true) : json(404, { error: "ZIP not found" }, true);
+  }
+  if (q.geo === "mtn") {
+    const v = await locate(String(q.n || "").slice(0, 80), String(q.s || "").slice(0, 40), String(q.c || "").slice(0, 40));
+    return v ? json(200, { lat: +v[0].toFixed(3), lon: +v[1].toFixed(3) }, true) : json(404, { error: "not found" }, true);
+  }
   const from = ll(q.from), n = String(q.n || "").slice(0, 80), s = String(q.s || "").slice(0, 40), c = String(q.c || "").slice(0, 40);
   if (!from || !n) return json(400, { error: "need from and n" });
   const to = ll(q.to) || (await locate(n, s, c));
