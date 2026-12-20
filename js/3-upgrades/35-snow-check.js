@@ -12,7 +12,10 @@ function sn9fetch(a){var url="https://api.open-meteo.com/v1/forecast?latitude="+
 try{var c=JSON.parse(sessionStorage.getItem(key)||"null");if(c&&Date.now()-c.t<1800000)return Promise.resolve(c.d)}catch(e){}
 var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},12000);
 return fetch(url,{signal:ctl.signal}).then(function(r){clearTimeout(tm);if(!r.ok)throw 0;return r.json()}).then(function(j){var v=(j.daily&&j.daily.snowfall_sum)||[],t=(j.daily&&j.daily.time)||[];if(v.length<7)throw 0;
-var res={v:v.slice(0,7).map(function(x){return typeof x==="number"?x:0}),t:t.slice(0,7)};try{sessionStorage.setItem(key,JSON.stringify({t:Date.now(),d:res}))}catch(e){}return res})}
+var res={v:v.slice(0,7).map(function(x){return typeof x==="number"?x:0}),t:t.slice(0,7)};try{sessionStorage.setItem(key,JSON.stringify({t:Date.now(),d:res}))}catch(e){}
+  /* keep Pip's bubble in step with this newer reading */
+  try{var ak="bsty-snow9:all2",al=JSON.parse(sessionStorage.getItem(ak)||"null");if(al&&al.d)al.d.forEach(function(x){if(x.n===a[0])x.cm=res.v.reduce(function(p,q){return p+q},0)});if(al)sessionStorage.setItem(ak,JSON.stringify(al))}catch(e){}
+  return res})}
 function sn9load(){var a=sn9area(SN9.sel);if(!a){SN9.st="idle";sn9draw();return}SN9.st="load";sn9draw();var want=SN9.sel;
 sn9fetch(a).then(function(d){if(SN9.sel!==want)return;SN9.d=d;SN9.st="ok";sn9draw()}).catch(function(){if(SN9.sel!==want)return;SN9.st="err";sn9draw()})}
 function sn9msg(){var v=SN9.d.v,tot=v.reduce(function(a,b){return a+b},0),ti=sn9in(tot),mx=0,mi=0;v.forEach(function(x,i){if(x>mx){mx=x;mi=i}});var n=SN9.sel,day=sn9wd(SN9.d.t[mi]);

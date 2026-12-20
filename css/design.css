@@ -1078,3 +1078,10 @@ html.flpopon{overflow:hidden}
 .gbtn:hover{background:#f4f6fb}.gbtn:focus-visible{outline:3px solid #2457ff;outline-offset:2px}
 .gbtn[disabled]{opacity:.7;cursor:progress}
 @media (max-width:760px){.accttx{display:none}.acctbtn{padding:0 8px}}
+
+/* Road distance in the planner's Drive option (64-road-distance.js) */
+.drvbox{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.drvbox span{flex:1 1 120px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:.88rem;line-height:1.3}
+.drvbox b{display:block;font-size:1.15rem}
+/* Google's own sign-in button inside the account menu (63-accounts.js, skitripkit.com only) */
+#gsibtn{min-height:44px;display:flex;justify-content:center}

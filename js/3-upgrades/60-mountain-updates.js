@@ -49,9 +49,11 @@ function upLoadBest(id){if(UPD.best[id])return;UPD.best[id]={st:"load"};
   upGet(UPURL+"?best=1&r="+id,function(x){UPD.best[id]=x.ok&&x.j&&Array.isArray(x.j.runs)?{st:"ok",runs:x.j.runs}:{st:"err"};upPaint()})}
 /* Snow forecast: the last 7 days and the next 7, in inches. */
 function upLoadFc(id){var r=upR(id);if(!r||UPD.fc[id])return;UPD.fc[id]={st:"load"};
-  var url="https://api.open-meteo.com/v1/forecast?latitude="+r[3]+"&longitude="+r[4]+"&daily=snowfall_sum,temperature_2m_max,temperature_2m_min&past_days=7&forecast_days=8&timezone=auto&temperature_unit=fahrenheit";
+  /* the same map point as the home page snow check, so "fell in the last 7 days" matches it */
+  var sa=(typeof SNOWAREAS!=="undefined"?SNOWAREAS:[]).filter(function(a){return a[0]===r[1]||a[0]===r[5]})[0],la=sa?sa[2]:r[3],lo=sa?sa[3]:r[4];
+  var url="https://api.open-meteo.com/v1/forecast?latitude="+la+"&longitude="+lo+"&daily=snowfall_sum,temperature_2m_max,temperature_2m_min&past_days=7&forecast_days=8&timezone=auto&temperature_unit=fahrenheit";
   upGet(url,function(x){var d=x.ok&&x.j&&x.j.daily;if(!d||!d.time){UPD.fc[id]={st:"err"};upPaint();return}
-    UPD.fc[id]={st:"ok",days:d.time.map(function(t,i){return{d:t,s:Math.round((d.snowfall_sum[i]||0)/2.54*10)/10,hi:d.temperature_2m_max[i],lo:d.temperature_2m_min[i]}})};upPaint()})}
+    UPD.fc[id]={st:"ok",days:d.time.map(function(t,i){return{d:t,cm:d.snowfall_sum[i]||0,s:Math.round((d.snowfall_sum[i]||0)/2.54*10)/10,hi:d.temperature_2m_max[i],lo:d.temperature_2m_min[i]}})};upPaint()})}
 
 /* ---------- small pieces ---------- */
 var UPDIFF={green:["Easiest","Green circle"],blue:["Intermediate","Blue square"],black:["Advanced","Black diamond"],double:["Expert","Double black diamond"],park:["Terrain park","Terrain park"],other:["Other","Other trail"]};
@@ -108,7 +110,7 @@ function upWhen(j,s){var u=s.updated?String(s.updated).replace(/^Updated\s*/i,""
 function upFcHTML(id){var f=UPD.fc[id]||{};var h='<div class="upcard"><h3>Snow forecast</h3>';
   if(f.st!=="ok")return h+'<p class="fine" role="status">'+(f.st==="err"?"Couldn’t load the forecast right now.":"Loading the forecast…")+'</p></div>';
   var t=pipToday(),past=f.days.filter(function(x){return x.d<t}),next=f.days.filter(function(x){return x.d>=t}).slice(0,7),all=past.slice(-7).concat(next),mx=Math.max(1,Math.max.apply(null,all.map(function(x){return x.s})));
-  var sp=past.slice(-7).reduce(function(a,x){return a+x.s},0),sn=next.reduce(function(a,x){return a+x.s},0);
+  var sp=typeof sn9in==="function"?sn9in(past.slice(-7).reduce(function(a,x){return a+(x.cm||0)},0)):past.slice(-7).reduce(function(a,x){return a+x.s},0),sn=next.reduce(function(a,x){return a+x.s},0);
   h+='<p class="upfcs"><span><b>'+upIn(Math.round(sn*10)/10)+'</b> expected in the next 7 days</span><span><b>'+upIn(Math.round(sp*10)/10)+'</b> fell in the last 7 days</span></p>';
   h+='<div class="upfc" role="img" aria-label="Daily snowfall. Last 7 days: '+all.slice(0,past.slice(-7).length).map(function(x){return upDay(x.d)+" "+x.s+" inches"}).join(", ")+'. Next 7 days: '+next.map(function(x){return upDay(x.d)+" "+x.s+" inches"}).join(", ")+'.">'+
     all.map(function(x){var fut=x.d>=t,today=x.d===t;return'<div class="upfd'+(fut?' fut':'')+(today?' now':'')+'"><span class="upv">'+(x.s>=0.1?x.s+"″":"")+'</span><i style="height:'+(x.s?Math.max(4,x.s/mx*100):0)+'%"></i><span class="upx">'+(today?"Today":upDay(x.d))+'</span><span class="upt">'+Math.round(x.hi)+'°</span></div>'}).join("")+'</div>';

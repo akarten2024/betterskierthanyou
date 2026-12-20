@@ -66,8 +66,9 @@ In Supabase: **Authentication → URL Configuration**:
 Once it's live, click **Sign in** at the top of skitripkit.com → **Continue with Google**.
 
 ### Good to know
-- Google's sign-in screen will say "to continue to abcd1234.supabase.co". Showing skitripkit.com there needs a
-  paid Supabase add-on, so it's fine to leave.
+- On skitripkit.com the site uses Google's own sign-in button, so Google's window names skitripkit.com. This needs
+  `https://skitripkit.com` under **Authorized JavaScript origins** in the Google client (step 4.6). On other addresses
+  it falls back to the old way, which says "to continue to abcd1234.supabase.co".
 - Free Supabase projects pause if nobody uses the site for a week. If that happens, open supabase.com and click
   **Restore project**. Regular visitors keep it awake.
 - To see who signed up: Supabase → **Authentication → Users**.

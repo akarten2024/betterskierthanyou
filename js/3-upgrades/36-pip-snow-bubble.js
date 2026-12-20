@@ -4,8 +4,10 @@ function hbFetch(){var A=SNOWAREAS,key="bsty-snow9:all2";try{var c=JSON.parse(se
 var url="https://api.open-meteo.com/v1/forecast?latitude="+A.map(function(a){return a[2]}).join(",")+"&longitude="+A.map(function(a){return a[3]}).join(",")+"&daily=snowfall_sum&past_days=7&forecast_days=1&timezone=auto";
 var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},12000);
 return fetch(url,{signal:ctl.signal}).then(function(r){clearTimeout(tm);if(!r.ok)throw 0;return r.json()}).then(function(j){var arr=Array.isArray(j)?j:[j],out=[];
-arr.forEach(function(o,i){var v=(o.daily&&o.daily.snowfall_sum)||[],t=0,k;for(k=0;k<7;k++)t+=typeof v[k]==="number"?v[k]:0;if(A[i])out.push({n:A[i][0],s:A[i][1],cm:t})});
-if(!out.length)throw 0;try{sessionStorage.setItem(key,JSON.stringify({t:Date.now(),d:out}))}catch(e){}return out})}
+var now=Date.now();arr.forEach(function(o,i){var v=(o.daily&&o.daily.snowfall_sum)||[],tt=(o.daily&&o.daily.time)||[],t=0,k;for(k=0;k<7;k++)t+=typeof v[k]==="number"?v[k]:0;if(A[i]){out.push({n:A[i][0],s:A[i][1],cm:t});
+  /* the same numbers go into the snow check's saved copy, so Pip's bubble and the snow report always agree */
+  if(v.length>=7)try{sessionStorage.setItem("bsty-snow9:"+A[i][0],JSON.stringify({t:now,d:{v:v.slice(0,7).map(function(x){return typeof x==="number"?x:0}),t:tt.slice(0,7)}}))}catch(e){}}});
+if(!out.length)throw 0;try{sessionStorage.setItem(key,JSON.stringify({t:now,d:out}))}catch(e){}return out})}
 (function(){var hero=document.getElementById("hero"),pip=hero&&hero.querySelector(".hpipbig");if(!pip)return;
 var b=document.createElement("button");b.type="button";b.className="hbub";b.setAttribute("data-snowgo","1");b.hidden=true;b.setAttribute("aria-live","polite");hero.appendChild(b);
 function place(){if(b.hidden)return;var h=hero.getBoundingClientRect(),q=pip.getBoundingClientRect();b.style.right=Math.max(8,Math.round(h.right-q.right-6))+"px";b.style.bottom=Math.round(h.bottom-q.top+6)+"px";b.style.left="auto"}
