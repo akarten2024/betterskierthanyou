@@ -158,4 +158,14 @@ Category photos for Trip activities: `images/act-food`, `act-snow`, `act-shop`, 
 | `site.webmanifest` | Tells phones the site's name and icons. |
 | `SETUP-ACCOUNTS.md` | Step-by-step for turning on Google sign-in (Supabase + Google Cloud). |
 
-| `images/how-it-works.mp4` and `how-it-works.jpg` | The 21-second "9 tabs vs one booking" video in the home page's How it works section, and its still picture shown before it loads. |
+| `images/how-it-works-2.mp4` and `how-it-works.jpg` | The "9 tabs vs one booking" video in the home page's How it works section, and the still shown before it plays. Cut to 17.6 seconds so it stops before the TikTok end card that says "Link in bio". |
+
+
+## Mountain pages for Google
+
+| File | What it does |
+|---|---|
+| `mountains/` | One simple page per mountain (671 of them) plus a list of all of them, so people can find Ski Trip Kit by searching for a mountain on Google. Each page has a button that opens the planner on that mountain. Made automatically, so don't edit them by hand. |
+| `css/mountain-pages.css` | The look of those mountain pages. |
+| `sitemap.xml` and `robots.txt` | Tell Google which pages exist. |
+| `tools/make-mountain-pages.py` and `tools/mountain-list.js` | Remake the mountain pages, list and sitemap. Ask Claude to rerun them when mountains are added. |

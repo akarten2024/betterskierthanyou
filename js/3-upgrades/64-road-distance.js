@@ -4,13 +4,17 @@
    road miles. Until the route arrives, or if there is no road (another continent), the old straight-line estimate
    stays. Answers are remembered for this visit in DRV. */
 
+/* The free route server (OSRM) assumes slow speeds, so its times run about 15 to 20% longer than Google or Apple Maps
+   (Boston to Killington 3 hr 30 min instead of about 2 hr 55). DRVFIX scales them to match, checked on five routes in
+   Dec 2026. */
+var DRVFIX=.85;
 var DRV={};
 function drvKey(from,M){var o=from&&typeof originOf==="function"?originOf(from):null;if(!o||o.lat==null||!M)return null;return{k:o.lat.toFixed(2)+","+o.lon.toFixed(2)+"|"+M.n,o:o}}
 /* The road route for this home and mountain: {mi,mins} when known. ask=true looks it up if it hasn't been yet. */
 function drvGet(from,M,ask){var x=drvKey(from,M);if(!x)return null;var v=DRV[x.k];
   if(v===undefined&&ask){DRV[x.k]="load";var to=null;/* mountain-top points route over back roads; the server finds the base */
     fetch("/.netlify/functions/drive?from="+x.k.split("|")[0]+"&n="+encodeURIComponent(M.n)+"&s="+encodeURIComponent(M.s||"")+"&c="+encodeURIComponent(M.c||"")+(to?"&to="+to[0].toFixed(3)+","+to[1].toFixed(3):""))
-      .then(function(r){return r.ok?r.json():null}).then(function(j){DRV[x.k]=j&&j.mi>0?{mi:j.mi,mins:j.mins}:"none";drvRedraw()}).catch(function(){DRV[x.k]="none"})}
+      .then(function(r){return r.ok?r.json():null}).then(function(j){DRV[x.k]=j&&j.mi>0?{mi:j.mi,mins:Math.round(j.mins*DRVFIX)}:"none";drvRedraw()}).catch(function(){DRV[x.k]="none"})}
   return v&&v.mi?v:null}
 function drvPending(from,M){var x=drvKey(from,M);return!!x&&DRV[x.k]==="load"}
 /* Show the new numbers, unless someone is typing in a box right now (then they appear on the next change). */

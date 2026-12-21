@@ -42,7 +42,10 @@ v.addEventListener("loadeddata",function(){ready=true;v.classList.add("ready");p
 v.preload="metadata";v.src=src;v.load();
 // 2) Meanwhile download the whole file. Once it is in memory, quietly swap to that copy, because jumping around in
 //    a file that is already downloaded is smoother. If the download is slow or fails, the streamed copy just stays.
-if(window.fetch&&window.URL&&URL.createObjectURL&&location.protocol!=="file:"){
+//    To keep the first load light, this waits until you start scrolling the home page (the only time the smoother
+//    copy matters), and is skipped on slow connections or with Data Saver on.
+var slow=false;try{var cn=navigator.connection;slow=!!(cn&&(cn.saveData||/(^|-)2g|3g/.test(cn.effectiveType||"")))}catch(e){}
+function whole(){if(whole.done||slow||!onHome())return;whole.done=1;removeEventListener("scroll",whole);
   var ctl=window.AbortController?new AbortController():null,stop=setTimeout(function(){if(ctl)ctl.abort()},90000);
   fetch(src,ctl?{signal:ctl.signal}:undefined).then(function(r){if(!r.ok)throw new Error(r.status);return r.blob()}).then(function(b){clearTimeout(stop);
     var n=document.createElement("video"),old=v,done=false;n.className="hv";n.muted=true;n.defaultMuted=true;n.playsInline=true;n.setAttribute("playsinline","");n.setAttribute("muted","");n.tabIndex=-1;n.preload="auto";
@@ -50,8 +53,8 @@ if(window.fetch&&window.URL&&URL.createObjectURL&&location.protocol!=="file:"){
       setTimeout(function(){old.removeAttribute("src");try{old.load()}catch(e){}old.remove()},700)}
     n.addEventListener("loadeddata",function(){prime(n,function(){n.addEventListener("seeked",swap,{once:true});try{n.currentTime=cur||0.001}catch(e){swap()}setTimeout(swap,1500)})},{once:true});
     n.addEventListener("error",function(){n.remove()},{once:true});
-    old.parentNode.insertBefore(n,old.nextSibling);n.src=URL.createObjectURL(b);n.load()}).catch(function(){clearTimeout(stop)});
-}
+    old.parentNode.insertBefore(n,old.nextSibling);n.src=URL.createObjectURL(b);n.load()}).catch(function(){clearTimeout(stop)})}
+if(window.fetch&&window.URL&&URL.createObjectURL&&location.protocol!=="file:")addEventListener("scroll",whole,{passive:true});
 // If the streamed copy hasn't shown a frame after a few seconds, ask again.
 setTimeout(function(){if(!ready&&v.readyState<2){v.preload="auto";v.load()}},5000);
 

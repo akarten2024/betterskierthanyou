@@ -1288,3 +1288,21 @@ main h2,.card>h2,.h2s{font-size:clamp(1.7rem,2.6vw,2.2rem)}
 .top nav button,.dnav button{font-weight:500;letter-spacing:-.005em}
 .hero .tkt .hsearch .txt,.hero .tkt .hsearch .btn,.hero .tkt .hrow .btn.ghost{border-radius:999px!important}
 .hero .tkt .hsearch .txt{padding-left:22px}
+/* planner: the three stages (Trip planner, Cost breakdown, Book it) are one slim segmented bar instead of three big
+   boxes, so the page has one main tracker (the questions inside the panel) and the stages read as tabs above it */
+.stepper.stepper2{display:inline-grid!important;grid-template-columns:repeat(3,auto);gap:4px!important;padding:4px!important;border-radius:999px!important;background:rgba(255,255,255,.82)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);margin:0 0 14px}
+.stepper2 .stb{min-height:44px!important;padding:6px 16px 6px 8px!important;gap:10px!important;border:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;flex-direction:row!important;align-items:center!important}
+.stepper2 .stb small{display:none!important}
+.stepper2 .stb span{font-family:var(--bf);font-size:.95rem!important;font-weight:600;letter-spacing:-.005em}
+.stepper2 .stb i{width:28px!important;height:28px!important;font-size:.85rem!important}
+.stepper2 .stb:hover{background:rgba(22,103,199,.08)!important}
+.stepper2 .stb.on{background:var(--blue)!important;box-shadow:none!important}
+.stepper2 .stb.on span{color:#fff}
+.stepper2 .stb.on i{background:#fff!important;border-color:#fff;color:var(--blue)!important}
+.steps .prog{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:760px){.stepper.stepper2{display:grid!important;grid-template-columns:repeat(3,1fr)}
+  .stepper2 .stb{padding:4px 10px 4px 4px!important;gap:6px!important}.stepper2 .stb span{font-size:.8rem!important;line-height:1.15}
+  .stepper2 .stb i{width:24px!important;height:24px!important;font-size:.75rem!important}}
+/* phone trip bar: "Trip total" in normal case, not small capitals */
+#tbl{text-transform:none!important;letter-spacing:0!important;font-size:.85rem!important;font-weight:500}
+.flinks a{color:#EEF4FA;font-size:.95rem;font-weight:600;text-decoration:none}.flinks a:hover{color:#6FE3FF}

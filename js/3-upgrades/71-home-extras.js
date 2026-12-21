@@ -2,7 +2,7 @@
    1. "Most snow this week": the 5 ski areas with the most new snow in the past 7 days, live from the same weather
       reading as the snow check and Pip's bubble (hbFetch in 36-pip-snow-bubble.js). Each opens that mountain's
       updates (or its mountain page when it has no daily report).
-   2. "How it works": the short video (images/how-it-works.mp4, 9 tabs vs one booking) beside three steps, from
+   2. "How it works": the short video (images/how-it-works-2.mp4, 9 tabs vs one booking, cut before its "Link in bio" end card) beside three steps, from
       picking a mountain to booking. The video plays silently while it is on screen and stops when you scroll away;
       "Sound on" turns the sound on. It only loads once you scroll near it, and does not play by itself for people
       who turned on reduce motion. */
@@ -14,7 +14,7 @@
   var steps=[["bg-ridge","Pick a mountain","Search "+MT.length+" mountains, or let Pip suggest one for your dates and budget."],
     ["bg-lift","See the real cost","Lift tickets, lodging, flights or gas, rentals and food, with each person’s share."],
     ["bg-racer","Book each piece","Links to book every part, a trip board to share, and saved trips on every device."]];
-  how.innerHTML='<div class="hhowg"><figure class="hvid"><video id="hvid" muted playsinline loop preload="none" poster="images/how-it-works.jpg" aria-label="A 20-second video: planning a ski trip across nine browser tabs, compared with booking it once on Ski Trip Kit"><source src="images/how-it-works.mp4" type="video/mp4"></video>'+
+  how.innerHTML='<div class="hhowg"><figure class="hvid"><video id="hvid" muted playsinline loop preload="none" poster="images/how-it-works.jpg" aria-label="An 18-second video: planning a ski trip across nine browser tabs, compared with booking it once on Ski Trip Kit"><source src="images/how-it-works-2.mp4" type="video/mp4"></video>'+
     '<button type="button" class="hvsnd" id="hvsnd" aria-pressed="false">Sound on</button></figure>'+
     '<div class="hhowt"><h2 class="h2s" id="hhowh">How it works</h2><p class="hhowl">Nine tabs of lodging, flights and lift tickets, or one plan with every cost in it.</p><ol class="hsteps3">'+steps.map(function(s,i){return'<li><span class="hsn">'+(i+1)+'</span><h3>'+esc(s[1])+'</h3><p>'+esc(s[2])+'</p></li>'}).join("")+'</ol><p><button type="button" class="btn" data-gosub="plan:trip">Plan a trip</button></p></div></div>';
   anchor.parentNode.insertBefore(lead,anchor);anchor.parentNode.insertBefore(how,anchor);

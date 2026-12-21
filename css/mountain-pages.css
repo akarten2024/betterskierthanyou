@@ -1,0 +1,22 @@
+/* WHAT THIS FILE DOES: The look of the plain mountain pages in mountains/ (made by tools/make-mountain-pages.py),
+   matching the main site: Geist, navy ink, glacier blue, pill buttons. */
+*{box-sizing:border-box}
+body{margin:0;font:400 16px/1.6 "Geist",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#0A1B2E;background:#EEF4FA;-webkit-font-smoothing:antialiased}
+a{color:#1667C7}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;max-width:1040px;margin:0 auto;padding:18px clamp(16px,4vw,32px)}
+.logo{font-weight:800;letter-spacing:-.03em;font-size:1.2rem;color:#0A1B2E;text-decoration:none}
+header nav{display:flex;gap:18px;align-items:center}header nav a{text-decoration:none;font-weight:500;color:#0A1B2E}
+header nav a.go,.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:#1667C7;color:#fff;font-weight:600;text-decoration:none}
+main{max-width:1040px;margin:0 auto;padding:clamp(20px,4vw,40px) clamp(16px,4vw,32px) 56px;background:#fff;border-radius:24px}
+h1,h2,h3{font-weight:800;letter-spacing:-.03em;line-height:1.08;margin:0 0 12px}
+h1{font-size:clamp(2.1rem,5vw,3.2rem);max-width:18ch}h2{font-size:1.6rem;margin-top:40px}h3{font-size:1.1rem;letter-spacing:-.015em;margin-top:24px}
+.lede{font-size:1.15rem;color:#46586E;max-width:56ch}
+.crumb{margin:0 0 10px;color:#46586E;font-size:.95rem}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:32px 0 0;padding:0}
+.facts div{padding:16px 18px;border-radius:16px;background:#EEF4FA}.facts dt{color:#46586E;font-size:.9rem}.facts dd{margin:2px 0 0;font-weight:700;font-size:1.1rem}
+.near{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.near a{display:inline-block;padding:8px 14px;border-radius:999px;background:#EEF4FA;text-decoration:none;color:#0A1B2E;font-weight:500}
+.near a:hover{background:#D4E4F6}
+footer{max-width:1040px;margin:0 auto;padding:28px clamp(16px,4vw,32px) 48px;color:#46586E;font-size:.9rem}
+:focus-visible{outline:3px solid #1667C7;outline-offset:2px}
+@media (max-width:560px){header nav a:not(.go){display:none}main{border-radius:0}}
