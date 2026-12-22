@@ -51,27 +51,32 @@ boardHTML=function(){var st=S.step;if(!S.trip.picked)return'<div class="card"><h
   if(sh)h+='<div class="bdb" role="status"><b>Someone shared this trip with you.</b> <button class="btn sm" type="button" data-bd="mine">Plan my own version</button></div>';
   /* laid out like a comparison chart: a navy title band, then rows of trip
      pieces against two columns, Per person and Whole group */
-  var gk={lodge:1,car:1,drive:!s.gt},N=Math.max(1,c.n),G=Z.grp;
+  var gk={lodge:1,car:1,drive:!s.gt},N=Math.max(1,c.n),G=Z.grp,GV=G&&(sh||S.bdv==="grp"),SH=s.trav===1?'lodging and the rental car':s.gt?'lodging':'lodging and gas';
+  /* a group trip: your own board opens on Individual (just your costs) with a switch to Group; a board someone shared
+     with you always shows Group, with the whole group's shared costs first and then each person's cost */
   var XI='<svg class="bdi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.6 8.6l6.8 6.8M15.4 8.6l-6.8 6.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>';
   var lnk=function(x){return x.links&&x.links.length?'<a href="'+esc(x.links[0][1])+'" target="_blank" rel="noopener noreferrer">'+esc(x.url||/^(Manage|Open) /.test(x.links[0][0])?x.links[0][0]:({shuttle:"Find a shuttle",tix:"Buy lift tickets",bus:"Find fares",drive:"Get directions",flt:"Search on "+x.links[0][0]})[x.k]||"Book on "+x.links[0][0])+' ↗</a>':""};
-  var info=function(th,txt){return '<tr class="bdinfo"><th scope="row"><b>'+th+'</b></th><td colspan="'+(G?2:1)+'">'+txt+'</td></tr>'};
+  var info=function(th,txt){return '<tr class="bdinfo"><th scope="row"><b>'+th+'</b></th><td colspan="'+(GV?2:1)+'">'+txt+'</td></tr>'};
   var T='<div class="bdgw"><header class="bdband"><span class="lab">Trip board</span><h1>'+esc(M.n)+', '+esc(SN[M.s]||M.s)+'</h1><p>'+esc(dowRange(P.dt,P.ret))+', '+esc(rangeLbl(P.dt,P.ret))+' · '+esc(who(s))+'</p></header>';
-  T+='<table class="bdgrid'+(G?'':' solo')+'"><thead><tr><th scope="col" class="bdq">What’s in your trip?</th><th scope="col"><span>'+(G?'Per person':'Trip total')+'</span><b>'+D(Z.ip.tot)+'</b></th>'+(G?'<th scope="col"><span>Whole group</span><b>'+D(Z.gnt)+'</b></th>':'')+'</tr></thead><tbody>';
+  if(G&&!sh)T+='<div class="bdvw"><div class="seg bdv" role="group" aria-label="Show costs for"><button class="chip'+(GV?'':' on')+'" type="button" data-bdv="pp" aria-pressed="'+!GV+'">Individual</button><button class="chip'+(GV?' on':'')+'" type="button" data-bdv="grp" aria-pressed="'+GV+'">Group</button></div><p class="fine">'+(GV?'The whole group’s shared costs ('+SH+'), then what each person pays.':'What you pay, with your share of the '+SH+'.')+'</p></div>';
+  T+='<table class="bdgrid'+(GV?'':' solo')+'"><thead><tr><th scope="col" class="bdq">What’s in your trip?</th>'+(GV?'<th scope="col"><span>Whole group</span><b>'+D(Z.gnt)+'</b><small class="bdhs">shared costs</small></th>':'')+'<th scope="col"><span>'+(GV?'Per person':G?'Your cost':'Trip total')+'</span><b>'+D(Z.ip.tot)+'</b></th></tr></thead><tbody>';
   T+=info("Dates",esc(fmtd(P.dt))+" to "+esc(fmtd(P.ret))+'<small>'+(s.stay||s.days)+((s.stay||s.days)===1?" day, ":" days, ")+Math.min(s.days,s.stay)+" ski day"+(Math.min(s.days,s.stay)>1?"s":"")+'</small>');
   T+=info("Group",esc(who(s))+(s.from?'<small>From '+esc(s.from)+'</small>':''));
   Z.X.forEach(function(x){var g=G&&gk[x.k],tot=g?(x.costT||x.cost||0):0,me=g?tot/N:(x.cost||0),a=lnk(x);
     T+='<tr><th scope="row"><b>'+esc(({lodge:"Lodging",flt:"Flight",tix:"Ski pass"})[x.k]||x.t)+'</b><span class="bdsel">'+esc(x.sel)+'</span>'+(x.sub?'<small>'+(x.subHTML?x.sub:esc(x.sub))+'</small>':'')+(a?'<span class="bdl">'+a+'</span>':'')+'</th>';
-    T+='<td><b>'+D(me)+'</b>'+(g?'<small>your share</small>':'')+'</td>';
-    if(G)T+=g?'<td><b>'+D(tot)+'</b><small>split '+N+' ways</small></td>':'<td class="bdno">'+XI+'<small>each pays their own</small></td>';
+    if(GV)T+=g?'<td><b>'+D(tot)+'</b><small>split '+N+' ways</small></td>':'<td class="bdno">'+XI+'<small>each pays their own</small></td>';
+    T+='<td><b>'+D(me)+'</b>'+(g?'<small>'+(GV?'each':'your share of '+D(tot))+'</small>':'')+'</td>';
     T+='</tr>'});
   var shown=Z.X.reduce(function(a,x){return a+(G&&gk[x.k]?(x.costT||(x.cost||0)*N)/N:(x.cost||0))},0),rest=Z.ip.tot-shown;
-  if(rest>=1)T+='<tr><th scope="row"><b>Food, gear and extras</b><span class="bdsel">Meals, '+(s.gear?'gear, ':'')+(s.lesson?'lessons, ':'')+'parking and tips</span><small>Paid as you go at the mountain</small></th><td><b>'+D(rest)+'</b></td>'+(G?'<td class="bdno">'+XI+'<small>each pays their own</small></td>':'')+'</tr>';
-  T+='</tbody><tfoot><tr><th scope="row"><b>Total</b><small>'+(G?'Per person includes your share of '+(s.trav===1?'lodging and the rental car':s.gt?'lodging':'lodging and gas')+'':'Everything on your trip')+'</small></th><td><b>'+D(Z.ip.tot)+'</b></td>'+(G?'<td><b>'+D(Z.gnt)+'</b></td>':'')+'</tr></tfoot></table></div>';
+  if(rest>=1)T+='<tr><th scope="row"><b>Food, gear and extras</b><span class="bdsel">Meals, '+(s.gear?'gear, ':'')+(s.lesson?'lessons, ':'')+'parking and tips</span><small>Paid as you go at the mountain</small></th>'+(GV?'<td class="bdno">'+XI+'<small>each pays their own</small></td>':'')+'<td><b>'+D(rest)+'</b></td></tr>';
+  T+='</tbody><tfoot><tr><th scope="row"><b>Total</b><small>'+(GV?'Whole group: the shared '+SH+' for all '+N+'. Per person: everything one person pays, including their share.':G?'Everything you pay, including your share of the '+SH:'Everything on your trip')+'</small></th>'+(GV?'<td><b>'+D(Z.gnt)+'</b></td>':'')+'<td><b>'+D(Z.ip.tot)+'</b></td></tr></tfoot></table></div>';
   h+=T;
   var pk=packHTML(P);
   h+='<details class="bdx"><summary>Packing list <span class="cnt" id="pk-cnt"></span></summary>'+pk.html+'</details>';
   h+='<details class="bdx"><summary>Day by day</summary><ol class="itin">'+itin(M,null,tsettings(M)).map(function(l){return'<li>'+esc(l)+'</li>'}).join("")+'</ol></details>';
-  h+='<section class="bdshare"><h2 class="bh2">'+(sh?'Share this trip':'Send it to your friends')+'</h2><p class="fine">The link opens this board: where you’re staying, travel, lift tickets and the cost per person.</p><div class="qrbox"><div class="qrfig">'+QR.svg(link,200)+'</div><div style="flex:1;min-width:220px"><div class="brow"><button class="btn" type="button" data-bd="copylink">Copy link</button><button class="btn ghost" type="button" data-bd="copymsg">Copy message</button><button class="btn ghost" type="button" data-bd="print">Print</button></div><p class="fine" id="bdmsg" aria-live="polite"></p><label class="f"><span>Link</span><input class="txt" readonly value="'+esc(link)+'" onfocus="this.select()" aria-label="Trip board link"></label></div></div></section>';
+  h+='<section class="bdshare"><h2 class="bh2">'+(sh?'Share this trip':'Send it to your friends')+'</h2><p class="fine">'+(Z.grp?'The link opens this board on the group view: the whole group’s shared costs first, then what each person pays.':'The link opens this board: where you’re staying, travel, lift tickets and the cost.')+'</p><div class="qrbox"><div class="qrfig">'+QR.svg(link,200)+'</div><div style="flex:1;min-width:220px"><div class="brow"><button class="btn" type="button" data-bd="copylink">Copy link</button><button class="btn ghost" type="button" data-bd="copymsg">Copy message</button><button class="btn ghost" type="button" data-bd="print">Print</button></div><p class="fine" id="bdmsg" aria-live="polite"></p><label class="f"><span>Link</span><input class="txt" readonly value="'+esc(link)+'" onfocus="this.select()" aria-label="Trip board link"></label></div></div></section>';
   if(!sh)h+='<div class="stnav"><button class="btn ghost" data-gosub="plan:book" type="button">Back to Book it</button></div>';
   return h+'</div>'};
+/* the group message (groupMsg in 30) reads the whole group's shared total from here */
+window.bdParts=parts;
 })();
