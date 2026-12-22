@@ -6,7 +6,7 @@ var PRODS=[
 {id:"ikon",s:"Ikon Premium",n:"Ikon Premium Pass",p:1529,fam:"I",cov:function(m,d){return m.p==="I"?(IKUL[m.n]?d:m.n==="Devil's Head"?Math.min(d,2):Math.min(d,7)):0}},
 {id:"ikonb",s:"Ikon Base",n:"Ikon Base Pass",p:1099,fam:"I",cov:function(m,d){var c=pbase(m);return c?Math.min(d,c):0}},
 {id:"mc",s:"Mountain Collective",n:"Mountain Collective",p:759,mc:1,cov:function(m,d){return MCS[m.n]?Math.min(d,2):0}},
-{id:"indy",s:"Indy+",n:"Indy+ Pass",p:399,cov:function(m,d){return IND[m.n]?Math.min(d,2):0}}];
+{id:"indy",s:"Indy+",n:"Indy+ Pass",p:469,cov:function(m,d){return IND[m.n]?Math.min(d,2):0}}];
 function pp(p){return(S.pass.u30&&p.fam==="E")?Math.round(p.p*.8):p.p}
 function plan(){return S.pass.plan.map(function(x){return{m:mfind(x.n),d:x.d}}).filter(function(x){return x.d>0})}
 function near(){var h=S.pass.home,r=HRG[h],have=S.pass.plan.map(function(x){return x.n}),a=MT.filter(function(m){return m.s===h}),b=MT.filter(function(m){return m.s!==h&&m.c==="United States"&&m.r===r});return a.concat(b).filter(function(m){return have.indexOf(m.n)<0}).slice(0,6)}

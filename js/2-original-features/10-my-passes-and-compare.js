@@ -1,7 +1,7 @@
 /* WHAT THIS FILE DOES: Passes you own. */
 /* ===== my passes ===== */
 S.own=LS.get("bsty-own",[]);S.oform={k:"epic",n:3,m:"Vail"};
-var OWNT=[["epic","Epic Pass",1245],["epicl","Epic Local Pass",959],["ikon","Ikon Premium Pass",1529],["ikonb","Ikon Base Pass",1099],["mc","Mountain Collective",759],["indy","Indy+ Pass",399],["epicday","Epic Day Pass",65,1],["ikons","Ikon Session Pass",120,1],["local","Local season pass",0]];
+var OWNT=[["epic","Epic Pass",1245],["epicl","Epic Local Pass",959],["ikon","Ikon Premium Pass",1529],["ikonb","Ikon Base Pass",1099],["mc","Mountain Collective",759],["indy","Indy+ Pass",469],["epicday","Epic Day Pass",65,1],["ikons","Ikon Session Pass",120,1],["local","Local season pass",0]];
 function oinfo(k){return OWNT.filter(function(x){return x[0]===k})[0]}
 function ocov(e,m,d){var P=PRODS.filter(function(p){return p.id===e.k})[0];if(P)return P.cov(m,d);if(e.k==="epicday")return m.p==="E"?Math.min(d,e.n):0;if(e.k==="ikons")return m.p==="I"?Math.min(d,e.n):0;if(e.k==="local")return m.n===e.m?d:0;return 0}
 function ownCov(m,d){var best=null;S.own.forEach(function(e){var c=Math.min(d,ocov(e,m,d));if(c>0&&(!best||c>best.cd))best={cd:c,e:e,paid:e.paid}});if(!best)return null;best.half=S.own.some(function(e){return e.k==="mc"&&ocov(e,m,d)>0});return best}

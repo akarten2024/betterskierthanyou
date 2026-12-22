@@ -99,11 +99,13 @@ function gmap(q){return"https://www.google.com/maps/search/"+encodeURIComponent(
 function apLabel(ap){if(typeof APN!=="undefined"&&APN[ap])return APN[ap];var a=(typeof AIRPORTS!=="undefined"?AIRPORTS:[]).filter(function(x){return x[0]===ap})[0];return a?a[1]:ap}
 
 /* [label, url, note] */
-function carLinks(M,ap,dt,ret){ap=ap||tripAp(M);var d=dt&&ret,an=apLabel(ap),L=[];
+/* car sites want drop-off after pick-up, and some want US-style dates (01/30/2027) */
+function mdy(d){var p=String(d).split("-");return p[1]+"/"+p[2]+"/"+p[0]}
+function carLinks(M,ap,dt,ret){ap=ap||tripAp(M);if(dt&&ret&&ret<=dt)ret=addDays(dt,1);var d=dt&&ret,an=apLabel(ap),L=[];
   if(ap){L.push(["Kayak cars at "+ap,lk("cars","https://www.kayak.com/cars/"+ap+(d?"/"+dt+"/"+ret:"")),"Compares every company at the airport"]);
-    L.push(["Expedia cars at "+ap,lk("cars","https://www.expedia.com/carsearch?pickupIATACode="+ap+(d?"&date1="+dt+"&date2="+ret:"")),""]);
+    L.push(["Expedia cars at "+ap,lk("cars","https://www.expedia.com/carsearch?locn="+ap+"&loc2="+ap+(d?"&date1="+mdy(dt)+"&date2="+mdy(ret)+"&time1=1200PM&time2=1200PM":"")),""]);
     L.push(["Rental counters at "+ap+" (map)",gmap("car rental "+an+" airport "+ap),"Enterprise, Hertz, Avis, National, Budget and others"]);
-    L.push(["Turo near "+ap,lk("cars","https://turo.com/us/en/search?location="+encodeURIComponent(an+" airport")+(d?"&startDate="+dt+"&endDate="+ret:"")),"Cars from local owners"])}
+    L.push(["Turo near "+ap,lk("cars","https://turo.com/us/en/search?location="+encodeURIComponent(an+" airport")+(d?"&startDate="+encodeURIComponent(mdy(dt))+"&startTime=12%3A00&endDate="+encodeURIComponent(mdy(ret))+"&endTime=12%3A00":"")),"Cars from local owners"])}
   else L.push(["Car rentals near "+M.n+" (map)",gmap("car rental near "+M.n+", "+(SN[M.s]||M.s)),""]);
   return L}
 /* one operator: a key in SHOP, or [key, Ridebooker route, what it runs] */

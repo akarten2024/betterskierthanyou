@@ -36,9 +36,13 @@ document.addEventListener("focusout",function(e){var i=e.target;if(i.classList&&
 /* ---------- places: city, ZIP, airport ---------- */
 var PIDX=null,APL=null;
 function apList(){if(!APL)APL=AIRPORTS.map(function(x){return{code:x[0],name:x[1],ll:AC[x[0]]}}).filter(function(a){return a.ll});return APL}
-function nearAps(lat,lon,max){return apList().map(function(a){return{a:a,d:gcmi([lat,lon],a.ll)}}).sort(function(x,y){return x.d-y.d}).slice(0,max||1)}
-function pidx(){if(PIDX)return PIDX;PIDX=PLC.c.map(function(r){var near=nearAps(r[2],r[3],3).filter(function(x,i){return i===0||x.d<=45}),codes=near.filter(function(x){return x.d<=45}).map(function(x){return x.a.code}),lab=r[0]+", "+r[1]+(codes.length?" ("+codes.join(" or ")+")":"");return{label:lab,city:r[0],st:r[1],lat:r[2],lon:r[3],n:r[4]||1,ap:near[0].a.code,apd:near[0].d,key:(r[0]+", "+r[1]).toLowerCase()}});return PIDX}
-function originOf(v){v=(v||"").trim();if(!v)return null;var z=v.match(/^(?:zip\s*)?(\d{5})(?:-\d{4})?$/i);if(z){var zz=PLC.z[z[1].slice(0,3)];if(zz){var na=nearAps(zz[0],zz[1],1)[0];return{lat:zz[0],lon:zz[1],ap:na.a.code,name:"ZIP "+z[1]}}return null}
+/* Home airport stays in your own country: a US home never leaves from a small Canadian airport just across the
+   border (Spokane from Castlegar), and the other way round. Canadian airport codes all start with Y. */
+var CAPROV={BC:1,AB:1,SK:1,MB:1,ON:1,QC:1,NB:1,NS:1,PE:1,NL:1,YT:1,NT:1,NU:1};
+function apCountryAt(lat,lon){var b=null,bd=1e9;PLC.c.forEach(function(r){var d=Math.abs(r[2]-lat)+Math.abs(r[3]-lon)*Math.cos(lat*Math.PI/180);if(d<bd){bd=d;b=r}});return b&&bd<6?(CAPROV[b[1]]?"ca":"us"):""}
+function nearAps(lat,lon,max,cc){if(cc===undefined)cc=apCountryAt(lat,lon);var L=apList();if(cc){var f=L.filter(function(a){return(/^Y/.test(a.code))===(cc==="ca")});if(f.length)L=f}return L.map(function(a){return{a:a,d:gcmi([lat,lon],a.ll)}}).sort(function(x,y){return x.d-y.d}).slice(0,max||1)}
+function pidx(){if(PIDX)return PIDX;PIDX=PLC.c.map(function(r){var near=nearAps(r[2],r[3],3,CAPROV[r[1]]?"ca":"us").filter(function(x,i){return i===0||x.d<=45}),codes=near.filter(function(x){return x.d<=45}).map(function(x){return x.a.code}),lab=r[0]+", "+r[1]+(codes.length?" ("+codes.join(" or ")+")":"");return{label:lab,city:r[0],st:r[1],lat:r[2],lon:r[3],n:r[4]||1,ap:near[0].a.code,apd:near[0].d,key:(r[0]+", "+r[1]).toLowerCase()}});return PIDX}
+function originOf(v){v=(v||"").trim();if(!v)return null;var z=v.match(/^(?:zip\s*)?(\d{5})(?:-\d{4})?$/i);if(z){var zz=PLC.z[z[1].slice(0,3)];if(zz){var na=nearAps(zz[0],zz[1],1,"us")[0];return{lat:zz[0],lon:zz[1],ap:na.a.code,name:"ZIP "+z[1]}}return null}
 var lo=v.toLowerCase(),P=pidx(),p=P.filter(function(x){return x.label.toLowerCase()===lo||x.key===lo})[0];if(p)return{lat:p.lat,lon:p.lon,ap:p.ap,name:p.city+", "+p.st};
 var m=v.match(/\(([A-Za-z]{3})(?:\s+or\s+[A-Za-z]{3})*\)\s*$/)||v.match(/^([A-Za-z]{3})$/);if(m){var c=m[1].toUpperCase();if(AC[c]){var nm=(AIRPORTS.filter(function(x){return x[0]===c})[0]||[0,c])[1];return{lat:AC[c][0],lon:AC[c][1],ap:c,name:v.indexOf("(")>-1?v.replace(/\s*\(.*$/,"")||nm:nm+" ("+c+")"}}}
 return null}
