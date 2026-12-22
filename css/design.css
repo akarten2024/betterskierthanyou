@@ -1315,3 +1315,20 @@ main h2,.card>h2,.h2s{font-size:clamp(1.7rem,2.6vw,2.2rem)}
 .bdvw{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:14px 22px 4px}
 .bdvw .bdv{margin:0}.bdvw .fine{margin:0}
 .bdgrid thead th small.bdhs{color:rgba(255,255,255,.8);margin-top:2px}
+/* airline logos in the flight list (76) */
+.flopt.hasl{grid-template-columns:auto 1fr auto}
+.flopt.hasl .allg{grid-column:1;grid-row:1/3;align-self:center}
+.flopt.hasl b,.flopt.hasl span{grid-column:2}
+.flopt.hasl em{grid-column:3}
+.allg{display:grid;place-items:center;width:36px;height:36px;border-radius:8px;background:#fff;border:1px solid var(--line);overflow:hidden;font-style:normal}
+.allg img{width:28px;height:28px;object-fit:contain;display:block}
+.allg span{display:none;font-weight:700;font-size:12px;line-height:1;color:#fff;letter-spacing:.02em}
+.allg.nolg{background:var(--alc);border-color:var(--alc)}
+.allg.nolg img{display:none}.allg.nolg span{display:block}
+/* Find rental cars / Find airport shuttles (77) */
+.gtbtns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.gtopt{text-decoration:none}
+.gtopt span{white-space:normal}
+.gtopt em{color:var(--blue);font-size:1.1rem}
+.bdl .gtgo{color:var(--blue);font-size:.92rem;font-weight:600;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+.bx[data-k="car"] .bxl .gtgo{min-height:0;font-size:.88rem;padding:0 12px}
