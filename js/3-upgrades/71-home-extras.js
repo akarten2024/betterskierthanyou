@@ -1,4 +1,4 @@
-/* WHAT THIS FILE DOES: Two home page sections under the opening video.
+/* WHAT THIS FILE DOES: Two home page sections under the opening video ("How it works" comes first, then the snow).
    1. "Most snow this week": the 5 ski areas with the most new snow in the past 7 days, live from the same weather
       reading as the snow check and Pip's bubble (hbFetch in 36-pip-snow-bubble.js). Each opens that mountain's
       updates (or its mountain page when it has no daily report).
@@ -17,7 +17,7 @@
   how.innerHTML='<div class="hhowg"><figure class="hvid"><video id="hvid" muted playsinline loop preload="none" poster="images/how-it-works.jpg" aria-label="An 18-second video: planning a ski trip across nine browser tabs, compared with booking it once on Ski Trip Kit"><source src="images/how-it-works-2.mp4" type="video/mp4"></video>'+
     '<button type="button" class="hvsnd" id="hvsnd" aria-pressed="false">Sound on</button></figure>'+
     '<div class="hhowt"><h2 class="h2s" id="hhowh">How it works</h2><p class="hhowl">Nine tabs of lodging, flights and lift tickets, or one plan with every cost in it.</p><ol class="hsteps3">'+steps.map(function(s,i){return'<li><span class="hsn">'+(i+1)+'</span><h3>'+esc(s[1])+'</h3><p>'+esc(s[2])+'</p></li>'}).join("")+'</ol><p><button type="button" class="btn" data-gosub="plan:trip">Plan a trip</button></p></div></div>';
-  anchor.parentNode.insertBefore(lead,anchor);anchor.parentNode.insertBefore(how,anchor);
+  anchor.parentNode.insertBefore(how,anchor);anchor.parentNode.insertBefore(lead,anchor);
   var fill=function(all){var top=all.slice().sort(function(a,b){return b.cm-a.cm}).slice(0,5),mx=top.length?Math.max(top[0].cm,1):1;
     $("hlist").innerHTML=top.map(function(x){var n=typeof snowMt==="function"?snowMt(x.n):"",u=n&&typeof UPR!=="undefined"?UPR.filter(function(r){return r[5]===n})[0]:null;
       return'<li><button type="button" class="hrow2"'+(u?' data-hlupd="'+u[0]+'"':n?' data-mtn="'+esc(n)+'"':'')+'><span class="hln">'+esc(x.n)+'<small>'+esc(SN[x.s]||x.s)+'</small></span><span class="hlbar" aria-hidden="true"><i style="width:'+Math.max(4,Math.round(x.cm/mx*100))+'%"></i></span><b>'+sn9fmt(x.cm)+'</b></button></li>'}).join("")||'<li class="fine">A quiet week for snow everywhere.</li>'};
