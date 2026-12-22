@@ -92,7 +92,7 @@ document.addEventListener("input",function(e){var t=e.target;if(!t.dataset||t.da
    - Whole group: only what the group shares, lodging and the rental car (or
      gas, when you drive), at the full price for everyone.
    - Per person: what you pay: your flight (exactly what you typed), airport
-     shuttle, lift tickets or pass, food, gear, lessons and extras, plus your
+     shuttle, lift tickets or pass, gear, lessons and extras, plus your
      share of the lodging and rental car (their total divided by the group).
    A solo trip keeps everything in one total. */
 function rk(x){return rowKey(x)}
@@ -121,7 +121,7 @@ var GX=0;
 (function(o){RES.trip=function(){var s=S.trip,grp=!s.solo&&(s.people+s.kids)>1,g=grp&&s.tv==="pt",h;GX=g?1:0;try{h=o()}finally{GX=0}if(!grp)return h;
   h=h.replace(/<div class="tsplit">[\s\S]*?<\/b><\/div><\/div>/,"");
   if(g)h=h.replace("Whole group · includes parking, tips and extras","Whole group · lodging and rental car");
-  var note=g?'Only what the group shares is counted here: lodging and the rental car. Flights, lift tickets, gear and food are under Per person.':'What you pay: your own flight, ski pass, food and gear, plus your share of the lodging and rental car.';
+  var note=g?'Only what the group shares is counted here: lodging and the rental car. Flights, lift tickets and gear are under Per person.':'What you pay: your own flight, ski pass and gear, plus your share of the lodging and rental car.';
   var i=h.indexOf('<div class="seg tvs"');if(i>-1){var j=h.indexOf("</div>",i)+6;h=h.slice(0,j)+'<p class="gnote2">'+note+'</p>'+h.slice(j)}
   return h}})(RES.trip);
 /* phone bottom bar */

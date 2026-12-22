@@ -27,7 +27,7 @@ function parts(){var P=bkPlan(),s=P.s,M=P.M,c=P.c,ip=indiv(tcalc(tsettings(M))),
     if(it.car)X.push({k:"car",wz:4,t:"Rental car",sel:(r.cu?"Booked: ":"")+"Pick up at "+(P.to||"the airport"),sub:stay+" · all-wheel drive or snow tires recommended",cost:it.car.mine,costT:it.car.pn>1?it.car.tot:0,url:r.cu,links:r.cu?MY(r.cu,"Open your rental car booking"):it.car.links.slice(0,3)});
     if(it.shuttle)X.push({k:"shuttle",wz:4,t:"Airport shuttle",sel:(P.to||"Airport")+" to "+M.n,sub:"Round trip, shared shuttle",cost:it.shuttle.mine,links:it.shuttle.links})}
   else if(s.gt){var fi=flightInfo({from:s.from,trav:0},M);X.push({k:"bus",wz:4,t:"Bus or train",sel:(fi?fi.from:"Your city")+" to "+M.n,sub:"Out "+fmtd(P.dt)+", home "+fmtd(P.ret)+" · fares are an estimate",cost:row.travel?row.travel[2]:0,links:[["Wanderu",'https://www.wanderu.com/'],["Amtrak","https://www.amtrak.com/"],["Search routes",'https://www.google.com/search?q='+encodeURIComponent("bus or train from "+(fi?fi.from:(s.from||"my city"))+" to "+M.n+" ski resort")]]})}
-  else{X.push({k:"drive",wz:4,t:"Drive",sel:(s.from?s.from+" to ":"To ")+M.n,sub:"Gas, parking and tolls are paid as you go. Nothing to book.",cost:row.travel?row.travel[2]:0,links:[["Get directions","https://www.google.com/maps/dir/?api=1"+(s.from?"&origin="+encodeURIComponent(s.from):"")+"&destination="+q]]})}
+  else{X.push({k:"drive",wz:4,t:"Drive",sel:(s.from?s.from+" to ":"To ")+M.n,sub:"Gas and tolls are paid as you go. Nothing to book.",cost:row.travel?row.travel[2]:0,links:[["Get directions","https://www.google.com/maps/dir/?api=1"+(s.from?"&origin="+encodeURIComponent(s.from):"")+"&destination="+q]]})}
   if(it.tix)X.push({k:"tix",wz:6,t:"Ski pass",sel:passTxt(s),sub:esc(plabF(M))+" · "+Math.min(s.days,s.stay)+" ski day"+(s.days>1?"s":""),subHTML:1,cost:row.tix?row.tix[2]:it.tix.mine,links:it.tix.links.slice(0,3)});
   var Q=splitCost(tsettings(M));if(Q.on)ip={it:Q.mine.it,tot:Q.mine.tot};
   /* in a group, lodging, the rental car and gas (when driving) are shared: the Whole group total is exactly those rows */
@@ -40,7 +40,7 @@ function costCell(x){return '<b>'+D(x.cost||0)+'</b><small>'+(x.costT?'each · '
 RES.book=function(){if(!S.trip.picked)return bookEmpty();ensureDates();bkLoad();var Z=parts(),P=Z.P,s=Z.s,M=Z.M,c=Z.c;S.bkp=P;
   var h='<h2>Book your trip</h2><p class="sub">'+esc(M.n)+', '+esc(SN[M.s]||M.s)+' · '+esc(rangeLbl(P.dt,P.ret))+' · '+esc(who(s))+'. Book each piece below. To change anything, click Change and it opens that question in the trip planner.</p><div class="bxg">';
   h+=Z.X.map(function(x){return '<section class="bx" data-k="'+x.k+'"><div class="bxh"><h3>'+esc(x.t)+'</h3><button class="lnkb" type="button" data-wz="'+x.wz+'">Change</button></div><p class="bxs">'+esc(x.sel)+'</p><p class="fine">'+(x.subHTML?x.sub:esc(x.sub))+'</p><div class="bxc">'+costCell(x)+'</div>'+(x.links&&x.links.length?BTN(x.links):'')+'</section>'}).join("");
-  h+='</div><section class="bxt"><div><h3>Total cost</h3><p class="fine">'+(Z.grp?'Per person is what you pay: your flight, lift tickets, food'+(s.gear?', gear':'')+' and extras, plus your share of the '+(s.trav===1?'lodging and the rental car':s.gt?'lodging':'lodging and gas')+'. Whole group is the full cost of what you share: '+(s.trav===1?'lodging and the rental car':s.gt?'lodging':'lodging and gas')+'.':'Everything in your trip, including food'+(s.gear?', gear':'')+(s.lesson?', lessons':'')+' and extras you pay for there.')+'</p></div><div class="bxtn"><div><span>Per person</span><b>'+D(Z.ip.tot)+'</b></div>'+(Z.grp?'<div><span>Whole group</span><b>'+D(Z.gnt)+'</b><small class="gnote">'+(s.trav===1?'Lodging and rental car':s.gt?'Lodging':'Lodging and gas')+'</small></div>':'')+'</div></section>';
+  h+='</div><section class="bxt"><div><h3>Total cost</h3><p class="fine">'+(Z.grp?'Per person is what you pay: your flight, lift tickets'+(s.gear?', gear':'')+' and extras, plus your share of the '+(s.trav===1?'lodging and the rental car':s.gt?'lodging':'lodging and gas')+'. Whole group is the full cost of what you share: '+(s.trav===1?'lodging and the rental car':s.gt?'lodging':'lodging and gas')+'.':'Everything in your trip'+(s.gear||s.lesson?', including '+(s.gear&&s.lesson?'gear and lessons':s.gear?'gear':'lessons'):'')+'.')+'</p></div><div class="bxtn"><div><span>Per person</span><b>'+D(Z.ip.tot)+'</b></div>'+(Z.grp?'<div><span>Whole group</span><b>'+D(Z.gnt)+'</b><small class="gnote">'+(s.trav===1?'Lodging and rental car':s.gt?'Lodging':'Lodging and gas')+'</small></div>':'')+'</div></section>';
   h+='<div class="stnav"><button class="btn ghost" type="button" data-step="2">Back to costs</button><button class="btn" type="button" data-bd="1">Next: see my trip board</button></div>';
   return h};
 
@@ -68,7 +68,7 @@ boardHTML=function(){var st=S.step;if(!S.trip.picked)return'<div class="card"><h
     T+='<td><b>'+D(me)+'</b>'+(g?'<small>'+(GV?'each':'your share of '+D(tot))+'</small>':'')+'</td>';
     T+='</tr>'});
   var shown=Z.X.reduce(function(a,x){return a+(G&&gk[x.k]?(x.costT||(x.cost||0)*N)/N:(x.cost||0))},0),rest=Z.ip.tot-shown;
-  if(rest>=1)T+='<tr><th scope="row"><b>Food, gear and extras</b><span class="bdsel">Meals, '+(s.gear?'gear, ':'')+(s.lesson?'lessons, ':'')+'parking and tips</span><small>Paid as you go at the mountain</small></th>'+(GV?'<td class="bdno">'+XI+'<small>each pays their own</small></td>':'')+'<td><b>'+D(rest)+'</b></td></tr>';
+  if(rest>=1)T+='<tr><th scope="row"><b>'+(s.gear&&s.lesson?'Gear and lessons':s.lesson&&!(s.gear===0&&s.trav===1)?'Lessons':s.lesson?'Gear and lessons':'Gear')+'</b><small>Paid as you go at the mountain'+(G?', each person':'')+'</small>'+xtraParts(Z.ip,s)+'</th>'+(GV?'<td class="bdno">'+XI+'<small>each pays their own</small></td>':'')+'<td><b>'+D(rest)+'</b></td></tr>';
   T+='</tbody><tfoot><tr><th scope="row"><b>Total</b><small>'+(GV?'Whole group: the shared '+SH+' for all '+N+'. Per person: everything one person pays, including their share.':G?'Everything you pay, including your share of the '+SH:'Everything on your trip')+'</small></th>'+(GV?'<td><b>'+D(Z.gnt)+'</b></td>':'')+'<td><b>'+D(Z.ip.tot)+'</b></td></tr></tfoot></table></div>';
   h+=T;
   var pk=packHTML(P);
@@ -80,3 +80,12 @@ boardHTML=function(){var st=S.step;if(!S.trip.picked)return'<div class="card"><h
 /* the group message (groupMsg in 30) reads the whole group's shared total from here */
 window.bdParts=parts;
 })();
+
+/* What's in "Gear and lessons" on the trip board, with each amount, so the total isn't a mystery
+   ("Gear rental $165 · Group lessons $175"). Per person, from the same trip estimate. */
+function xtraParts(ip,s){var L=[],g=function(re){var x=(ip&&ip.it||[]).filter(function(i){return re.test(i[1])})[0];return x?Math.round(x[2]):0};
+  var gr=g(/^Gear$/),le=g(/lessons/i);
+  if(gr)L.push([(s.gear===0?(s.trav===1?"Ski bag fees (flying with your own skis)":"Gear"):s.gear===2?"Buying gear":"Gear rental"),gr]);
+  if(le)L.push(["Group lessons",le]);
+  if(!L.length)return"";
+  return'<ul class="xbrk">'+L.map(function(x){return'<li><span>'+esc(x[0])+'</span><span>'+D(x[1])+'</span></li>'}).join("")+'</ul>'}

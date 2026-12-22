@@ -8,7 +8,7 @@
      Book it.
    - For groups, the cost breakdown total shows how it splits: shared costs
      (lodging and gas, divided by the group) and your own costs (tickets,
-     gear, food, flights). */
+     gear, flights). */
 (function(){
 /* always US dollars */
 try{CUR="USD";LS.set("bsty-cur","USD")}catch(e){}
@@ -24,6 +24,6 @@ if(typeof renderSteps==="function")(function(o){renderSteps=function(){o();docum
 (function(o){RES.trip=function(){var h=o();try{var P=planState(),c=P.c,T=c.n;if(T<2||S.trip.solo)return h;
   var sh=0,own=0,lb=[],trav=S.trip.trav;c.it.forEach(function(x){var k=rowKey(x),v=x[2]||0;if(k==="lodge"||(k==="travel"&&!trav)){sh+=v;lb.push(k==="lodge"?"lodging":"gas")}else own+=v});
   if(!sh)return h;
-  var sp='<div class="tsplit"><p class="tsplit-h">Your share, '+T+' people</p><div class="tsplit-r"><span>Shared costs<small>'+lb.join(" and ")+', split '+T+' ways</small></span><b>'+D(sh)+'</b></div><div class="tsplit-r"><span>Your own costs<small>tickets, '+(S.trip.gear?'gear, ':'')+'food'+(trav?', flights':'')+' and extras</small></span><b>'+D(own)+'</b></div></div>';
+  var sp='<div class="tsplit"><p class="tsplit-h">Your share, '+T+' people</p><div class="tsplit-r"><span>Shared costs<small>'+lb.join(" and ")+', split '+T+' ways</small></span><b>'+D(sh)+'</b></div><div class="tsplit-r"><span>Your own costs<small>tickets'+(S.trip.gear?', gear':'')+(trav?', flights':'')+' and extras</small></span><b>'+D(own)+'</b></div></div>';
   var i=h.indexOf('<div class="seg tvs"');if(i<0)return h;var j=h.indexOf("</div>",i);if(j<0)return h;j+=6;return h.slice(0,j)+sp+h.slice(j)}catch(e){return h}}})(RES.trip);
 })();
