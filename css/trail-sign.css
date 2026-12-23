@@ -172,7 +172,14 @@ body.ishome:not(.past-hero) .top .askpip{color:#10243A}
 #mlist .mt:last-of-type{border-bottom:0!important}
 #mlist .mt>span{font-family:var(--cf);font-weight:700;font-size:1.3rem;line-height:1.15}
 #mlist .mt>span small{font-family:var(--bf);font-weight:400;font-size:.92rem;color:#4A5B6E;margin-top:2px}
-#mlist .mt>b{font-family:var(--cf);font-weight:700;font-size:1.4rem;color:#10243A}
+#mlist .mt{align-items:center!important}
+#mlist .mt .mtst{font-family:var(--bf);font-weight:500;font-size:1rem;color:#4A5B6E}
+#mlist .pbg{flex:none;font:700 .95rem/1 var(--cf);letter-spacing:.01em;padding:6px 10px;border-radius:5px;white-space:nowrap}
+#mlist .pbg.ep{background:#FF6A13;color:#10243A}
+#mlist .pbg.ik{background:#E3B21B;color:#10243A}
+#mlist .pbg.in{background:#2E7D32;color:#fff}
+#mlist .pbg.mc{background:#5B3F8C;color:#fff}
+#mlist .pbg.no{background:none;color:#4A5B6E;font-weight:600;padding:6px 0}
 #mlist .mt:hover{background:#F2F6FA}
 #mlist .mt.on{background:#FFF6D6;box-shadow:inset 4px 0 0 #F2C230}
 #mlist>.fine{padding:10px 16px;margin:0}

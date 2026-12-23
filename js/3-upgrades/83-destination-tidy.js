@@ -4,8 +4,8 @@
    - When a state is picked (from the map or the list), a tag such as "Colorado (28)" shows above the mountain
      list; its x goes back to the whole country.
    - The row of state buttons under the map is removed (the map and the State dropdown do the same job).
-   - Each mountain in the list reads "Pass · State" under its name; the orange pass notes are left off (they are
-     still on each mountain's own page). */
+   - Each mountain in the list reads "Name (state)" with its pass as a colored badge on the right. Prices and the
+     orange pass notes are left off the list (both are still on each mountain's own page). */
 (function(o){window.destWrap=destWrap=function(picker){var h=o.apply(this,arguments);try{var s=S.trip;
   /* region and pass dropdowns in place of the two chip rows */
   var a=h.indexOf('aria-label="Search mountains">'),b=h.indexOf('<div class="mlist"');
@@ -21,12 +21,16 @@
   h=h.replace(/<div class="seg" style="margin:12px 0 0">[\s\S]*?<\/div><\/aside>/,"</aside>");
   }catch(e){}return h}})(destWrap);
 
-/* list rows: "Ikon · California" under the name, no orange pass notes */
+/* list rows: "Palisades Tahoe (CA)" with the pass badge on the right; no price and no orange pass notes
+   (owner's choice, Dec 22, 2026; the price is still on the mountain's page and in the cost breakdown) */
+var PBK={"Epic":"ep","Ikon":"ik","Indy Pass":"in","Mountain Collective":"mc"};
 (function(o){mlist=function(){var h=o.apply(this,arguments);try{var t=document.createElement("template");t.innerHTML=h;
   t.content.querySelectorAll("button.mt[data-m]").forEach(function(bt){var m=mfind(bt.dataset.m);if(!m)return;
-    var sm=bt.querySelector("small:not(.pn)"),pass=typeof plabF==="function"?plabF(m):"";
-    if(sm)sm.textContent=(pass?pass+" · ":"")+(SN[m.s]||m.s)+(m.c!=="United States"?", "+m.c:"");
-    bt.querySelectorAll("small.pn").forEach(function(x){x.remove()})});
+    var pass=typeof plabF==="function"?plabF(m):"",sp=bt.querySelector("span"),pr=bt.querySelector(":scope>b");
+    var where=m.c==="United States"||m.c==="Canada"?m.s:(m.c||m.s);
+    if(sp)sp.innerHTML=esc(m.n)+' <span class="mtst">('+esc(where)+')</span>';
+    if(pr){var k=PBK[pass];pr.outerHTML=k?'<b class="pbg '+k+'">'+esc(pass)+'</b>':'<b class="pbg no">Independent</b>'}
+    bt.setAttribute("aria-label",m.n+", "+(SN[m.s]||m.s)+", "+(pass||"Independent"))});
   return t.innerHTML}catch(e){return h}}})(mlist);
 
 document.addEventListener("change",function(e){var t=e.target;if(!t)return;
