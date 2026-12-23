@@ -221,3 +221,21 @@ h1,h2,h3,.hero h1,.mh h1{line-height:1.12!important}
   .bdband{padding:16px 16px 14px}
 }
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+
+/* ---------- Bigger small text (owner's request, Dec 23, 2026) ----------
+   Grey helper lines, labels, notes and tiny numbers were 10 to 14px. They now start at about 15 to 16px, and the
+   very smallest (calendar days, phone tab labels, pass tags) move up to 12 to 13px so they still fit their boxes.
+   Headings, buttons and prices are unchanged. */
+.fine,.prog,.wzn,p.lab,span.lab,.warnb,.legst,.dowl,.actsrc,summary.fine,small.fine{font-size:1rem!important;line-height:1.5}
+.legal{font-size:.92rem!important;line-height:1.55}
+.f>span,.wzsum-t span,#tbl,.startover,.pcchk,.acttd,.pms,.gnote,em.pcoff,.lodl,.say2,.curtag,.ibtn#cur{font-size:.95rem!important}
+small,.mt small,.pk small,.wzsum small{font-size:.92rem}
+.fsb,.chip,.btn.sm{font-size:.98rem!important}
+.prt,.prd,#v-mtn em{font-size:.88rem!important}
+.cd{font-size:.82rem!important}
+@media (min-width:600px){.cd{font-size:.95rem!important}}
+.upx,.upv{font-size:.82rem!important}
+.pcb,.tag{font-size:.78rem!important}
+.bbar button{font-size:.8rem!important}
+#mlist .mtst{font-size:.95em}
+.pk small,.pcard small,#v-mtn small,.mhp,.prp,#v-mtn a.lnk,.lodtag,.legend,.hvsnd,.dates span,label.f span{font-size:.92rem!important}
