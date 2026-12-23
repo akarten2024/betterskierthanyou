@@ -195,6 +195,16 @@ body.ishome:not(.past-hero) .top .askpip{color:#10243A}
 #mlist .mt.on{background:#FFF6D6;box-shadow:inset 4px 0 0 #F2C230}
 #mlist>.fine{padding:10px 16px;margin:0}
 
+/* phone tab menus (84): a solid white card that pops up above the bottom tabs */
+.bsheet{background:#fff!important;color:#10243A!important;border:2px solid #10243A!important;border-radius:10px!important;padding:6px!important;
+  box-shadow:0 -6px 28px rgba(16,36,58,.25)!important;z-index:70!important}
+.bscrim{z-index:69!important;background:rgba(16,36,58,.4)!important}
+.bsheet .bsh{font:700 1.35rem/1.1 var(--cf)!important;letter-spacing:0!important;text-transform:none!important;color:#10243A!important;padding:10px 12px 6px!important}
+.bsheet button{font:500 1.08rem var(--bf)!important;color:#10243A!important;padding:13px 12px!important;border-radius:6px!important;min-height:48px}
+.bsheet button:hover,.bsheet button:focus-visible{background:#EEF2F6!important}
+.bsheet button.on{background:#FFF6D6!important;box-shadow:inset 4px 0 0 #F2C230;font-weight:600!important}
+.bbar button[aria-expanded="true"]{color:#0B5CAD}
+
 /* ---------- small screens ---------- */
 @media (max-width:700px){
   body{font-size:16px}
