@@ -24,7 +24,7 @@ var UPR=[["abasin","Arapahoe Basin","CO",39.642,-105.871,"Arapahoe Basin"],["asp
 ["sevensprings","Seven Springs","PA",40.023,-79.297,"Seven Springs"],["whitetail","Whitetail","PA",39.741,-77.933,"Whitetail"],
 ["aftonalps","Afton Alps","MN",44.857,-92.788,"Afton Alps"],["alpinevalley","Alpine Valley","OH",41.531,-81.264,"Alpine Valley"],["bostonmills","Boston Mills","OH",41.264,-81.560,"Boston Mills"],
 ["brandywine","Brandywine","OH",41.259,-81.540,"Brandywine"],["madrivermountain","Mad River Mountain","OH",40.302,-83.687,"Mad River Mountain"],["mtbrighton","Mt. Brighton","MI",42.533,-83.811,"Mt. Brighton"],
-["paolipeaks","Paoli Peaks","IN",38.578,-86.458,"Paoli Peaks"],["snowcreek","Snow Creek","MO",39.412,-94.857,"Snow Creek"],["wilmot","Wilmot Mountain","WI",42.507,-88.183,"Wilmot Mountain"],
+["paolipeaks","Paoli Peaks","IN",38.556,-86.512,"Paoli Peaks"],["snowcreek","Snow Creek","MO",39.412,-94.857,"Snow Creek"],["wilmot","Wilmot Mountain","WI",42.507,-88.183,"Wilmot Mountain"],
 ["whistlerblackcomb","Whistler Blackcomb","BC",50.115,-122.948,"Whistler Blackcomb"],["revelstoke","Revelstoke","BC",50.958,-118.163,"Revelstoke"],["cypressmountain","Cypress Mountain","BC",49.396,-123.205,"Cypress Mountain"],
 ["banff","Banff Sunshine","AB",51.078,-115.763,"Banff Sunshine"],["lakelouise","Lake Louise","AB",51.442,-116.162,"Lake Louise"],["norquay","Mt. Norquay","AB",51.204,-115.596,"Mt. Norquay"],
 ["tremblant","Mont Tremblant","QC",46.210,-74.585,"Mont Tremblant"],["blue","Blue Mountain","ON",44.501,-80.316,"Blue Mountain (ON)"],
@@ -56,7 +56,7 @@ function upLoadFc(id){var r=upR(id);if(!r||UPD.fc[id])return;UPD.fc[id]={st:"loa
     UPD.fc[id]={st:"ok",days:d.time.map(function(t,i){return{d:t,cm:d.snowfall_sum[i]||0,s:Math.round((d.snowfall_sum[i]||0)/2.54*10)/10,hi:d.temperature_2m_max[i],lo:d.temperature_2m_min[i]}})};upPaint()})}
 
 /* ---------- small pieces ---------- */
-var UPDIFF={green:["Easiest","Green circle"],blue:["Intermediate","Blue square"],black:["Advanced","Black diamond"],double:["Expert","Double black diamond"],park:["Terrain park","Terrain park"],other:["Other","Other trail"]};
+var UPDIFF={green:["Easiest","Green circle"],blue:["Intermediate","Blue square"],black:["Advanced","Black diamond"],double:["Expert","Double black diamond"],park:["Terrain park","Terrain park"],other:["Not rated","Difficulty not given by the mountain"]};
 function upIcon(d){var t=(UPDIFF[d]||UPDIFF.other)[1],s;
   if(d==="green")s='<circle cx="8" cy="8" r="6.5" fill="#1f9d55"/>';
   else if(d==="blue")s='<rect x="2" y="2" width="12" height="12" fill="#1667C7"/>';
@@ -67,9 +67,11 @@ function upIcon(d){var t=(UPDIFF[d]||UPDIFF.other)[1],s;
   return'<svg class="updi" viewBox="0 0 16 16" width="16" height="16" role="img" aria-label="'+t+'">'+s+'</svg>'}
 function upIn(v){return v==null?"–":(Math.round(v*10)/10)+"″"}
 function upDay(iso){var d=pdate(iso);return d.toLocaleDateString("en-US",{weekday:"short"})}
+/* a report more than 2 days old (or none) is not shown as today's */
+function upOld(j){return upFresh(j.liftsDate||j.day)>2}
 function upFresh(day){if(!day)return 99;return Math.round((pdate(pipToday())-pdate(String(day).slice(0,10)))/864e5)}
 function upStat(lab,big,sub,pct){return'<div class="upst"><span class="lab">'+lab+'</span><b>'+big+'</b>'+(sub?'<small>'+sub+'</small>':'')+(pct!=null?'<i class="upbar" aria-hidden="true"><i style="width:'+Math.max(0,Math.min(100,pct))+'%"></i></i>':'')+'</div>'}
-var UPLS={open:"Open",hold:"On hold",soon:"Opening soon",closed:"Closed"};
+var UPLS={open:"Open",hold:"On hold",soon:"Scheduled to open",closed:"Closed"};
 
 /* ---------- the page ---------- */
 function updHTML(){var id=S.upd,r=upR(id);
@@ -79,7 +81,7 @@ function upListHTML(){var q=UPD.q.trim().toLowerCase(),L=UPD.list||{};
   var h='<label class="f upq"><span>Find a mountain</span><input class="txt" type="search" id="upq" placeholder="e.g. Vail, Stowe, Whistler" value="'+esc(UPD.q)+'" autocomplete="off"></label>';
   if(UPD.lst==="err")h+='<p class="fine">'+(upLocal()?"Live lift counts only load on the live site.":"Couldn’t load today’s lift counts. Pick a mountain to try again.")+'</p>';
   UPREG.forEach(function(g){var rs=UPR.filter(function(r){return g[1].indexOf(r[2])>-1&&(!q||r[1].toLowerCase().indexOf(q)>-1||r[5].toLowerCase().indexOf(q)>-1)});if(!rs.length)return;
-    h+='<h2 class="upg">'+esc(g[0])+'</h2><ul class="upul">'+rs.map(function(r){var x=L[r[0]],fresh=x&&upFresh(x.ld)<=2,sub=x?(fresh&&x.lt?x.lo+" of "+x.lt+" lifts open":"No report today")+(x.s7?" · "+upIn(x.s7)+" new this week":""):(UPD.lst==="load"?"Loading…":"");
+    h+='<h2 class="upg">'+esc(g[0])+'</h2><ul class="upul">'+rs.map(function(r){var x=L[r[0]],fresh=x&&upFresh(x.ld)<=2,sub=x?(fresh&&x.lt?x.lo+" of "+x.lt+" lifts open":"No report today")+(x.s7&&upFresh(x.sd)<=2?" · "+upIn(x.s7)+" new this week":""):(UPD.lst==="load"?"Loading…":"");
       return'<li><button type="button" class="uprow'+(S.upd===r[0]?' on':'')+'" data-upd="'+r[0]+'"'+(S.upd===r[0]?' aria-current="true"':'')+'><b>'+esc(r[1])+'</b><span class="fine">'+esc(r[2])+(sub?' · '+esc(sub):'')+'</span></button></li>'}).join("")+'</ul>'});
   return h}
 function upEmptyHTML(){var M=mfind(S.trip.mt),mine=M&&UPR.filter(function(r){return r[5]===M.n})[0];
@@ -89,21 +91,21 @@ function upEmptyHTML(){var M=mfind(S.trip.mt),mine=M&&UPR.filter(function(r){ret
 function upDetHTML(id){return'<div id="uptop">'+upDetTop(id)+'</div>'+upMapHTML(id)+'<div id="uprest">'+upDetRest(id)+'</div>'}
 function upMapHTML(id){var r=upR(id),at=r[3].toFixed(4)+"/"+r[4].toFixed(4);
   return'<div class="upcard" id="upmap" data-id="'+id+'"><div class="upch"><h3>Trail map</h3><a class="lnkb" href="https://openskimap.org/#14/'+at+'" target="_blank" rel="noopener">Open full screen</a></div>'+
-    '<div class="upmap"><iframe title="Trail map of '+esc(r[1])+'" data-src="https://openskimap.org/#12.5/'+at+'" referrerpolicy="no-referrer"></iframe><button type="button" class="upmapcov" data-upmapon>Show the trail map<small>Loads from OpenSkiMap.org</small></button></div>'+
+    '<div class="upmap live"><iframe title="Trail map of '+esc(r[1])+'" src="https://openskimap.org/#12.5/'+at+'" loading="lazy" referrerpolicy="no-referrer"></iframe></div>'+
     '<p class="fine">From OpenSkiMap, built from OpenStreetMap data. Runs are colored by difficulty and lifts are red lines. Tap a run or lift on the map for its name.</p></div>'}
 function upDetTop(id){var r=upR(id),d=UPD.det[id]||{},j=d.j||{},s=j.snow||{},M=mfind(r[5]);upLoad(id);upLoadFc(id);
   var h='<div class="updh"><div><button type="button" class="lnkb upback" data-upd="">All mountains</button><h2>'+esc(r[1])+'</h2><p class="fine">'+esc(r[2])+(d.st==="ok"?' · '+upWhen(j,s):'')+'</p></div>'+
     (M?'<div class="updact"><button type="button" class="btn sm" data-upplan="'+esc(M.n)+'">Plan a trip here</button></div>':'')+'</div>';
   if(d.st==="load"||!d.st)h+='<p class="fine" role="status">Loading today’s report…</p>';
   else if(d.st==="err")h+='<p class="fine" role="status">'+(upLocal()?"Lift and trail reports only load on the live site. The snow forecast below still works.":"Couldn’t load this mountain’s report right now.")+' <button class="lnkb" type="button" data-upretry="'+id+'">Try again</button></p>';
-  else{var lifts=j.lifts||[],trails=j.trails||[],lo=lifts.filter(function(x){return x.s==="open"}).length,to=trails.filter(function(x){return x.o}).length,old=upFresh(j.liftsDate||j.day)>2;
-    if(old)h+='<p class="upnote">The last report is from '+esc(fmtd(String(j.liftsDate||j.day).slice(0,10)))+'. The mountain may not be open for the season yet.</p>';
-    h+='<div class="upstats">'+upStat("Lifts open",lifts.length?lo+" <small>of "+lifts.length+"</small>":"–","",lifts.length?lo/lifts.length*100:null)+upStat("Trails open",trails.length?to+" <small>of "+trails.length+"</small>":"–","",trails.length?to/trails.length*100:null)+
-      upStat("New snow, 24 hours",upIn(s.s24),s.s7!=null?upIn(s.s7)+" in the last 7 days":"")+upStat("Base depth",upIn(s.base),s.season!=null?upIn(s.season)+" so far this season":"")+'</div>'+
-      (s.cond?'<p class="fine">Conditions: '+esc(s.cond)+'</p>':'')}
+  else{var lifts=j.lifts||[],trails=j.trails||[],lo=lifts.filter(function(x){return x.s==="open"}).length,to=trails.filter(function(x){return x.o}).length,old=upOld(j),sold=upFresh(s.date)>2,site=M&&typeof RU!=="undefined"&&RU[M.n];
+    if(old)h+='<p class="upnote">'+esc(r[1])+'’s lift and trail report hasn’t updated since '+esc(fmtd(String(j.liftsDate||j.day||"").slice(0,10)||"")||"last season")+', so it isn’t shown here. '+(site?'Check <a href="'+esc(site)+'" target="_blank" rel="noopener">the mountain’s own site</a> for today’s report.':'Check the mountain’s own site for today’s report.')+'</p>';
+    h+='<div class="upstats">'+(old?"":upStat("Lifts open",lifts.length?lo+" <small>of "+lifts.length+"</small>":"–",(function(){var n=lifts.filter(function(x){return x.s==="soon"}).length;return n?n+" scheduled to open":""})(),lifts.length?lo/lifts.length*100:null)+upStat("Trails open",trails.length?to+" <small>of "+trails.length+"</small>":"–","",trails.length?to/trails.length*100:null))+
+      (sold?upStat("New snow, 24 hours","–","No snow report today")+upStat("Base depth","–",""):upStat("New snow, 24 hours",upIn(s.s24),s.s7!=null?upIn(s.s7)+" in the last 7 days":"")+upStat("Base depth",upIn(s.base),s.season!=null?upIn(s.season)+" so far this season":""))+'</div>'+
+      (s.cond&&!sold?'<p class="fine">Conditions: '+esc(s.cond)+'</p>':'')}
   return h}
 function upDetRest(id){var d=UPD.det[id]||{},j=d.j||{},h=upFcHTML(id);
-  if(d.st==="ok"){h+=upBestHTML(id,j.trails||[]);h+=upLiftsHTML(j.lifts||[]);h+=upTrailsHTML(j.trails||[])}
+  if(d.st==="ok"){var old=upOld(j);h+=upBestHTML(id,j.trails||[],old);if(!old){h+=upLiftsHTML(j.lifts||[]);h+=upTrailsHTML(j.trails||[])}}
   return h}
 function upWhen(j,s){var u=s.updated?String(s.updated).replace(/^Updated\s*/i,""):"";if(u&&/T\d\d:/.test(u)){var t=new Date(u);if(!isNaN(t))u=t.toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}
   return u?"Updated "+esc(u):j.day?"Report from "+esc(fmtd(j.day)):""}
@@ -115,11 +117,11 @@ function upFcHTML(id){var f=UPD.fc[id]||{};var h='<div class="upcard"><h3>Snow f
   h+='<div class="upfc" role="img" aria-label="Daily snowfall. Last 7 days: '+all.slice(0,past.slice(-7).length).map(function(x){return upDay(x.d)+" "+x.s+" inches"}).join(", ")+'. Next 7 days: '+next.map(function(x){return upDay(x.d)+" "+x.s+" inches"}).join(", ")+'.">'+
     all.map(function(x){var fut=x.d>=t,today=x.d===t;return'<div class="upfd'+(fut?' fut':'')+(today?' now':'')+'"><span class="upv">'+(x.s>=0.1?x.s+"″":"")+'</span><i style="height:'+(x.s?Math.max(4,x.s/mx*100):0)+'%"></i><span class="upx">'+(today?"Today":upDay(x.d))+'</span><span class="upt">'+Math.round(x.hi)+'°</span></div>'}).join("")+'</div>';
   return h+'<p class="fine">Forecast from Open-Meteo for the mountain’s location. Highs in °F. Past days are shaded lighter.</p></div>'}
-function upBestHTML(id,trails){var b=UPD.best[id]||{},by={};trails.forEach(function(t){by[t.n]=t});
+function upBestHTML(id,trails,old){var b=UPD.best[id]||{},by={};trails.forEach(function(t){by[t.n]=t});
   var h='<div class="upcard"><h3>Best runs</h3>';
   if(b.st==="load"||!b.st)return h+'<p class="fine" role="status">Pip is picking the best runs…</p></div>';
   if(b.st==="err"||!b.runs.length)return h+'<p class="fine">Pip couldn’t pick runs for this mountain right now.</p></div>';
-  return h+'<ul class="upbest">'+b.runs.map(function(x){var t=by[x.n]||{};return'<li>'+upIcon(x.d)+'<div><b>'+esc(x.n)+'</b> <span class="uptag '+(t.o?"on":"off")+'">'+(t.o?"Open":"Closed")+'</span><span class="fine">'+esc(x.why)+'</span></div></li>'}).join("")+'</ul><p class="fine">Pip’s picks from this mountain’s trail list. Check the trail map for where they are.</p></div>'}
+  return h+'<ul class="upbest">'+b.runs.map(function(x){var t=by[x.n]||{};return'<li>'+upIcon(x.d)+'<div><b>'+esc(x.n)+'</b> '+(old?'':'<span class="uptag '+(t.o?"on":"off")+'">'+(t.o?"Open":"Closed")+'</span>')+'<span class="fine">'+esc(x.why)+'</span></div></li>'}).join("")+'</ul><p class="fine">Pip’s picks from this mountain’s trail list. Check the trail map for where they are.</p></div>'}
 function upLiftsHTML(lifts){if(!lifts.length)return"";var rank={open:0,hold:1,soon:2,closed:3},show=(UPD.liftOpen?lifts.filter(function(x){return x.s==="open"}):lifts.slice()).sort(function(a,b){return rank[a.s]-rank[b.s]}),areas={};
   show.forEach(function(x){(areas[x.a||"Lifts"]=areas[x.a||"Lifts"]||[]).push(x)});
   var h='<div class="upcard"><div class="upch"><h3>Lifts</h3><button type="button" class="fsb" data-uplo aria-pressed="'+!!UPD.liftOpen+'">Open only</button></div>';
@@ -150,7 +152,7 @@ document.addEventListener("click",function(e){var t=e.target,b;if(!t.closest||!t
   if(b=t.closest("[data-upd]")){e.preventDefault();S.upd=b.dataset.upd;UPD.td="all";upPaint();if(S.upd||window.innerWidth<=760)window.scrollTo(0,0);var h=document.querySelector(".updet h2");if(h&&S.upd){h.setAttribute("tabindex","-1");h.focus({preventScroll:true})}return}
   if(b=t.closest("[data-upplan]")){e.preventDefault();if(typeof pipApply==="function")pipApply({mountain:b.dataset.upplan});pipGoStep(1);return}
   if(b=t.closest("[data-upretry]")){e.preventDefault();delete UPD.det[b.dataset.upretry];upPaint();return}
-  /* the trail map only loads from OpenSkiMap when you ask for it, since that site may count visits */
+  /* the trail map now loads by itself (owner's choice, Dec 22, 2026); this tap-to-load handler is kept for old pages */
   if(b=t.closest("[data-upmapon]")){e.preventDefault();b.parentNode.classList.add("live");var f=b.parentNode.querySelector("iframe");if(f){if(!f.getAttribute("src")&&f.dataset.src)f.src=f.dataset.src;f.focus()}return}
   if(t.closest("[data-uplo]")){UPD.liftOpen=UPD.liftOpen?0:1;upPaint();return}
   if(t.closest("[data-upto]")){UPD.trailOpen=UPD.trailOpen?0:1;upPaint();return}

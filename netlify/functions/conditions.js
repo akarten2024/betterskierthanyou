@@ -27,7 +27,34 @@ async function get(path, ttlMin) {
 }
 
 const st = (s) => { s = String(s || "").toLowerCase(); return /open/.test(s) ? "open" : /hold/.test(s) ? "hold" : /sched|expected|soon/.test(s) ? "soon" : "closed"; };
-const diff = (d) => { d = String(d || "").toLowerCase().replace(/[^a-z]/g, ""); return /double|expert|extreme/.test(d) ? "double" : /black/.test(d) ? "black" : /blue|intermediate/.test(d) ? "blue" : /green|beginner|easy/.test(d) ? "green" : /park|terrain/.test(d) ? "park" : "other"; };
+// Resorts describe difficulty in their own words ("Easiest", "Novice", "Difficult", "Very Difficult", "Expert"...).
+// The same word can mean different colors at different resorts, so the whole list of words a resort uses (V) is
+// read first. Checked Dec 22, 2026 against every resort's words: e.g. Tremblant (Easy, Difficult, Very Difficult,
+// Extreme) = green/blue/black/double, Crystal (Easy, Intermediate, Difficult, Very Difficult) = green/blue/black/double,
+// A-Basin (Easy, Intermediate, Very Difficult, Expert) = green/blue/black/double.
+const dnorm = (d) => String(d || "").toLowerCase().replace(/^difficulty/, "").replace(/[^a-z]+/g, " ").trim();
+function diffOf(d, V) {
+  d = dnorm(d);
+  const has = (re) => V.some((w) => re.test(w));
+  if (/park|freestyle|half ?pipe|fun zone|adventure/.test(d)) return "park";
+  if (/double ?blue/.test(d)) return "blue";
+  // Telluride's words are green, blue, extreme and double black, with no plain "black": there "extreme" is the black
+  if (/extreme/.test(d) && !/double/.test(d) && has(/double/) && !has(/^black( diamond)?$/)) return "black";
+  if (/double|extreme|high exposure/.test(d)) return "double";
+  if (/black/.test(d)) return "black";
+  if (/expert/.test(d)) return has(/extreme/) ? "black" : "double";
+  if (/very difficult/.test(d)) return has(/expert|extreme/) ? "black" : has(/intermediate/) ? "double" : "black";
+  if (/advanced intermediate/.test(d)) return "blue";
+  if (/advanced novice/.test(d)) return "green";
+  if (/advanced|moderately difficult/.test(d)) return "black";
+  if (/slightly difficult/.test(d)) return "blue";
+  if (/difficult/.test(d)) return has(/intermediate/) ? "black" : "blue";
+  if (/blue|intermediate/.test(d)) return "blue";
+  if (/green|beginner|eas(y|iest)|novice/.test(d)) return "green";
+  return "other";
+}
+// cross-country, snowshoe and uphill routes aren't ski runs: leave them out of the trail list and counts
+const notRun = (...a) => a.some((x) => /uphill|snow ?shoe|nordic|cross ?country/i.test(String(x || "")));
 const cut = (s, n) => String(s || "").slice(0, n);
 
 function snowOf(e) {
@@ -92,11 +119,16 @@ exports.handler = async (event) => {
     const liftList = (useLive ? L.lifts.map((x) => ({ n: x.name, s: x.status, a: x.mountain, o: x.openTime, c: x.closeTime, w: x.waitMinutes }))
       : ((T && T.Lifts) || []).map((x) => ({ n: x.Name, s: x.Status, a: x.Mountain, o: x.OpenTime, c: x.CloseTime, w: x.WaitTimeInMinutes })))
       .map((x) => ({ n: cut(x.n, 60), s: st(x.s), a: cut(x.a, 40), tm: x.o && x.c ? cut(x.o, 10) + "–" + cut(x.c, 10) : "", w: typeof x.w === "number" ? x.w : null })).filter((x) => x.n);
-    const seen = new Set(), trails = [];
-    ((T && T.GroomingAreas) || []).forEach((g) => {
-      if (/summer/i.test(g.Name || "")) return;
-      (g.Trails || []).forEach((t) => { const k = (g.Name || "") + "|" + t.Name; if (!t.Name || seen.has(k)) return; seen.add(k);
-        trails.push({ n: cut(t.Name, 60), d: diff(t.Difficulty), o: !!t.IsOpen, g: !!t.IsGroomed, a: cut(g.Name, 40) }); });
+    const areas = ((T && T.GroomingAreas) || []).filter((g) => !/summer/i.test(g.Name || ""));
+    const V = [...new Set(areas.flatMap((g) => (g.Trails || []).map((t) => dnorm(t.Difficulty))))];
+    // a run reached from two lifts is listed under both: keep it once (open if either says open)
+    const byName = new Map(), trails = [];
+    areas.forEach((g) => {
+      (g.Trails || []).forEach((t) => { if (!t.Name || notRun(g.Name, t.Difficulty, t.Name)) return;
+        const k = String(t.Name).trim().toLowerCase(), had = byName.get(k);
+        if (had) { if (t.IsOpen) had.o = true; if (t.IsGroomed) had.g = true; return; }
+        const x = { n: cut(t.Name, 60), d: diffOf(t.Difficulty, V), o: !!t.IsOpen, g: !!t.IsGroomed, a: cut(g.Name, 40) };
+        byName.set(k, x); trails.push(x); });
     });
     if (q.best) { const runs = await bestRuns(id, name, trails); return json(200, { runs }, runs.length ? 3600 : 0); }
     return json(200, { id, name, day, liftsDate: useLive ? L.date : day, lifts: liftList, trails, snow: snowOf((snow || {})[id]) }, 300);
