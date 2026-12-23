@@ -89,7 +89,7 @@ function upEmptyHTML(){var M=mfind(S.trip.mt),mine=M&&UPR.filter(function(r){ret
 function upDetHTML(id){return'<div id="uptop">'+upDetTop(id)+'</div>'+upMapHTML(id)+'<div id="uprest">'+upDetRest(id)+'</div>'}
 function upMapHTML(id){var r=upR(id),at=r[3].toFixed(4)+"/"+r[4].toFixed(4);
   return'<div class="upcard" id="upmap" data-id="'+id+'"><div class="upch"><h3>Trail map</h3><a class="lnkb" href="https://openskimap.org/#14/'+at+'" target="_blank" rel="noopener">Open full screen</a></div>'+
-    '<div class="upmap"><iframe title="Trail map of '+esc(r[1])+'" src="https://openskimap.org/#12.5/'+at+'" loading="lazy" referrerpolicy="no-referrer"></iframe><button type="button" class="upmapcov" data-upmapon>Tap to move around the map</button></div>'+
+    '<div class="upmap"><iframe title="Trail map of '+esc(r[1])+'" data-src="https://openskimap.org/#12.5/'+at+'" referrerpolicy="no-referrer"></iframe><button type="button" class="upmapcov" data-upmapon>Show the trail map<small>Loads from OpenSkiMap.org</small></button></div>'+
     '<p class="fine">From OpenSkiMap, built from OpenStreetMap data. Runs are colored by difficulty and lifts are red lines. Tap a run or lift on the map for its name.</p></div>'}
 function upDetTop(id){var r=upR(id),d=UPD.det[id]||{},j=d.j||{},s=j.snow||{},M=mfind(r[5]);upLoad(id);upLoadFc(id);
   var h='<div class="updh"><div><button type="button" class="lnkb upback" data-upd="">All mountains</button><h2>'+esc(r[1])+'</h2><p class="fine">'+esc(r[2])+(d.st==="ok"?' · '+upWhen(j,s):'')+'</p></div>'+
@@ -150,7 +150,8 @@ document.addEventListener("click",function(e){var t=e.target,b;if(!t.closest||!t
   if(b=t.closest("[data-upd]")){e.preventDefault();S.upd=b.dataset.upd;UPD.td="all";upPaint();if(S.upd||window.innerWidth<=760)window.scrollTo(0,0);var h=document.querySelector(".updet h2");if(h&&S.upd){h.setAttribute("tabindex","-1");h.focus({preventScroll:true})}return}
   if(b=t.closest("[data-upplan]")){e.preventDefault();if(typeof pipApply==="function")pipApply({mountain:b.dataset.upplan});pipGoStep(1);return}
   if(b=t.closest("[data-upretry]")){e.preventDefault();delete UPD.det[b.dataset.upretry];upPaint();return}
-  if(b=t.closest("[data-upmapon]")){e.preventDefault();b.parentNode.classList.add("live");var f=b.parentNode.querySelector("iframe");if(f)f.focus();return}
+  /* the trail map only loads from OpenSkiMap when you ask for it, since that site may count visits */
+  if(b=t.closest("[data-upmapon]")){e.preventDefault();b.parentNode.classList.add("live");var f=b.parentNode.querySelector("iframe");if(f){if(!f.getAttribute("src")&&f.dataset.src)f.src=f.dataset.src;f.focus()}return}
   if(t.closest("[data-uplo]")){UPD.liftOpen=UPD.liftOpen?0:1;upPaint();return}
   if(t.closest("[data-upto]")){UPD.trailOpen=UPD.trailOpen?0:1;upPaint();return}
   if(b=t.closest("[data-uptd]")){UPD.td=b.dataset.uptd;upPaint();return}});

@@ -38,7 +38,7 @@ function s22Open(btn){
 (function(o){resRowHTML=function(k,oo){var h=o(k,oo);
   if(k==="lodge"&&h.indexOf('<p class="bkl-h">Find a place to stay</p>')>-1)
     h=h.replace('<p class="bkl-h">Find a place to stay</p>',
-      '<p class="bkl-h">Find a place to stay</p><button type="button" class="btn sm s22btn" data-s22open>See places to stay on a map</button><p class="fine s22or">Or search on:</p>');
+      '<p class="bkl-h">Find a place to stay</p><button type="button" class="btn sm s22btn" data-s22open>See places to stay on a map</button>'+(STAY22_AID?'<p class="fine">Map by Stay22. If you book through it, Ski Trip Kit may earn a commission at no extra cost to you.</p>':'')+'<p class="fine s22or">Or search on:</p>');
   return h}})(resRowHTML);
 
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-s22open]");if(b){e.preventDefault();s22Open(b)}});

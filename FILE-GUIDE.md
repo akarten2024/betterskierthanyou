@@ -132,6 +132,7 @@ The numbers are the load order. The folders group files by purpose.
 | `js/3-upgrades/75-world-home-cities.js` | More places to leave from: big world cities (Tokyo, Sydney, Mexico City, London and about 60 more, each from its main airport) and Canadian postal codes (M5V leaves from Toronto). Typing just "London" or "Melbourne" means the big world city; add the state or province ("London, ON") for the smaller one. |
 | `js/3-upgrades/76-airline-logos.js` | Shows each airline's logo next to its flights in the flight list (Southwest, Delta and so on), so people can tell which airline it is. The logos load from Google's flight logo pictures; if one can't load, a colored badge with the airline's two-letter code shows instead. |
 | `js/3-upgrades/77-car-and-shuttle-links.js` | Rental car and airport shuttle links that fit the mountain. Rental cars: Kayak, Expedia, a map of the rental counters and Turo, all at the airport you fly into, with your dates. Shuttles: the real shuttle companies for about 100 destination mountains in the US, Canada, Japan, Europe, Australia and New Zealand (the `SHOP` and `SHMT` lists at the top; add a company there), plus a map and a search that work for any mountain. On the Transportation question, "Find rental cars" and "Find airport shuttles" buttons (once there's an airport you fly into) open them in the same pop-up box as the flights. The Book it page's rental car and shuttle boxes, and those rows on the trip board (yours and a shared one), have the same buttons (a rental car you already booked keeps its own link). Lodging works the same way: a "Find places to stay" button (Airbnb, Vrbo, Booking.com, Expedia and a map, with your dates and group) on the Where you're staying question, Book it and the trip board; the Stay22 map button stays. The ski pass has a "Find lift tickets" button too (the mountain's ticket page plus each season pass that covers it, with its price and days there). |
+| `js/3-upgrades/78-board-address.js` | While a trip board is open, the address bar shows that trip's own link (the short skitripkit.com/#s=… one on the live site). So copying the address or using the phone's Share button sends the trip, not just the home page. Leaving the board puts the plain address back. |
 | `js/3-upgrades/42-booked-reservations.js` | Boxes in the cost breakdown for what you paid: one lodging total (split by people) and your flights (pick a flight from a list for your route and airline, or type the airline, flight number and times, for there and back, the cost of one person's flights, and a 'count everyone on the same flight' box). Also the Individual / Group toggle on the trip board. Those amounts replace the estimates, and the shared trip board shows them. |
 | `netlify/functions/flight.js` | Looks up takeoff and landing times from the airline, flight number and date. Needs a flight-data key in Netlify, otherwise people type the times. It also finds where to buy a picked flight (the "Book on" buttons): it asks Google Flights, through the same SerpApi key, for that flight's sellers, airline first. |
 | `netlify/functions/auth-config.js` | Hands the browser the public sign-in settings: the two Supabase ones (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, set in Netlify) and the public Google Client ID. Refuses a secret key by mistake. |
@@ -143,7 +144,7 @@ The numbers are the load order. The folders group files by purpose.
 | `js/3-upgrades/44-short-share-links.js` | Makes the link you send very short and opens it straight on the finished trip board. |
 | `js/3-upgrades/45-mountain-forecast.js` | Adds the 3-day weather forecast card to each mountain page. |
 | `netlify/functions/share.js` | The server part for short links: saves a trip under a short code and gives it back when someone opens the link. Uses the same database as the ratings. |
-| `js/3-upgrades/43-remember-choices.js` | Remembers your trip choices in this browser, so a reload or a closed tab does not wipe them. |
+| `js/3-upgrades/43-remember-choices.js` | Remembers the trip you're working on in this browser tab only, so a refresh keeps it. A new visit or new tab starts a blank trip, even when signed in. Saved trips are the way to come back to one. |
 | `js/3-upgrades/37-lodging-explorer.js` | Also holds the 'Show live hotel prices' button and the hotel cards on mountain and booking pages. |
 
 Netlify settings it reads: `AMADEUS_CLIENT_ID`, `AMADEUS_CLIENT_SECRET` (prices), `GOOGLE_PLACES_API_KEY` (photos, optional). With none set, the site shows its normal estimates and search links.
@@ -175,3 +176,11 @@ Category photos for Trip activities: `images/act-food`, `act-snow`, `act-shop`, 
 | `sitemap.xml` and `robots.txt` | Tell Google which pages exist. |
 | `tools/make-mountain-pages.py` and `tools/mountain-list.js` | Remake the mountain pages, list and sitemap. Ask Claude to rerun them when mountains are added. |
 | `tools/match-openskimap.py` | Remakes `run-difficulty.js` from the latest OpenSkiMap download. Ask Claude to rerun it once or twice a season. |
+
+## Font and site settings
+
+| File | What it is |
+|---|---|
+| `fonts/geist.css`, `fonts/geist-latin.woff2`, `fonts/geist-latin-ext.woff2` | The site's font (Geist), kept on our own site so visitors' browsers don't contact Google Fonts. |
+| `fonts/OFL.txt` | Geist's free font license (SIL Open Font License), which must travel with the font. |
+| `netlify.toml` | Netlify settings: where the server functions are, which internal files (notes, tools, old screenshots, unused photos) are hidden from the website, and basic security headers. |

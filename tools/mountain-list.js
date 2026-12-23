@@ -1,6 +1,6 @@
 ObjC.import('Foundation');
 function read(p){return $.NSString.stringWithContentsOfFileEncodingError(p,$.NSUTF8StringEncoding,null).js}
-var base="/Users/aaronkarten/Desktop/Ski Website/ski-site/js/";
+var base=$.NSFileManager.defaultManager.currentDirectoryPath.js+"/js/"; /* run from the ski-site folder */
 var src=read(base+"1-foundation/02-mountains-and-pass-rules.js");
 var window={},document={addEventListener:function(){}},localStorage={getItem:function(){return null}};
 var out;

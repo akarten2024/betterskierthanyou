@@ -7,7 +7,11 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp
    device and in their account. Light/dark mode, the welcome tour and closed banners always stay on the device. */
 var ACCT=(function(){try{return localStorage.getItem("bsty-acct")||""}catch(e){return""}})();
 var LSDEV=/^bsty-(theme|tour|ban|acct.*)$/;
-function lsStore(k){try{return ACCT||LSDEV.test(k)?localStorage:sessionStorage}catch(e){return null}}
+/* The trip you're working on and your departure city stay in this browser tab only (sessionStorage), even when
+   signed in, so a new visit or new tab starts with a blank trip. Saved trips (bsty-trips-v2) stay in the account. */
+var LSTAB=/^bsty-(session-v1|from)$/;
+function lsStore(k){try{return LSTAB.test(k)?sessionStorage:ACCT||LSDEV.test(k)?localStorage:sessionStorage}catch(e){return null}}
+try{["bsty-session-v1","bsty-from"].forEach(function(k){localStorage.removeItem(k)})}catch(e){}
 var LS={get:function(k,d){try{var v=lsStore(k).getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:function(k,v){if(window.LSOFF)return;try{lsStore(k).setItem(k,JSON.stringify(v))}catch(e){}if(typeof acctDirty==="function"&&!LSDEV.test(k))acctDirty()}};
 function detectCur(){try{var l=(navigator.language||"").toLowerCase(),tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";if(/-ca$/.test(l)||/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Montreal|Regina|St_Johns|Calgary|Moncton)/.test(tz))return"CAD"}catch(e){}return"USD"}
 var CUR=LS.get("bsty-cur",null)||detectCur(),FX=1.38;

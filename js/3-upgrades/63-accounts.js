@@ -6,7 +6,8 @@
    Google sends someone back, or when "Sign in" is clicked. */
 
 /* The saved things that belong to a person's account. */
-var ACCTK=/^bsty-(act|cur|from|own|passcost|season|session-v1|trips-v2|book-v1|vote-v1)$/;
+/* bsty-session-v1 (the trip in progress) and bsty-from are left out on purpose: each visit starts a blank trip. */
+var ACCTK=/^bsty-(act|cur|own|passcost|season|trips-v2|book-v1|vote-v1)$/;
 var ACCS={sb:null,user:null,st:"",busy:0,t:null,err:""};
 var SBLIB="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js";
 
@@ -67,7 +68,7 @@ function acctSignIn(){ACCS.busy=1;ACCS.err="";acctPaint();
     return fetch(ACCS.cfg.url+"/auth/v1/settings",{headers:{apikey:ACCS.cfg.key}}).then(function(r){return r.json()}).catch(function(){return null}).then(function(st){
       if(st&&st.external&&st.external.google===false)throw new Error("config");return sb})}).then(function(sb){return sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}})}).then(function(r){if(r&&r.error)throw r.error})
   .catch(function(e){ACCS.busy=0;ACCS.err=e&&e.message==="config"?"Sign-in isn’t switched on yet. Please try again later.":"Couldn’t reach Google sign-in. Check your connection and try again.";acctPaint()})}
-function acctSignOut(){ACCS.busy=1;acctPaint();var done=function(){window.LSOFF=1;acctWipeLocal();try{Object.keys(acctKeys(sessionStorage)).forEach(function(k){sessionStorage.removeItem(k)})}catch(e){}location.href=location.pathname};
+function acctSignOut(){ACCS.busy=1;acctPaint();var done=function(){window.LSOFF=1;acctWipeLocal();try{Object.keys(acctKeys(sessionStorage)).forEach(function(k){sessionStorage.removeItem(k)});["bsty-session-v1","bsty-from","bsty-page"].forEach(function(k){sessionStorage.removeItem(k)})}catch(e){}location.href=location.pathname};
   (ACCS.t?acctPush():Promise.resolve()).then(function(){return acctClient()}).then(function(sb){return sb.auth.signOut()}).then(done,done)}
 function acctDelete(){if(!confirm("Delete all trips and details saved in your account? This can’t be undone. You’ll be signed out."))return;ACCS.busy=1;acctPaint();clearTimeout(ACCS.t);ACCS.t=null;
   acctClient().then(function(sb){return sb.from("trip_data").delete().eq("user_id",ACCS.user.id)}).then(function(r){if(r.error)throw r.error;return acctSignOut()}).catch(function(){ACCS.busy=0;ACCS.err="Couldn’t delete right now. Try again.";acctPaint()})}
@@ -82,7 +83,7 @@ function acctPopHTML(){if(ACCT){var u=ACCS.user,n=(u&&acctName(u))||localStorage
       '<button type="button" class="btn ghost" data-acct="out"'+(ACCS.busy?" disabled":"")+'>Sign out</button><button type="button" class="lnkb acctdel" data-acct="del"'+(ACCS.busy||!ACCS.user?" disabled":"")+'>Delete my saved trips</button>'}
   return'<h2 class="accth" id="accth">Save your trips</h2><p class="fine">Sign in to keep your trips, saved plans and booking details, and pick up where you left off on any device. Without an account, each visit starts fresh.</p>'+
     '<button type="button" class="gbtn" data-acct="in"'+(ACCS.busy?' disabled aria-busy="true"':'')+'>'+GLOGO+'<span>'+(ACCS.busy?"Opening Google…":"Continue with Google")+'</span></button>'+
-    (ACCS.err?'<p class="fine accterr" role="alert">'+esc(ACCS.err)+'</p>':'')+'<p class="fine">Google shares your name, email and picture with us. <button type="button" class="lnkb" data-acct="privacy">Privacy</button></p>'}
+    (ACCS.err?'<p class="fine accterr" role="alert">'+esc(ACCS.err)+'</p>':'')+'<p class="fine">By continuing, you agree to the <button type="button" class="lnkb" data-acct="terms">Terms of use</button> and <button type="button" class="lnkb" data-acct="privacy">Privacy</button> policy. Google shares your name, email and picture with us.</p>'}
 function acctPaint(){var b=$("acctbtn");if(b){b.innerHTML=acctBtnHTML();b.setAttribute("aria-label",ACCT?"Your account":"Sign in")}var p=$("acctpop");if(p&&!p.hidden)p.innerHTML=acctPopHTML()}
 function acctOpen(){var p=$("acctpop"),b=$("acctbtn");if(!p||!b)return;p.hidden=false;b.setAttribute("aria-expanded","true");p.innerHTML=acctPopHTML();
   var f=p.querySelector("button:not([disabled])");if(f)f.focus()}
@@ -94,7 +95,7 @@ function acctClose(back){var p=$("acctpop"),b=$("acctbtn");if(!p||p.hidden)retur
   var p=document.createElement("div");p.id="acctpop";p.className="acctpop";p.setAttribute("role","dialog");p.setAttribute("aria-label","Account");p.hidden=true;r.appendChild(p);acctPaint()})();
 document.addEventListener("click",function(e){var t=e.target;
   if(t.closest&&t.closest("#acctbtn")){var p=$("acctpop");if(p.hidden){acctOpen();if(ACCT&&!ACCS.user&&!ACCS.ready)acctStart()}else acctClose(true);return}
-  var a=t.closest&&t.closest("[data-acct]");if(a){var k=a.dataset.acct;if(k==="in")acctSignIn();else if(k==="out")acctSignOut();else if(k==="del")acctDelete();else if(k==="privacy"){acctClose();S.info="privacy";go("info")}return}
+  var a=t.closest&&t.closest("[data-acct]");if(a){var k=a.dataset.acct;if(k==="in")acctSignIn();else if(k==="out")acctSignOut();else if(k==="del")acctDelete();else if(k==="privacy"||k==="terms"){acctClose();S.info=k;go("info")}return}
   if(t.closest&&!t.closest("#acctpop"))acctClose()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")acctClose(true)});
 

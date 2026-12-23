@@ -12,7 +12,7 @@
   lead.innerHTML='<div class="hleadh"><h2 class="h2s" id="hleadh">Most snow this week</h2><p class="fine">New snow in the past 7 days at '+SNOWAREAS.length+' ski areas, from the Open-Meteo weather model. Tap one to see its lifts, trails and forecast.</p></div><ol class="hlist" id="hlist"><li class="fine">Checking the snow…</li></ol>';
   var how=document.createElement("section");how.className="wrap homeonly hsec hhow";how.id="hhow";how.setAttribute("aria-labelledby","hhowh");
   var steps=[["bg-ridge","Pick a mountain","Search "+MT.length+" mountains, or let Pip suggest one for your dates and budget."],
-    ["bg-lift","See the real cost","Lift tickets, lodging, flights or gas and rentals, with each person’s share."],
+    ["bg-lift","See the trip cost","Lift tickets, lodging, flights or gas and rentals, with each person’s share."],
     ["bg-racer","Book each piece","Links to book every part, a trip board to share, and saved trips on every device."]];
   how.innerHTML='<div class="hhowg"><figure class="hvid"><video id="hvid" muted playsinline loop preload="none" poster="images/how-it-works.jpg" aria-label="An 18-second video: planning a ski trip across nine browser tabs, compared with booking it once on Ski Trip Kit"><source src="images/how-it-works-2.mp4" type="video/mp4"></video>'+
     '<button type="button" class="hvsnd" id="hvsnd" aria-pressed="false">Sound on</button></figure>'+

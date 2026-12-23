@@ -42,6 +42,28 @@ const cut = (s, n) => String(s || "").slice(0, n);
 const norm = (s) => String(s || "").toLowerCase().replace(/^the\s+/, "").replace(/[^a-z0-9]/g, "");
 const url = (u) => { u = String(u || "").trim(); if (!u) return ""; if (!/^https?:\/\//i.test(u)) u = "https://" + u; return /^https?:\/\/[^\s"<>]+$/i.test(u) ? cut(u, 300) : ""; };
 const commons = (f) => { f = String(f || "").replace(/^(File|Image):/i, "").trim(); return f ? "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(f.replace(/ /g, "_")) + "?width=640" : ""; };
+/* Photo credit from Wikimedia Commons (author and license), which their licenses require. A photo whose credit
+   can't be read is dropped rather than shown without it. */
+const fileOf = (u) => { u = String(u || ""); let m = u.match(/Special:FilePath\/([^?]+)/); if (m) return decodeURIComponent(m[1]).replace(/_/g, " ");
+  m = u.match(/upload\.wikimedia\.org\/wikipedia\/commons\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?]+)/); return m ? decodeURIComponent(m[1]).replace(/_/g, " ") : ""; };
+const strip = (h) => String(h || "").replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+async function credits(list) {
+  const files = [...new Set(list.filter((p) => p.img).map((p) => fileOf(p.img)).filter(Boolean))].slice(0, 40);
+  const cr = {};
+  if (files.length) {
+    try {
+      const j = await getJSON("https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=Artist|LicenseShortName&titles=" + encodeURIComponent(files.map((f) => "File:" + f).join("|")));
+      Object.values((j.query && j.query.pages) || {}).forEach((pg) => {
+        const m = pg.imageinfo && pg.imageinfo[0] && pg.imageinfo[0].extmetadata; if (!m) return;
+        const a = cut(strip(m.Artist && m.Artist.value), 80), l = cut(strip(m.LicenseShortName && m.LicenseShortName.value), 40);
+        if (!l) return;
+        const t = String(pg.title || "").replace(/^File:/, "");
+        cr[t.toLowerCase()] = { a: a || "Unknown author", l, u: "https://commons.wikimedia.org/wiki/" + encodeURIComponent((pg.title || "").replace(/ /g, "_")) };
+      });
+    } catch (e) {}
+  }
+  list.forEach((p) => { if (!p.img) return; const c = cr[fileOf(p.img).toLowerCase()]; if (c) p.cr = c; else p.img = ""; });
+}
 const dirs = (name, lat, lon) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(name + (lat != null ? " " + lat + "," + lon : ""));
 async function getJSON(u, opt) { const r = await fetch(u, Object.assign({ headers: { "User-Agent": UA, Accept: "application/json" }, signal: AbortSignal.timeout(9000) }, opt || {})); if (!r.ok) throw new Error(u.split("?")[0] + " " + r.status); return r.json(); }
 
@@ -160,6 +182,7 @@ exports.handler = async (event) => {
     picks.length = 0; picks.push(...kept);
 
     const list = picks.slice(0, 12).concat(more).slice(0, 12);
+    await credits(list);
     const v = { places: list, guide: gd.title ? { title: gd.title, url: "https://en.wikivoyage.org/wiki/" + encodeURIComponent(gd.title.replace(/ /g, "_")) } : null };
     mem.set(key, { t: now, v }); if (mem.size > 500) mem.clear();
     return out(200, v, list.length ? 2592000 : 86400, 3600);

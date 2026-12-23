@@ -22,10 +22,10 @@
 <meta property="og:image:alt" content="Pip the penguin on skis next to the words Ski Trip Kit">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://skitripkit.com/images/link-preview.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..900&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link href="fonts/geist.css?v=20261231a" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css?v=20261222a">
-<link rel="stylesheet" href="css/design.css?v=20261231e">
+<link rel="stylesheet" href="css/design.css?v=20261231k">
 <link rel="stylesheet" href="css/motion.css?v=20261222a">
 </head>
 <body>
@@ -105,7 +105,7 @@
 <div class="chat" id="chat" role="dialog" aria-label="Chat with Pip">
 <div class="ch-h"><svg viewBox="0 0 160 200" aria-hidden="true"><use href="#pip"/></svg><b>Pip<small style="display:block;font-weight:600;color:var(--muted)">Your ski budget buddy</small></b><button class="ibtn" id="chx" aria-label="Close chat">×</button></div>
 <div class="ch-b" id="chb"></div><div class="ch-s" id="chs"></div>
-<form class="ch-f" id="chf"><input class="txt" id="chi" placeholder="Pick a question or ask about a mountain" autocomplete="off" aria-label="Message to Pip"><button class="btn sm" type="submit">Send</button></form></div>
+<form class="ch-f" id="chf"><input class="txt" id="chi" placeholder="Pick a question or ask about a mountain" autocomplete="off" aria-label="Message to Pip"><button class="btn sm" type="submit">Send</button></form><p class="ch-note">Pip is AI and can be wrong. What you type or say goes to an AI service to write the reply, so leave out personal details. <a href="/#privacy" target="_blank" rel="noopener">Privacy</a></p></div>
 
 <div class="tour" id="tour"><div class="tbox"><svg viewBox="0 0 160 200" aria-hidden="true"><use href="#pip"/></svg><h2 id="th"></h2><p id="tp"></p><div class="dots" id="td"></div><button class="btn" id="tn">Next</button> <button class="btn dl" id="ts">Skip</button></div></div>
 <script src="js/0-data/urls.js?v=20261222a"></script>
@@ -113,7 +113,7 @@
 <script src="js/0-data/places.js?v=20261231c"></script>
 <script src="js/0-data/mountain-facts.js?v=20261222a"></script>
 <script src="js/0-data/run-difficulty.js?v=20261230a"></script>
-<script src="js/1-foundation/01-basic-helpers.js?v=20261230a"></script>
+<script src="js/1-foundation/01-basic-helpers.js?v=20261222t"></script>
 <script src="js/1-foundation/02-mountains-and-pass-rules.js?v=20261222a"></script>
 <script src="js/1-foundation/03-trip-cost-math.js?v=20261231h"></script>
 <script src="js/2-original-features/04-trip-planner-page.js?v=20261231h"></script>
@@ -139,7 +139,7 @@
 <script src="js/2-original-features/25-mountain-pages.js?v=20261222a"></script>
 <script src="js/2-original-features/26-passes-page-clicks.js?v=20261222a"></script>
 <script src="js/3-upgrades/27-trip-step-1-and-city-autocomplete.js?v=20261231h"></script>
-<script src="js/3-upgrades/28-about-privacy-contact-pages.js?v=20261231h"></script>
+<script src="js/3-upgrades/28-about-privacy-contact-pages.js?v=20261231k"></script>
 <script src="js/3-upgrades/29-button-clicks-2.js?v=20261222a"></script>
 <script src="js/3-upgrades/30-book-it-checklist-and-cost-split.js?v=20261231h"></script>
 <script src="js/3-upgrades/31-mountain-tags-and-similar.js?v=20261222a"></script>
@@ -149,7 +149,7 @@
 <script src="js/3-upgrades/35-snow-check.js?v=20261222b"></script>
 <script src="js/3-upgrades/36-pip-snow-bubble.js?v=20261222b"></script>
 <script src="js/3-upgrades/37-lodging-explorer.js?v=20261222a"></script>
-<script src="js/3-upgrades/38-mountain-ratings.js?v=20261230b"></script>
+<script src="js/3-upgrades/38-mountain-ratings.js?v=20261231j"></script>
 <script src="js/3-upgrades/39-booking-next-step-card.js?v=20261222a"></script>
 <script src="js/3-upgrades/40-pass-picker-in-cost-breakdown.js?v=20261222a"></script>
 <script src="js/3-upgrades/41-phone-bottom-tabs.js?v=20261222a"></script>
@@ -165,29 +165,30 @@
 <script src="js/3-upgrades/51-book-it-and-trip-board.js?v=20261231h"></script>
 <script src="js/3-upgrades/52-destination-map.js?v=20261222a"></script>
 <script src="js/3-upgrades/53-trip-fixes.js?v=20261231f"></script>
-<script src="js/3-upgrades/54-stay22-lodging-map.js?v=20261222a"></script>
+<script src="js/3-upgrades/54-stay22-lodging-map.js?v=20261231j"></script>
 <script src="js/3-upgrades/55-pip-trip-helper.js?v=20261223a"></script>
 <script src="js/3-upgrades/56-pip-guided-trip.js?v=20261223a"></script>
 <script src="js/3-upgrades/57-flight-number-lookup.js?v=20261222a"></script>
 <script src="js/3-upgrades/58-flight-trip-types.js?v=20261227a"></script>
 <script src="js/3-upgrades/59-pip-cleaner-chat.js?v=20261222a"></script>
-<script src="js/3-upgrades/60-mountain-updates.js?v=20261222b"></script>
-<script src="js/3-upgrades/61-trip-activities.js?v=20261222a"></script>
+<script src="js/3-upgrades/60-mountain-updates.js?v=20261231j"></script>
+<script src="js/3-upgrades/61-trip-activities.js?v=20261231k"></script>
 <script src="js/3-upgrades/62-book-flight-on-airline.js?v=20261222a"></script>
-<script src="js/3-upgrades/63-accounts.js?v=20261222b"></script>
+<script src="js/3-upgrades/63-accounts.js?v=20261231t"></script>
 <script src="js/3-upgrades/64-road-distance.js?v=20261229a"></script>
 <script src="js/3-upgrades/65-world-resorts.js?v=20261222b"></script>
 <script src="js/3-upgrades/66-menu-saved-trips-and-links.js?v=20261223b"></script>
 <script src="js/3-upgrades/67-trip-checks.js?v=20261223b"></script>
 <script src="js/3-upgrades/68-departure-places.js?v=20261227a"></script>
 <script src="js/3-upgrades/70-look-and-feel.js?v=20261227a"></script>
-<script src="js/3-upgrades/71-home-extras.js?v=20261231h"></script>
+<script src="js/3-upgrades/71-home-extras.js?v=20261231j"></script>
 <script src="js/3-upgrades/72-pass-cards.js?v=20261231d"></script>
 <script src="js/3-upgrades/73-updates-dropdowns.js?v=20261227a"></script>
 <script src="js/3-upgrades/74-pip-finds.js?v=20261224a"></script>
 <script src="js/3-upgrades/75-world-home-cities.js?v=20261230a"></script>
 <script src="js/3-upgrades/76-airline-logos.js?v=20261230a"></script>
 <script src="js/3-upgrades/77-car-and-shuttle-links.js?v=20261231a"></script>
+<script src="js/3-upgrades/78-board-address.js?v=20261222a"></script>
 <script src="js/3-upgrades/69-stay-on-page.js?v=20261224a"></script>
 <script src="js/4-start/99-start-the-app.js?v=20261231a"></script>
 </body>

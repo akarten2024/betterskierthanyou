@@ -4,3 +4,109 @@
 
 [functions]
   directory = "netlify/functions"
+
+# Internal notes, tools and old screenshots stay in the repo but aren't served on the website.
+[[redirects]]
+  from = "/CLAUDE.md"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/FILE-GUIDE.md"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/README.md"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/SETUP-ACCOUNTS.md"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/tools/*"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/images/home-card-book-trip.jpg"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/images/home-card-gear-kit.jpg"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/images/home-card-trip-planner.jpg"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/images/home-split-photo.jpg"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/pg-dark-gear.png"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/pg-dark-mtn.png"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/pg-dark-pass.png"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/pg-dark-suggest.png"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/pg-dark-trip.png"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/pg-light-gear.png"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/pg-light-mtn.png"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/pg-light-pass.png"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/pg-light-suggest.png"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/pg-light-trip.png"
+  to = "/404"
+  status = 404
+  force = true
+
+# Basic security headers. The microphone is allowed only for this site (Pip's talk button).
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"
+    Permissions-Policy = "microphone=(self), camera=(), geolocation=(), payment=(), usb=()"

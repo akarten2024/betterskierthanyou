@@ -50,8 +50,9 @@ function actListHTML(M,c,sub){if(!M)return'<p class="actmsg">Choose a mountain a
   if(!L.list.length)return'<p class="actmsg" role="status">No '+esc(name)+' found near '+esc(M.n)+'. Try another kind above.</p>';
   return'<ul class="actgrid">'+L.list.map(actCard).join("")+'</ul>'+(L.guide?'<p class="fine actguide">Read more in the <a href="'+esc(L.guide.url)+'" target="_blank" rel="noopener">'+esc(L.guide.title)+' travel guide on Wikivoyage</a>.</p>':'')}
 function actCard(p){var meta=[];if(p.type)meta.push(esc(p.type));if(p.price)meta.push(esc(p.price));if(p.mi!=null)meta.push(p.mi+' mi away');
-  var img=p.img&&/^https:\/\/(commons|upload)\.wikimedia\.org\//.test(p.img);
-  return'<li class="acard'+(p.g?' guide':'')+'">'+(img?'<div class="aimg"><img src="'+esc(p.img)+'" alt="" loading="lazy" decoding="async" width="640" height="400" onerror="this.parentNode.remove()"></div>':'')+
+  /* Wikimedia photos show only with their credit (author and license) */
+  var img=p.img&&p.cr&&/^https:\/\/(commons|upload)\.wikimedia\.org\//.test(p.img);
+  return'<li class="acard'+(p.g?' guide':'')+'">'+(img?'<div class="aimg"><img src="'+esc(p.img)+'" alt="" loading="lazy" decoding="async" width="640" height="400" onerror="this.parentNode.remove()">'+(p.cr?'<small class="acr">Photo: <a href="'+esc(p.cr.u)+'" target="_blank" rel="noopener">'+esc(p.cr.a)+'</a>, '+esc(p.cr.l)+'</small>':'')+'</div>':'')+
     '<div class="abody">'+(p.g?'<span class="apick">In the travel guide</span>':'')+'<h3>'+esc(p.n)+'</h3><p class="ameta">'+meta.join('<span aria-hidden="true"> · </span>')+'</p>'+(p.desc?'<p class="adesc">'+esc(p.desc)+'</p>':'')+(p.addr?'<p class="fine">'+esc(p.addr)+'</p>':'')+
     '<div class="abtns">'+(p.web?'<a class="btn ghost sm" href="'+esc(p.web)+'" target="_blank" rel="noopener noreferrer">Website</a>':'')+(p.map?'<a class="btn ghost sm" href="'+esc(p.map)+'" target="_blank" rel="noopener noreferrer">Directions</a>':'')+'</div></div></li>'}
 

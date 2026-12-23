@@ -24,11 +24,11 @@ HEAD = """<!DOCTYPE html>
 <meta property="og:type" content="website"><meta property="og:site_name" content="Ski Trip Kit"><meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}"><meta property="og:url" content="{url}"><meta property="og:image" content="{site}/images/link-preview.png">
 <meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/images/icon-512.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..900&display=swap" rel="stylesheet"><link rel="stylesheet" href="/css/mountain-pages.css">
+<link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link href="/fonts/geist.css" rel="stylesheet"><link rel="stylesheet" href="/css/mountain-pages.css">
 </head><body><header><a class="logo" href="/">Ski Trip Kit</a><nav><a href="/mountains/">All mountains</a><a class="go" href="/">Plan a trip</a></nav></header><main>
 """
-FOOT = """</main><footer><p>Prices are estimates from published window rates; confirm on the mountain's own site before you buy. Epic and Ikon are trademarks of their owners.</p><p><a href="/">Ski Trip Kit</a> · <a href="/#about">About</a> · <a href="/#privacy">Privacy</a></p></footer></body></html>
+FOOT = """</main><footer><p>Prices are estimates from published window rates; confirm on the mountain's own site before you buy. Epic and Ikon are trademarks of their owners.</p><p><a href="/">Ski Trip Kit</a> · <a href="/#about">About</a> · <a href="/#privacy">Privacy</a> · <a href="/#terms">Terms</a> · <a href="/#contact">Contact</a></p></footer></body></html>
 """
 
 def page(m):
