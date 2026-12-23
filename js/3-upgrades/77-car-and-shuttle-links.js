@@ -101,11 +101,20 @@ function apLabel(ap){if(typeof APN!=="undefined"&&APN[ap])return APN[ap];var a=(
 /* [label, url, note] */
 /* car sites want drop-off after pick-up, and some want US-style dates (01/30/2027) */
 function mdy(d){var p=String(d).split("-");return p[1]+"/"+p[2]+"/"+p[0]}
-function carLinks(M,ap,dt,ret){ap=ap||tripAp(M);if(dt&&ret&&ret<=dt)ret=addDays(dt,1);var d=dt&&ret,an=apLabel(ap),L=[];
-  if(ap){L.push(["Kayak cars at "+ap,lk("cars","https://www.kayak.com/cars/"+ap+(d?"/"+dt+"/"+ret:"")),"Compares every company at the airport"]);
-    L.push(["Expedia cars at "+ap,lk("cars","https://www.expedia.com/carsearch?locn="+ap+"&loc2="+ap+(d?"&date1="+mdy(dt)+"&date2="+mdy(ret)+"&time1=1200PM&time2=1200PM":"")),""]);
+/* Pickup and return times follow your flights when you've picked them (owner asked for links that go as far as
+   they can toward booking, Dec 23, 2026): pick up about an hour after you land, return about two hours before your
+   flight home, on the hour. With no flights picked, both stay at noon. */
+function carTimes(dt,ret){var r=typeof rsGet==="function"?rsGet(false):null,h1=12,h2=12;
+  if(r&&r.to&&/^\d\d:\d\d$/.test(r.to.ar||"")){var a=r.to.ar.split(":");h1=+a[0]+1+(+a[1]>0?1:0);if(r.to.nd)dt=addDays(dt,1);if(h1>23){h1-=24;dt=addDays(dt,1)}}
+  if(r&&r.bk&&/^\d\d:\d\d$/.test(r.bk.tm||""))h2=Math.max(0,+r.bk.tm.split(":")[0]-2);
+  if(ret<=dt)ret=addDays(dt,1);return{dt:dt,ret:ret,h1:h1,h2:h2}}
+function ampm(h){return(h%12||12)+"00"+(h<12?"AM":"PM")}
+function hh(h){return(h<10?"0":"")+h+":00"}
+function carLinks(M,ap,dt,ret){ap=ap||tripAp(M);var d=dt&&ret,an=apLabel(ap),L=[],T=d?carTimes(dt,ret):null;if(T){dt=T.dt;ret=T.ret}
+  if(ap){L.push(["Kayak cars at "+ap,lk("cars","https://www.kayak.com/cars/"+ap+(d?"/"+dt+"-"+T.h1+"h/"+ret+"-"+T.h2+"h":"")),"Compares every company at the airport"]);
+    L.push(["Expedia cars at "+ap,lk("cars","https://www.expedia.com/carsearch?locn="+ap+"&loc2="+ap+(d?"&date1="+mdy(dt)+"&date2="+mdy(ret)+"&time1="+ampm(T.h1)+"&time2="+ampm(T.h2):"")),""]);
     L.push(["Rental counters at "+ap+" (map)",gmap("car rental "+an+" airport "+ap),"Enterprise, Hertz, Avis, National, Budget and others"]);
-    L.push(["Turo near "+ap,lk("cars","https://turo.com/us/en/search?location="+encodeURIComponent(an+" airport")+(d?"&startDate="+encodeURIComponent(mdy(dt))+"&startTime=12%3A00&endDate="+encodeURIComponent(mdy(ret))+"&endTime=12%3A00":"")),"Cars from local owners"])}
+    L.push(["Turo near "+ap,lk("cars","https://turo.com/us/en/search?location="+encodeURIComponent(an+" airport")+(d?"&startDate="+encodeURIComponent(mdy(dt))+"&startTime="+encodeURIComponent(hh(T.h1))+"&endDate="+encodeURIComponent(mdy(ret))+"&endTime="+encodeURIComponent(hh(T.h2)):"")),"Cars from local owners"])}
   else L.push(["Car rentals near "+M.n+" (map)",gmap("car rental near "+M.n+", "+(SN[M.s]||M.s)),""]);
   return L}
 /* one operator: a key in SHOP, or [key, Ridebooker route, what it runs] */
@@ -139,6 +148,12 @@ function gtPopHTML(k){if(k==="lodge")return lodgePopHTML();if(k==="tix")return t
   var h='<div class="flph"><div><h2 id="flpt">'+(car?'Rental cars at '+esc(ap):'Airport shuttles to '+esc(M.n))+'</h2><p class="fine">'+
     (car?esc(apLabel(ap))+(dt?' · '+esc(dt):'')+'. Ask for all-wheel drive or snow tires.':'From '+esc(apLabel(ap))+(ops.length?'':'. We don’t know a shuttle company for this mountain, so these search for one.'))+
     '</p></div><button type="button" class="flpx" data-gtclose aria-label="Close">&times;</button></div><div class="flpb"><div class="floptl">';
+  /* shuttle companies' sites can't be opened with a trip filled in, so show what you'll type into them */
+  if(!car){var r=typeof rsGet==="function"?rsGet(false):null,nl=typeof nlOf==="function"?nlOf(S.trip):1,bits=[];
+    if(r&&r.to&&r.to.ar)bits.push("You land "+(dd[0]?fmtd(r.to.nd?addDays(dd[0],1):dd[0])+" at ":"at ")+fmt12(r.to.ar));
+    if(r&&r.bk&&r.bk.tm)bits.push("your flight home leaves "+(dd[1]?fmtd(dd[1])+" at ":"at ")+fmt12(r.bk.tm));
+    bits.push(nl+" "+(nl>1?"people":"person"));
+    h+='<p class="fine" style="margin:0 0 10px;color:var(--ink)"><b>Have this ready:</b> '+esc(bits.join(", "))+'.</p>'}
   if(!car&&ops.length){h+=L.slice(0,ops.length).map(gtRow).join("")+'</div><p class="lab" style="margin:14px 0 6px">Or search</p><div class="floptl">';L=L.slice(ops.length)}
   return h+L.map(gtRow).join("")+'</div><p class="fine" style="margin-top:12px">These open other sites in a new tab. Prices and times are on their sites.</p></div><div class="flpf"><button type="button" class="btn ghost" data-gtclose>Close</button></div>'}
 function lodgePopHTML(){var M=mfind(S.trip.mt),dd=tripDates(),nl=typeof nlOf==="function"?nlOf(S.trip):1,dt=dd[0]&&dd[1]?fmtd(dd[0])+" to "+fmtd(dd[1]):"";

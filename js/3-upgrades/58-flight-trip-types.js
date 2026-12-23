@@ -96,7 +96,10 @@ resLeg=function(key,title,l){if(key==="bk"&&S.trip.ftype==="ow")return"";return 
 
 /* ---------- clicks and typing ---------- */
 function xSave(){if(typeof sessSave==="function")sessSave()}
-function flJump(sel){setTimeout(function(){var el=document.querySelector(sel);if(el){var g=el.closest(".leg")||el;g.scrollIntoView({behavior:"smooth",block:"start"});try{el.focus({preventScroll:true})}catch(e){}}},60)}
+/* After a flight is picked, move to the next leg. If that next spot is a leg's Find flights button, open its list
+   straight away so you don't have to press Find flights again (owner's request, Dec 23, 2026). */
+function flJump(sel){setTimeout(function(){var el=document.querySelector(sel);if(el){var g=el.closest(".leg")||el;g.scrollIntoView({behavior:"smooth",block:"start"});try{el.focus({preventScroll:true})}catch(e){}
+  if(el.classList.contains("flgo"))setTimeout(function(){if(document.body.contains(el))el.click()},250)}},60)}
 document.addEventListener("click",function(e){var t=e.target,b;if(!t.closest)return;
   if(b=t.closest("[data-ftype]")){e.preventDefault();S.trip.ftype=b.dataset.ftype;if(S.trip.ftype==="mc"&&!S.trip.xl.length)S.trip.xl.push(xClean({d:S.trip.dep}));xSave();draw("trip");flJump('[data-ftype="'+S.trip.ftype+'"]');return}
   if(b=t.closest("[data-fsort]")){e.preventDefault();FSORT.by=b.dataset.fsort;flPopRefresh();return}

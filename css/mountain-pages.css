@@ -1,16 +1,17 @@
+@import url(/fonts/righteous.css);
 /* WHAT THIS FILE DOES: The look of the plain mountain pages in mountains/ (made by tools/make-mountain-pages.py),
-   matching the main site's "Trail sign" look (css/trail-sign.css): Barlow Condensed headings, Barlow text, snow
+   matching the main site's "Trail sign" look (css/trail-sign.css): Righteous headings and logo (Dec 23, 2026), Barlow Condensed buttons and numbers, Barlow text, snow
    white, lake ink, trail blue, sign yellow for the main action, small sign-like corners. */
 *{box-sizing:border-box}
 body{margin:0;font:400 17px/1.6 "Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#10243A;background:#F6F8FA;-webkit-font-smoothing:antialiased}
 a{color:#0B5CAD;text-underline-offset:.18em}
 header{display:flex;justify-content:space-between;align-items:center;gap:16px;max-width:1040px;margin:0 auto;padding:14px clamp(16px,4vw,32px);border-bottom:2px solid #10243A}
-.logo{font:700 1.5rem/1 "Barlow Condensed","Arial Narrow",sans-serif;color:#10243A;text-decoration:none}
+.logo{font:400 1.5rem/1 "Righteous","Barlow Condensed","Arial Narrow",sans-serif;font-synthesis:none;color:#10243A;text-decoration:none}
 header nav{display:flex;gap:18px;align-items:center}header nav a{text-decoration:none;font:600 1.15rem "Barlow Condensed","Arial Narrow",sans-serif;color:#10243A}
 header nav a.go,.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:6px;background:#F2C230;color:#10243A;font:700 1.15rem "Barlow Condensed","Arial Narrow",sans-serif;text-decoration:none}
 header nav a.go:hover,.btn:hover{background:#E0B020}
 main{max-width:1040px;margin:24px auto 0;padding:clamp(20px,4vw,40px) clamp(16px,4vw,32px) 56px;background:#fff;border:1px solid #CFD8E3;border-radius:8px}
-h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;letter-spacing:-.005em;line-height:1;margin:0 0 12px}
+h1,h2,h3{font-family:"Righteous","Barlow Condensed","Arial Narrow",sans-serif;font-weight:400;font-synthesis:none;letter-spacing:0;line-height:1.12;margin:0 0 12px}
 h1{font-size:clamp(2.6rem,6vw,4rem);max-width:18ch}h2{font-size:2rem;margin-top:40px}h3{font-size:1.4rem;margin-top:24px}
 .lede{font-size:1.2rem;color:#4A5B6E;max-width:56ch}
 .crumb{margin:0 0 10px;color:#4A5B6E;font-size:.95rem}
