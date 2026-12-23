@@ -116,7 +116,7 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
   e.preventDefault();e.stopImmediatePropagation();
   var l=r[leg];l.al=okAl(o.al)||"XX";l.no=okNo(o.no);l.tm=okTm(o.dep);l.ar=okTm(o.arr);l.nd=o.nextDay?1:0;xSave();flPopClose(1);draw("trip");
   flJump(leg==="to"&&t!=="ow"?"#leg-bk .flgo":t==="mc"&&S.trip.xl.length?"#leg-x0 .flgo":'[data-flno="'+leg+'"]')},true);
-/* The last flight picked: close the box before the page moves on to Book it. */
+/* The last flight picked: close the box before the page moves on to the next question. */
 document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#flpop [data-flpick]"))flPopClose(1)});
 document.addEventListener("change",function(e){var t=e.target,k=t&&t.dataset&&t.dataset.x;if(!k)return;var m=/^(\d)\.(f|t|d|al|tm|ar)$/.exec(k),x=m&&S.trip.xl[+m[1]];if(!x)return;
   var v={};v[m[2]]=t.value;var c=xClean(Object.assign({},x,v));x[m[2]]=c[m[2]];

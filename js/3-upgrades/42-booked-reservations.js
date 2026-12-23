@@ -108,7 +108,10 @@ function flAuto(){}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-fl]");if(b){e.preventDefault();flFind(b.dataset.fl==="bk"?"bk":"to");return}
 b=e.target.closest&&e.target.closest("[data-flpick]");if(!b)return;e.preventDefault();var leg=b.dataset.flpick==="bk"?"bk":"to",o=(FLS[leg].list||[])[+b.dataset.i],r=rsGet(true);if(!o||!r)return;
 var l=r[leg];l.al=okAl(o.al)||"XX";l.no=okNo(o.no);l.tm=okTm(o.dep);l.ar=okTm(o.arr);l.nd=o.nextDay?1:0;
-if(typeof sessSave==="function")sessSave();draw("trip");if(typeof setStep==="function"){setStep(3);window.scrollTo(0,0)}});
+if(typeof sessSave==="function")sessSave();draw("trip");
+/* picking your last flight moves on to the next planner question (Lodging), not straight to Book it, so no
+   question is skipped (owner's request, Dec 22, 2026). Outside the planner questions it stays where you are. */
+if(S.view==="plan"&&S.step===1&&typeof window.wzGo==="function")window.wzGo((S.wz||0)+1)});
 /* changing the airline clears the old list so you never click a stale flight */
 document.addEventListener("change",function(e){var t=e.target,m=t.dataset&&t.dataset.res&&t.dataset.res.match(/^(to|bk)\.al$/);if(m)FLS[m[1]]={st:"",msg:"",key:"",list:[]}},true);
 
