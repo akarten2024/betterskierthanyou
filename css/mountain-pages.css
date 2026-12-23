@@ -1,22 +1,24 @@
 /* WHAT THIS FILE DOES: The look of the plain mountain pages in mountains/ (made by tools/make-mountain-pages.py),
-   matching the main site: Geist, navy ink, glacier blue, pill buttons. */
+   matching the main site's "Trail sign" look (css/trail-sign.css): Barlow Condensed headings, Barlow text, snow
+   white, lake ink, trail blue, sign yellow for the main action, small sign-like corners. */
 *{box-sizing:border-box}
-body{margin:0;font:400 16px/1.6 "Geist",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#0A1B2E;background:#EEF4FA;-webkit-font-smoothing:antialiased}
-a{color:#1667C7}
-header{display:flex;justify-content:space-between;align-items:center;gap:16px;max-width:1040px;margin:0 auto;padding:18px clamp(16px,4vw,32px)}
-.logo{font-weight:800;letter-spacing:-.03em;font-size:1.2rem;color:#0A1B2E;text-decoration:none}
-header nav{display:flex;gap:18px;align-items:center}header nav a{text-decoration:none;font-weight:500;color:#0A1B2E}
-header nav a.go,.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:#1667C7;color:#fff;font-weight:600;text-decoration:none}
-main{max-width:1040px;margin:0 auto;padding:clamp(20px,4vw,40px) clamp(16px,4vw,32px) 56px;background:#fff;border-radius:24px}
-h1,h2,h3{font-weight:800;letter-spacing:-.03em;line-height:1.08;margin:0 0 12px}
-h1{font-size:clamp(2.1rem,5vw,3.2rem);max-width:18ch}h2{font-size:1.6rem;margin-top:40px}h3{font-size:1.1rem;letter-spacing:-.015em;margin-top:24px}
-.lede{font-size:1.15rem;color:#46586E;max-width:56ch}
-.crumb{margin:0 0 10px;color:#46586E;font-size:.95rem}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:32px 0 0;padding:0}
-.facts div{padding:16px 18px;border-radius:16px;background:#EEF4FA}.facts dt{color:#46586E;font-size:.9rem}.facts dd{margin:2px 0 0;font-weight:700;font-size:1.1rem}
+body{margin:0;font:400 17px/1.6 "Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#10243A;background:#F6F8FA;-webkit-font-smoothing:antialiased}
+a{color:#0B5CAD;text-underline-offset:.18em}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;max-width:1040px;margin:0 auto;padding:14px clamp(16px,4vw,32px);border-bottom:2px solid #10243A}
+.logo{font:700 1.5rem/1 "Barlow Condensed","Arial Narrow",sans-serif;color:#10243A;text-decoration:none}
+header nav{display:flex;gap:18px;align-items:center}header nav a{text-decoration:none;font:600 1.15rem "Barlow Condensed","Arial Narrow",sans-serif;color:#10243A}
+header nav a.go,.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:6px;background:#F2C230;color:#10243A;font:700 1.15rem "Barlow Condensed","Arial Narrow",sans-serif;text-decoration:none}
+header nav a.go:hover,.btn:hover{background:#E0B020}
+main{max-width:1040px;margin:24px auto 0;padding:clamp(20px,4vw,40px) clamp(16px,4vw,32px) 56px;background:#fff;border:1px solid #CFD8E3;border-radius:8px}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;letter-spacing:-.005em;line-height:1;margin:0 0 12px}
+h1{font-size:clamp(2.6rem,6vw,4rem);max-width:18ch}h2{font-size:2rem;margin-top:40px}h3{font-size:1.4rem;margin-top:24px}
+.lede{font-size:1.2rem;color:#4A5B6E;max-width:56ch}
+.crumb{margin:0 0 10px;color:#4A5B6E;font-size:.95rem}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;margin:32px 0 0;padding:0;border-top:2px solid #10243A}
+.facts div{padding:14px 16px 14px 0;border-bottom:1px solid #CFD8E3}.facts dt{color:#4A5B6E;font-size:.9rem}.facts dd{margin:2px 0 0;font:700 1.5rem/1.1 "Barlow Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}
 .near{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
-.near a{display:inline-block;padding:8px 14px;border-radius:999px;background:#EEF4FA;text-decoration:none;color:#0A1B2E;font-weight:500}
-.near a:hover{background:#D4E4F6}
-footer{max-width:1040px;margin:0 auto;padding:28px clamp(16px,4vw,32px) 48px;color:#46586E;font-size:.9rem}
-:focus-visible{outline:3px solid #1667C7;outline-offset:2px}
-@media (max-width:560px){header nav a:not(.go){display:none}main{border-radius:0}}
+.near a{display:inline-block;padding:8px 14px;border-radius:6px;border:1.5px solid #CFD8E3;background:#fff;text-decoration:none;color:#10243A;font-weight:500}
+.near a:hover{border-color:#10243A}
+footer{max-width:1040px;margin:0 auto;padding:28px clamp(16px,4vw,32px) 48px;color:#4A5B6E;font-size:.9rem}
+:focus-visible{outline:3px solid #0B5CAD;outline-offset:2px}
+@media (max-width:560px){header nav a:not(.go){display:none}main{border-radius:0;border-left:0;border-right:0;margin-top:0}}

@@ -1,0 +1,140 @@
+/* WHAT THIS FILE DOES: The "Trail sign" look (Dec 2026). It loads last and restyles the whole site; delete this file
+   (and its <link> in index.html) to go back to the look in design.css. Nothing in the JavaScript depends on it.
+   Ideas come from what skiers read on the mountain:
+   - type: Barlow Condensed for headings, prices and buttons (resort and road-sign lettering), Barlow for body text;
+   - colors: cool snow white, lake-ink text, trail-sign blue, lift-tower yellow for totals and the main action,
+     ski-patrol red only for warnings;
+   - small sign-like corners instead of soft bubbles, thin rules instead of a box around everything;
+   - the trip total is shown as a lift ticket (punch hole, perforation, tear-off stub). That is the one bold thing;
+     everything else stays quiet. */
+
+/* ---------- tokens ---------- */
+:root,:root[data-theme="light"],:root[data-theme="dark"]{
+  --snow:#F6F8FA;--ink:#10243A;--trail:#0B5CAD;--sign:#F2C230;--patrol:#C8282D;--rule:#CFD8E3;
+  --bg:var(--snow);--card:#fff;--muted:#4A5B6E;--line:var(--rule);--soft:#E8EEF4;
+  --blue:var(--trail);--blue-ink:#fff;--red:var(--patrol);--good:#1E6B45;--sun:var(--sign);
+  --cta:var(--sign);--cta-ink:var(--ink);
+  --glow:var(--trail);
+  --r-lg:10px;--r-md:8px;--r-sm:6px;
+  --cf:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --bf:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light}
+body.ishome{--bg:var(--snow);--card:#fff;--ink:#10243A;--muted:#4A5B6E;--line:var(--rule);--soft:#E8EEF4;--blue:var(--trail);--blue-ink:#fff;--red:var(--patrol)}
+body.ishome .hero{--ink:#F6F8FA;--muted:#D3DEEA;--line:rgba(255,255,255,.3);--soft:rgba(255,255,255,.1);--blue:#8CC4FF;--blue-ink:#10243A;--card:#10243A}
+body.ishome:not(.past-hero) .top{--ink:#F6F8FA;--muted:#D3DEEA;--line:rgba(255,255,255,.3);--soft:rgba(255,255,255,.12);--card:transparent;--blue:var(--sign);--blue-ink:#10243A}
+
+/* ---------- type ---------- */
+body{font-family:var(--bf);font-size:17px;line-height:1.55;letter-spacing:0;background:var(--bg);color:var(--ink)}
+h1,h2,h3,.sech,.total,.tbox h2,.ft,.h2s,.hero h1,.mh h1{font-family:var(--cf)!important;font-weight:700!important;letter-spacing:-.005em!important;line-height:1!important;color:var(--ink)}
+h1{font-size:clamp(2.4rem,4.4vw,3.6rem)}
+h2{font-size:clamp(1.8rem,2.8vw,2.4rem)}
+h3{font-size:1.45rem}
+.sub,.lede,.hsub,.fine{color:var(--muted)}
+.fine{font-size:.9rem}
+a{color:var(--trail);text-underline-offset:.18em}
+:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--trail);outline-offset:2px}
+.total,.cj b,.bdgrid td b,.pmh i,.hn,.hrow2 b{font-variant-numeric:tabular-nums lining-nums}
+
+/* ---------- no decoration behind the pages ---------- */
+#pgbg,#cglow{display:none!important}
+
+/* ---------- header: a plain white bar with an ink rule, like the top of a trail sign ---------- */
+.top{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:2px solid var(--ink);padding:0}
+.top .wrap{background:transparent;border:0;border-radius:0;height:64px}
+body.ishome:not(.past-hero) .top{background:rgba(16,36,58,.42);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom-color:rgba(255,255,255,.18)}
+.logo{font-family:var(--cf)!important;font-weight:700;font-size:1.55rem;letter-spacing:0!important}
+.dnav button{font-family:var(--cf)!important;font-weight:600;font-size:1.2rem!important;border-radius:var(--r-sm)!important}
+.dnav button.on{background:transparent!important;box-shadow:inset 0 -3px 0 var(--sign)}
+.dnav .ddm{border-radius:var(--r-sm);border:2px solid var(--ink)}
+.dnav .ddm button{font-family:var(--bf)!important;font-size:1rem!important}
+.ibtn,.top .ibtn{border-radius:var(--r-sm)}
+.askpip,.top .askpip{background:var(--sign);color:var(--ink);border-color:var(--sign);font-family:var(--cf)!important;font-size:1.1rem;font-weight:700}
+body.ishome:not(.past-hero) .top .askpip{color:#10243A}
+.ban .wrap{background:var(--soft);border-radius:var(--r-sm);border-left:4px solid var(--sign)}
+
+/* ---------- buttons, fields, chips: sign plates ---------- */
+.btn{font-family:var(--cf)!important;font-weight:700;font-size:1.15rem;letter-spacing:.01em;border-radius:var(--r-sm);background:var(--trail);color:#fff}
+.btn:hover{background:#094C8F!important}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn.ghost:hover{background:var(--ink)!important;color:#fff}
+.btn.sm{border-radius:var(--r-sm);font-size:1rem}
+.tkt .hsearch .btn,.hero .btn:not(.ghost){background:var(--sign);color:var(--ink);font-family:var(--cf)!important;font-weight:700;font-size:1.25rem}
+.tkt .hsearch .btn:hover,.hero .btn:not(.ghost):hover{background:#E0B020!important}
+.txt,.f input[type=number],select{border:1.5px solid #B8C5D3;border-radius:var(--r-sm)}
+.txt:focus,select:focus{border-color:var(--trail)}
+.chip,.fsb{border-radius:var(--r-sm);font-weight:600}
+.chip.on,.pre.on,.fsb[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.sb.on{border-bottom-color:var(--sign)}
+.uptag,.apick,.pcchk{border-radius:4px}
+.lnkb,.lnk{color:var(--trail)}
+
+/* ---------- cards: lighter, smaller corners, no glow on hover ---------- */
+.card{border-radius:var(--r-md)!important;border-color:var(--rule)}
+.fc:hover,.fc:focus-visible,.pm:hover,.pm:focus-visible{background:var(--card);border-color:var(--ink)!important}
+.cj{border-radius:var(--r-sm)}
+.cj:hover{border-color:var(--ink)}
+.hprog i,.hlbar i{background:var(--trail)}
+
+/* ---------- planner stage bar: three plates on a rail ---------- */
+.stepper2 .stb{border-radius:var(--r-sm)!important}
+.stepper2 .stb span{font-family:var(--cf)!important;font-size:1.1rem!important;font-weight:600}
+
+/* ---------- home ---------- */
+.hero h1{font-size:clamp(3.4rem,8.4vw,7.4rem)!important;line-height:.9!important;letter-spacing:-.01em!important;max-width:11ch;color:#F6F8FA}
+.hero .hsub,.hero .lede{font-size:1.2rem;max-width:44ch}
+.how3 b,.hn,.faq summary,.pmh i,.pm b,.hrow2 b,.hrow2:before,.pcname,.acttt,.m7n{font-family:var(--cf)!important}
+.hn{color:var(--trail)}
+.hrow2:before{color:var(--ink)}
+.faq summary{font-size:1.45rem;font-weight:600}
+.faq details{border-bottom:1px solid var(--rule)}
+
+/* ---------- passes ---------- */
+.pcface{border-radius:var(--r-md)!important}
+.pcard.on .pcface{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--sign)}
+.pcname{font-weight:700;letter-spacing:-.005em}
+
+/* ---------- trip board ---------- */
+.bdgw{--bdn:var(--ink);border:2px solid var(--ink);border-radius:var(--r-md)}
+.bdband{background:var(--ink);padding:22px 26px 20px}
+.bdband .bdtop .lab{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.bdband h1{font-size:clamp(2.4rem,5.4vw,4.2rem)!important;line-height:.92!important}
+.bdband p{color:#D3DEEA}
+.bdsave{border-radius:var(--r-sm);font-family:var(--cf);font-size:1.05rem;font-weight:700}
+.bdgrid thead th{background:var(--ink)}
+.bdgrid thead th:not(.bdq){background:var(--sign);color:var(--ink);border-left:2px dashed rgba(16,36,58,.45)}
+.bdgrid thead th:not(.bdq) span{font-family:var(--cf);font-weight:600}
+.bdgrid thead th.bdq{color:var(--ink);border-bottom:2px solid var(--ink)}
+
+/* ---------- the lift ticket: the trip total in the cost breakdown ----------
+   A white ticket with an ink border, a yellow header strip with the mountain, a punch hole, and a perforated
+   line (with notches cut from both edges) above the cost list, the tear-off stub. */
+#res-trip .tsum{--tk-pad:22px;position:relative!important;background:#fff!important;border:2px solid var(--ink);border-radius:var(--r-md);
+  padding:0 var(--tk-pad) var(--tk-pad)!important;margin:0 0 16px!important;overflow:visible}
+#res-trip .tsum>.lab{margin:0 calc(var(--tk-pad)*-1) 14px!important;padding:10px var(--tk-pad) 9px;background:var(--sign);border-radius:6px 6px 0 0;
+  border-bottom:2px solid var(--ink);font-family:var(--cf);font-weight:700;font-size:1.2rem;color:var(--ink)}
+#res-trip .tsum:before{content:"";position:absolute;top:10px;right:16px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:2px solid var(--ink)}
+#res-trip .tsum .total{font-size:clamp(3.2rem,6vw,4.6rem)!important;line-height:.95!important;letter-spacing:-.01em!important}
+#res-trip .tsum .cjump{position:relative;margin:18px 0 0;padding-top:18px;border-top:2px dashed var(--ink)}
+#res-trip .tsum .cjump:before,#res-trip .tsum .cjump:after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:2px solid var(--ink)}
+#res-trip .tsum .cjump:before{left:calc(var(--tk-pad)*-1 - 13px);clip-path:inset(0 0 0 50%)}
+#res-trip .tsum .cjump:after{right:calc(var(--tk-pad)*-1 - 13px);clip-path:inset(0 50% 0 0)}
+#res-trip .tsum .cj b{font-family:var(--cf);font-size:1.35rem;font-weight:700}
+
+/* ---------- design.css forces pill shapes with !important; sign plates instead ---------- */
+.btn,.btn.sm,.hero .tkt .hsearch .txt,.hero .tkt .hsearch .btn,.hero .tkt .hrow .btn.ghost,.stepper.stepper2,.stepper2 .stb,.chip,.fsb{border-radius:var(--r-sm)!important}
+.uptag,.apick,.pcchk,.bdg,.bdbk,.lodtag,.prt,.hvsnd{border-radius:4px!important}
+.hlbar{border-radius:2px}
+.stepper2 .stb[aria-current],.stepper2 .stb.on{background:var(--ink)!important;color:#fff!important}
+.bdtop{justify-content:flex-end}
+
+/* the cost breakdown sits on the page, so the ticket's punch hole and notches cut into the snow, not into a box */
+#res-trip.card{background:transparent!important;border:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important;padding-top:0!important}
+
+/* ---------- small screens ---------- */
+@media (max-width:700px){
+  body{font-size:16px}
+  .hero h1{font-size:clamp(3rem,15vw,4.6rem)!important}
+  #res-trip .tsum{--tk-pad:16px}
+  .bdband{padding:16px 16px 14px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}

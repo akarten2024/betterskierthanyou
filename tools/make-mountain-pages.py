@@ -24,8 +24,8 @@ HEAD = """<!DOCTYPE html>
 <meta property="og:type" content="website"><meta property="og:site_name" content="Ski Trip Kit"><meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}"><meta property="og:url" content="{url}"><meta property="og:image" content="{site}/images/link-preview.png">
 <meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/images/icon-512.png">
-<link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link href="/fonts/geist.css" rel="stylesheet"><link rel="stylesheet" href="/css/mountain-pages.css">
+<link rel="preload" href="/fonts/barlow-condensed-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link href="/fonts/barlow.css" rel="stylesheet"><link rel="stylesheet" href="/css/mountain-pages.css">
 </head><body><header><a class="logo" href="/">Ski Trip Kit</a><nav><a href="/mountains/">All mountains</a><a class="go" href="/">Plan a trip</a></nav></header><main>
 """
 FOOT = """</main><footer><p>Prices are estimates from published window rates; confirm on the mountain's own site before you buy. Epic and Ikon are trademarks of their owners.</p><p><a href="/">Ski Trip Kit</a> · <a href="/#about">About</a> · <a href="/#privacy">Privacy</a> · <a href="/#terms">Terms</a> · <a href="/#contact">Contact</a></p></footer></body></html>
@@ -41,7 +41,7 @@ def page(m):
     app = "/#mtn=" + quote(n)
     h = HEAD.format(title=e(title), desc=e(desc), url=e(url), site=SITE)
     h += f'<p class="crumb"><a href="/mountains/">Mountains</a> / {e(w)}</p><h1>Plan a ski trip to {e(n)}</h1>'
-    h += f'<p class="lede">See what a trip to {e(n)} costs for your whole group: lift tickets, lodging, flights or gas, rentals and food, with each person\'s share.</p>'
+    h += f'<p class="lede">See what a trip to {e(n)} costs for your whole group: lift tickets, lodging, flights or gas, and rentals, with each person\'s share.</p>'
     h += f'<p><a class="btn" href="{e(app)}">See the full trip cost</a></p><dl class="facts">'
     h += f'<div><dt>Where</dt><dd>{e(w)}</dd></div>'
     h += f'<div><dt>Day lift ticket</dt><dd>About ${m["d"]} at the window</dd></div>'

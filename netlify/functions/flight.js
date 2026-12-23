@@ -101,7 +101,8 @@ exports.handler = async (event) => {
   const pick = (v) => (no ? v.filter((o) => o.al === al || !al).filter((o) => (o.nos || []).some((n) => n.replace(/^[A-Z0-9]{2}0*/, "") === no)) : v.slice(0, 30));
   // No match for that number: also send that airline's other flights on the route, so the visitor can pick theirs.
   const strip = (v) => v.map((x) => { const y = Object.assign({}, x); delete y.bt; return y; });
-  const reply = (v) => { const o = strip(pick(v)); return no && !o.length ? { options: o, near: strip(v.filter((x) => x.al === al).slice(0, 8)) } : { options: o }; };
+  // at = when Google Flights was really asked (a cached answer keeps its first time), so the site can say "checked 20 min ago"
+  const reply = (v, at) => { const st = (l) => l.map((x) => Object.assign({}, x, { at })); const o = st(strip(pick(v))); return no && !o.length ? { options: o, near: st(strip(v.filter((x) => x.al === al).slice(0, 8))), at } : { options: o, at }; };
   const date = String(q.d || "");
   const aps = (v) => [...new Set(String(v || "").toUpperCase().split(/[,\/\s]+/).filter(Boolean))].slice(0, 5);
   const fromL = aps(q.from), toL = aps(q.to), from = fromL.join(","), to = toL.join(",");
@@ -153,12 +154,12 @@ exports.handler = async (event) => {
 
   const ck = al + "|" + date + "|" + from + to;
   const hit = cache.get(ck);
-  if (hit && now - hit.t < 3 * 3600000) return json(200, reply(hit.v), { "Cache-Control": "public, max-age=1800" });
+  if (hit && now - hit.t < 3 * 3600000) return json(200, reply(hit.v, hit.t), { "Cache-Control": "public, max-age=1800" });
 
   try {
     const v = await lookup(date, from, to, al);
     cache.set(ck, { t: now, v }); if (cache.size > 500) cache.clear();
-    return json(200, reply(v), { "Cache-Control": "public, max-age=1800" });
+    return json(200, reply(v, now), { "Cache-Control": "public, max-age=1800" });
   } catch (e) {
     return e && e.rate ? json(429, { error: "slow down" }) : json(502, { error: "flight service failed" });
   }
