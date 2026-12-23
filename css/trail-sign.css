@@ -43,12 +43,12 @@ a{color:var(--trail);text-underline-offset:.18em}
 .top .wrap{background:transparent;border:0;border-radius:0;height:64px}
 body.ishome:not(.past-hero) .top{background:rgba(16,36,58,.42);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom-color:rgba(255,255,255,.18)}
 .logo{font-family:var(--cf)!important;font-weight:700;font-size:1.55rem;letter-spacing:0!important}
-.dnav button{font-family:var(--cf)!important;font-weight:600;font-size:1.2rem!important;border-radius:var(--r-sm)!important}
+.dnav button{font-family:var(--cf)!important;font-weight:600;font-size:1.38rem!important;border-radius:var(--r-sm)!important}
 .dnav button.on{background:transparent!important;box-shadow:inset 0 -3px 0 var(--sign)}
 .dnav .ddm{border-radius:var(--r-sm);border:2px solid var(--ink)}
 .dnav .ddm button{font-family:var(--bf)!important;font-size:1rem!important}
 .ibtn,.top .ibtn{border-radius:var(--r-sm)}
-.askpip,.top .askpip{background:var(--sign);color:var(--ink);border-color:var(--sign);font-family:var(--cf)!important;font-size:1.1rem;font-weight:700}
+.askpip,.top .askpip{background:var(--sign);color:#10243A!important;border-color:var(--sign);font-family:var(--cf)!important;font-size:1.1rem;font-weight:700}
 body.ishome:not(.past-hero) .top .askpip{color:#10243A}
 .ban .wrap{background:var(--soft);border-radius:var(--r-sm);border-left:4px solid var(--sign)}
 
@@ -58,7 +58,7 @@ body.ishome:not(.past-hero) .top .askpip{color:#10243A}
 .btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
 .btn.ghost:hover{background:var(--ink)!important;color:#fff}
 .btn.sm{border-radius:var(--r-sm);font-size:1rem}
-.tkt .hsearch .btn,.hero .btn:not(.ghost){background:var(--sign);color:var(--ink);font-family:var(--cf)!important;font-weight:700;font-size:1.25rem}
+.tkt .hsearch .btn,.hero .btn:not(.ghost){background:var(--sign);color:#10243A!important;font-family:var(--cf)!important;font-weight:700;font-size:1.25rem}
 .tkt .hsearch .btn:hover,.hero .btn:not(.ghost):hover{background:#E0B020!important}
 .txt,.f input[type=number],select{border:1.5px solid #B8C5D3;border-radius:var(--r-sm)}
 .txt:focus,select:focus{border-color:var(--trail)}
@@ -111,7 +111,7 @@ body.ishome:not(.past-hero) .top .askpip{color:#10243A}
 #res-trip .tsum{--tk-pad:22px;position:relative!important;background:#fff!important;border:2px solid var(--ink);border-radius:var(--r-md);
   padding:0 var(--tk-pad) var(--tk-pad)!important;margin:0 0 16px!important;overflow:visible}
 #res-trip .tsum>.lab{margin:0 calc(var(--tk-pad)*-1) 14px!important;padding:10px var(--tk-pad) 9px;background:var(--sign);border-radius:6px 6px 0 0;
-  border-bottom:2px solid var(--ink);font-family:var(--cf);font-weight:700;font-size:1.2rem;color:var(--ink)}
+  border-bottom:2px solid var(--ink);font-family:var(--cf);font-weight:700;font-size:1.2rem;color:#10243A}
 #res-trip .tsum:before{content:"";position:absolute;top:10px;right:16px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:2px solid var(--ink)}
 #res-trip .tsum .total{font-size:clamp(3.2rem,6vw,4.6rem)!important;line-height:.95!important;letter-spacing:-.01em!important}
 #res-trip .tsum .cjump{position:relative;margin:18px 0 0;padding-top:18px;border-top:2px dashed var(--ink)}
@@ -129,6 +129,37 @@ body.ishome:not(.past-hero) .top .askpip{color:#10243A}
 
 /* the cost breakdown sits on the page, so the ticket's punch hole and notches cut into the snow, not into a box */
 #res-trip.card{background:transparent!important;border:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important;padding-top:0!important}
+
+/* ---------- text on photos: bright white, bold, with a soft shadow so it reads on any picture ---------- */
+.acthero h2,.acthero h2 span,.acthero p{color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.6),0 2px 14px rgba(0,0,0,.45)}
+.acthero h2{font-size:clamp(2.2rem,4vw,3rem)!important;line-height:.95!important}
+.acthero h2 span{font-family:var(--bf);font-weight:600;font-size:1.15rem;opacity:1;letter-spacing:0}
+.acthero p{font-weight:500;opacity:1;font-size:1.05rem}
+.acthero::before{background:linear-gradient(90deg,rgba(6,16,30,.88),rgba(6,16,30,.55) 60%,rgba(6,16,30,.25))}
+.acttt{color:#fff!important;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.6),0 2px 12px rgba(0,0,0,.45)}
+.acttd{color:#fff!important;font-weight:500;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+
+/* ---------- cost breakdown: a size up, so the rows read easily (owner asked, Dec 22, 2026) ---------- */
+#res-trip .crow .rowjump b,#res-trip .crow>div>b{font-family:var(--cf);font-size:1.6rem;font-weight:600}
+#res-trip .crow small{font-size:1.02rem;line-height:1.45}
+#res-trip .crow>b{font-size:1.55rem!important}
+#res-trip .incbtn{font-size:.98rem}
+#res-trip .tsum .cj span{font-size:.98rem}
+#res-trip .tsum .cj b{font-size:1.6rem!important}
+#res-trip .tsum .sub,#res-trip .tsum .gnote2{font-size:1.08rem}
+#res-trip .bdbk,#res-trip .bkd{font-size:.85rem}
+
+/* saved trips count: dark number on the yellow badge */
+.svn{background:#F2C230!important;color:#10243A!important}
+
+/* saved trips and account pop-ups: always solid white, even over the home video */
+.acctpop,body.ishome .acctpop{--card:#fff;--ink:#10243A;--muted:#4A5B6E;--line:#CFD8E3;--soft:#EEF2F6;
+  background:#fff!important;color:#10243A!important;border:2px solid #10243A!important;border-radius:10px!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 12px 32px rgba(16,36,58,.28)!important}
+.acctpop *{text-shadow:none}
+.acctpop .accth,.acctpop button,.acctpop a:not(.btn){color:#10243A}
+.acctpop .fine,.acctpop small{color:#4A5B6E!important;opacity:1!important}
+.acctpop button:not(.btn){background:#fff;border-color:#CFD8E3}
 
 /* ---------- small screens ---------- */
 @media (max-width:700px){
