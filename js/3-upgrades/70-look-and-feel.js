@@ -28,8 +28,9 @@ function pgBg(){var i=pgImg();if(i===PGNOW)return;PGNOW=i;var el=$("pgbg");if(!e
   if(!i){el.className="";return}var nx=new Image();nx.onload=function(){if(PGNOW!==i)return;el.style.backgroundImage="url(images/"+i+".jpg)";el.className="on"};nx.src="images/"+i+".jpg"}
 (function(o){go=function(){var r=o.apply(this,arguments);pgBg();return r}})(go);
 (function(o){setStep=function(){var r=o.apply(this,arguments);pgBg();return r}})(setStep);
-document.addEventListener("click",function(){setTimeout(pgBg,0)});
-pgBg();
+/* The Trail sign look (css/trail-sign.css) hides #pgbg, so its photos are no longer downloaded at all.
+   To bring the page photos back, delete the next line and the #pgbg rule in trail-sign.css. */
+pgBg=function(){};
 
 /* ---------- 3. a light that follows the mouse ---------- */
 (function(){try{if(!matchMedia("(hover:hover) and (pointer:fine)").matches)return}catch(e){return}
