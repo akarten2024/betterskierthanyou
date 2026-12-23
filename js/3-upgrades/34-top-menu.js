@@ -1,7 +1,7 @@
 /* WHAT THIS FILE DOES: The top menu bar and its dropdowns. */
 /* ===== top nav: bigger text and dropdown menus ===== */
 var DDM={plan:[["Trip planner","plan:trip"],["Cost breakdown","plan:cost"],["Book it","plan:book"]],
-pass:[["Help me find a pass","pass:quiz"],["My passes and season","pass:my"]],
+pass:[["My passes and season","pass:my"],["Help me find a pass","pass:quiz"]],
 gear:[["Build my kit","gear:kit"],["Rent vs. buy","gear:rb"],["Sizing help","gear:size"]]};
 (function(){var nav=document.querySelector(".dnav");if(!nav)return;
 Array.prototype.slice.call(nav.querySelectorAll("button[data-nav]")).forEach(function(b){var k=b.dataset.nav,items=DDM[k];if(!items)return;
