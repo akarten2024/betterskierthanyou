@@ -161,6 +161,22 @@ body.ishome:not(.past-hero) .top .askpip{color:#10243A}
 .acctpop .fine,.acctpop small{color:#4A5B6E!important;opacity:1!important}
 .acctpop button:not(.btn){background:#fff;border-color:#CFD8E3}
 
+/* destination page (83): dropdown row, state tag, sign-style mountain rows */
+.dfrow{margin-top:12px}
+.sttag{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 0}
+.sttag button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:0;border-radius:6px;background:#10243A;color:#fff;font:600 1rem var(--bf);cursor:pointer}
+.sttag button span{font-size:1.2rem;line-height:1}
+.sttag button:hover{background:#1d3956}
+#mlist{margin-top:14px;background:#fff;border:1.5px solid var(--rule);border-radius:8px;overflow:hidden}
+#mlist .mt{border:0!important;border-bottom:1px solid #E3E9F0!important;border-radius:0!important;padding:12px 16px!important;background:#fff;margin:0!important}
+#mlist .mt:last-of-type{border-bottom:0!important}
+#mlist .mt>span{font-family:var(--cf);font-weight:700;font-size:1.3rem;line-height:1.15}
+#mlist .mt>span small{font-family:var(--bf);font-weight:400;font-size:.92rem;color:#4A5B6E;margin-top:2px}
+#mlist .mt>b{font-family:var(--cf);font-weight:700;font-size:1.4rem;color:#10243A}
+#mlist .mt:hover{background:#F2F6FA}
+#mlist .mt.on{background:#FFF6D6;box-shadow:inset 4px 0 0 #F2C230}
+#mlist>.fine{padding:10px 16px;margin:0}
+
 /* ---------- small screens ---------- */
 @media (max-width:700px){
   body{font-size:16px}
