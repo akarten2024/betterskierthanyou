@@ -239,3 +239,7 @@ small,.mt small,.pk small,.wzsum small{font-size:.92rem}
 .bbar button{font-size:.8rem!important}
 #mlist .mtst{font-size:.95em}
 .pk small,.pcard small,#v-mtn small,.mhp,.prp,#v-mtn a.lnk,.lodtag,.legend,.hvsnd,.dates span,label.f span{font-size:.92rem!important}
+/* Home headline: option B (owner's pick, Dec 23, 2026), about 72px on a laptop, on two lines
+   ("Your whole ski trip," / "in one plan"; the break is in index.html). Phones size it to the screen (about 36px on a 375px phone) so it stays on two lines there too. */
+.hero h1{font-size:clamp(2.6rem,5.6vw,4.5rem)!important;max-width:none!important}
+@media (max-width:560px){.hero h1{font-size:min(2.9rem,calc((100vw - 40px) / 9.3))!important}}
