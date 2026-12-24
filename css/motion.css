@@ -92,3 +92,16 @@ details[open]>summary~*{animation:m-fade-up .26s var(--ease-out) both}
   animation:pipspray .85s ease-out forwards}
 @keyframes pipspray{0%{transform:scale(.3);opacity:0}25%{opacity:1}100%{transform:scale(1.6) translateY(-6px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.pipspray{display:none}}
+/* Pip's snow line (88-pip-ski-in.js) */
+.piptrail{position:fixed;left:0;top:0;z-index:29;pointer-events:none;overflow:visible;transition:opacity 1s ease}
+.piptrail.out{opacity:0}
+.piptrail polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.piptrail .pt-glow{stroke:rgba(120,140,165,.28);stroke-width:9}
+.piptrail .pt-line{stroke:#fff;stroke-width:4;filter:drop-shadow(0 1px 1px rgba(13,21,38,.3))}
+@media (max-width:560px){.piptrail .pt-line{stroke-width:3}.piptrail .pt-glow{stroke-width:7}}
+/* the stand-in Pip with two separate skis that does the ski-in run (88-pip-ski-in.js) */
+.piprider{position:fixed;z-index:46;pointer-events:none;filter:drop-shadow(0 4px 8px rgba(13,21,38,.28))}
+.piprider .pipbody{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.pipski{position:absolute;background:#2457ff;transform-origin:50% 50%;overflow:hidden}
+.pipski b{position:absolute;top:0;height:100%;background:#ffc93c}
+@media (prefers-reduced-motion:reduce){.piptrail,.piprider{display:none}}

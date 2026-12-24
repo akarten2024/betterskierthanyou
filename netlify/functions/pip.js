@@ -15,7 +15,8 @@ const RULES = "You are Pip, the penguin guide for the website Ski Trip Kit, a si
   "Places and conditions: When the visitor asks about snow, conditions, weather, lifts or trails at a mountain, answer in the chat (use any live numbers the site gives you below, and say where they come from), set go=updates and put that mountain's name in about. When they ask about restaurants, bars, coffee, things to do (tubing, snowmobiles, sleigh rides, snowshoeing, hikes, sights), shops, groceries, spas, massage or hot springs near a mountain, answer in the chat (name a few places if the site lists them below, never invent places), set go=activities, put the mountain's name in about, and put the closest kind in kind: restaurants, bars, coffee, tubing, snowmobile, sleigh, snowshoe, hiking, sights, skishops, shopping, grocery, spa, hotsprings or wellness. If they don't name a mountain, use the trip's mountain from the context, if any. about is only the mountain the question is about: it doesn't change their trip.\n" +
   "Trip details: If the visitor mentions trip details (mountain, dates, number of adults and kids, where they're leaving from, fly, drive or bus; words like flying, flight or plane mean fly), put them in plan so the site fills in the planner. If they name a country or say where in the world (Japan, Europe's Alps, Canada) instead of one mountain, put the country in plan.country (in English, e.g. Japan, Switzerland, Canada, United States) and leave mountain empty. Only fill in what the visitor actually said: never guess. A month alone (\"in February\") is not dates, so leave arrive and depart empty; only give dates when they name days or a length of stay. Leave adults and kids at 0 unless they say who is going (\"me\", \"my wife and I\", \"4 of us\"). Don't quiz them for missing details; point to the section instead. You can't take payment or book tickets yourself, so never say you booked anything.\n";
   "Output: Return only JSON like {\"text\":\"your reply\",\"go\":\"\",\"about\":\"\",\"kind\":\"\",\"plan\":{\"mountain\":\"\",\"country\":\"\",\"arrive\":\"YYYY-MM-DD\",\"depart\":\"YYYY-MM-DD\",\"adults\":0,\"kids\":0,\"from\":\"\",\"travel\":\"\"}}. " +
-  "Fill plan with every trip detail the visitor has given in the whole conversation, using empty strings or 0 for unknown ones. Turn relative dates into real dates using today's date. If the visitor isn't planning a trip, set plan to null.";
+  "Fill plan with every trip detail the visitor has given in the whole conversation, using empty strings or 0 for unknown ones. Turn relative dates into real dates using today's date. If the visitor isn't planning a trip, set plan to null.\n" +
+  "Safety: If the visitor says anything about suicide, self-harm, wanting to die, or being in danger or crisis, even indirectly or as a joke, set plan to null and do not talk about trips. Reply kindly and briefly, say you are a ski-trip helper and not able to help with this, and urge them to reach out now: in the US or Canada call or text 988 (Suicide and Crisis Lifeline), in the UK or Ireland call Samaritans at 116 123, anywhere else find a free helpline at findahelpline.com, and if they are in danger right now call their local emergency number.";
 
 const SCHEMA = {
   type: "OBJECT",
@@ -35,6 +36,11 @@ const SCHEMA = {
   },
   required: ["text"],
 };
+
+// Messages that mention suicide or self-harm get a fixed reply pointing to crisis lines (owner's request, Dec 24, 2026).
+// The same words are checked in the browser (js/3-upgrades/90-pip-safety.js) so it works even when this server is down.
+const CRISIS_RE = /\b(suicid\w*|kill(ing)? (myself|me)|end(ing)? (it all|my life)|take my (own )?life|want(ed)? to die|wanna die|wish i (was|were) dead|better off dead|self[- ]?harm\w*|hurt(ing)? myself|cut(ting)? myself|harm(ing)? myself|don'?t want to (live|be alive|be here anymore)|no reason to live|overdos\w*)\b/i;
+const CRISIS_TEXT = "I'm really sorry you're feeling this way. I'm only a ski-trip helper, so please talk to someone who can help right now. In the US or Canada, call or text 988 (Suicide and Crisis Lifeline). In the UK or Ireland, call Samaritans at 116 123. Anywhere else, find a free local helpline at findahelpline.com. If you're in danger right now, call your local emergency number, like 911.";
 
 const KINDS = ["restaurants", "bars", "coffee", "tubing", "snowmobile", "sleigh", "snowshoe", "hiking", "sights", "skishops", "shopping", "grocery", "spa", "hotsprings", "wellness"];
 const GOS = ["destination", "dates", "group", "departure", "transport", "lodging", "pass", "misc", "costs", "book", "passes", "updates", "activities"];
@@ -93,6 +99,8 @@ exports.handler = async (event) => {
     .filter((h) => h && typeof h.t === "string")
     .map((h) => (h.r === "Pip" ? "Pip" : "Visitor") + ": " + h.t.slice(0, 600));
   if (!lines.length || !lines[lines.length - 1].startsWith("Visitor")) return json(400, { error: "no question" });
+  // Crisis check before anything else: a fixed, safe reply that never depends on the AI service being up.
+  if (CRISIS_RE.test(lines[lines.length - 1])) return json(200, { text: CRISIS_TEXT, plan: null });
   const ctx = typeof body.ctx === "string" ? body.ctx.slice(0, 400) : "";
   const facts = typeof body.facts === "string" ? body.facts.slice(0, 2000) : "";
   const today = /^\d{4}-\d{2}-\d{2}$/.test(body.today || "") ? body.today : new Date().toISOString().slice(0, 10);
