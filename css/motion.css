@@ -104,4 +104,10 @@ details[open]>summary~*{animation:m-fade-up .26s var(--ease-out) both}
 .piprider .pipbody{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
 .pipski{position:absolute;background:#2457ff;transform-origin:50% 50%;overflow:hidden}
 .pipski b{position:absolute;top:0;height:100%;background:#ffc93c}
-@media (prefers-reduced-motion:reduce){.piptrail,.piprider{display:none}}
+/* Pip's page-change entrances (91-pip-page-entrance.js) */
+.pipdot{position:fixed;z-index:47;border-radius:50%;background:#fff;pointer-events:none;box-shadow:0 0 0 .5px rgba(120,140,165,.4)}
+.pipball{position:fixed;z-index:46;border-radius:50%;pointer-events:none;transform-origin:50% 100%;background:radial-gradient(circle at 35% 30%,#fff,#e4ebf2 60%,#b9c8d8);box-shadow:0 2px 4px rgba(0,0,0,.15)}
+.pipmound{position:fixed;z-index:47;pointer-events:none;transform-origin:50% 100%;border-radius:50% 50% 8px 8px;background:radial-gradient(circle at 50% 20%,#fff,#e3eaf2)}
+.pipwipe{position:fixed;inset:0;z-index:45;pointer-events:none;background:var(--bg)}
+.pipband{position:fixed;top:0;bottom:0;left:0;width:110px;z-index:45;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,0),#fff 60%,rgba(255,255,255,0))}
+@media (prefers-reduced-motion:reduce){.piptrail,.piprider,.pipdot,.pipball,.pipmound,.pipwipe,.pipband{display:none}}

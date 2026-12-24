@@ -4,11 +4,11 @@
    Pip then lands in its usual spot in the bottom right and stays there. The run takes about 2.4 seconds.
    How: a stand-in Pip (the same drawing, but with two separate skis) does the run while the real Pip is hidden;
    when they land, the skis close up into the normal ski shape and the real Pip takes over. It works on whichever
-   Pip is showing (the big one on the home page or the Ask Pip button on other pages), plays once per visit, and
-   not at all for people whose device is set to reduce motion. The real Pip can be clicked the whole time. */
+   Pip is showing (the big one on the home page or the Ask Pip button on other pages), plays every time the site
+   opens or is refreshed (owner's request, Dec 24, 2026), and not at all for people whose device is set to reduce motion. The real Pip can be clicked the whole time. */
 (function(){
-var KEY="pipSkiIn",NS="http://www.w3.org/2000/svg",D=2400,WAIT=350,N=120,TE=0.92;
-function skip(){try{if(sessionStorage.getItem(KEY))return true}catch(e){}return!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)}
+var NS="http://www.w3.org/2000/svg",D=2400,WAIT=350,N=120,TE=0.92;
+function skip(){return!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)}
 function visible(el){if(!el)return false;var r=el.getBoundingClientRect(),cs=getComputedStyle(el);return r.width>0&&r.height>0&&cs.display!=="none"&&cs.visibility!=="hidden"}
 function sm(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
 /* Pip without the joined skis, made once from the page's own Pip drawing */
@@ -17,7 +17,6 @@ function bodySymbol(){if(document.getElementById("pipns"))return true;var src=do
   src.parentNode.appendChild(s);return true}
 function run(){var pip=[document.querySelector("#hero .hpipbig"),document.getElementById("pipfab")].filter(visible)[0];
   if(!pip||!pip.animate||!bodySymbol())return;
-  try{sessionStorage.setItem(KEY,"1")}catch(e){}
   var box=pip.tagName.toLowerCase()==="svg"?pip:(pip.querySelector("svg")||pip),r=box.getBoundingClientRect(),W=innerWidth,
       s=Math.min(r.width/160,r.height/200),ox=(r.width-160*s)/2,oy=(r.height-200*s)/2,   /* drawing units to pixels */
       footX=ox+80*s,footY=oy+182*s,                       /* where the skis touch the snow, inside Pip's box */
@@ -73,7 +72,7 @@ function tracks(TR,an){var sv=document.createElementNS(NS,"svg");sv.setAttribute
   document.body.appendChild(sv);
   an.finished.then(function(){setTimeout(function(){sv.classList.add("out");setTimeout(function(){sv.remove()},1100)},1400)},function(){sv.remove()})}
 /* for testing in the browser: pipSkiIn() plays it again */
-window.pipSkiIn=function(){try{sessionStorage.removeItem(KEY)}catch(e){}return run()};
+window.pipSkiIn=function(){return run()};
 function auto(){if(!skip())run()}
 if(document.readyState==="complete")setTimeout(auto,0);else addEventListener("load",function(){setTimeout(auto,0)});
 })();
