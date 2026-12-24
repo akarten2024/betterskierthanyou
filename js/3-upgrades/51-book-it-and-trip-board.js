@@ -32,6 +32,7 @@ function parts(){var P=bkPlan(),s=P.s,M=P.M,c=P.c,ip=indiv(tcalc(tsettings(M))),
   var Q=splitCost(tsettings(M));if(Q.on)ip={it:Q.mine.it,tot:Q.mine.tot};
   /* in a group, lodging, the rental car and gas (when driving) are shared: the Whole group total is exactly those rows */
   var gn=0,NN=Math.max(1,c.n);if(Q.on)X.forEach(function(x){if(x.k==="drive"&&!s.gt)x.costT=(x.cost||0)*NN;if(x.k==="lodge"||x.k==="car"||(x.k==="drive"&&!s.gt))gn+=x.costT||(x.cost||0)*NN});
+  if(typeof window.partsNS==="function")X=window.partsNS(X,s,M);
   return{P:P,s:s,M:M,c:c,ip:ip,X:X,grp:Q.on,gnt:Q.on?gn:Q.grp.tot}}
 
 function costCell(x){return '<b>'+D(x.cost||0)+'</b><small>'+(x.costT?'each · '+D(x.costT)+' total':'each')+'</small>'}
@@ -74,7 +75,7 @@ boardHTML=function(){var st=S.step;if(!S.trip.picked)return'<div class="card"><h
   var pk=packHTML(P);
   h+='<details class="bdx"><summary>Packing list <span class="cnt" id="pk-cnt"></span></summary>'+pk.html+'</details>';
   h+='<details class="bdx"><summary>Day by day</summary><ol class="itin">'+itin(M,null,tsettings(M)).map(function(l){return'<li>'+esc(l)+'</li>'}).join("")+'</ol></details>';
-  h+='<section class="bdshare"><h2 class="bh2">'+(sh?'Share this trip':'Send it to your friends')+'</h2><p class="fine">'+(Z.grp?'The link opens this board on the group view: the whole group’s shared costs first, then what each person pays.':'The link opens this board: where you’re staying, travel, lift tickets and the cost.')+'</p><div class="qrbox"><div class="qrfig">'+QR.svg(link,200)+'</div><div style="flex:1;min-width:220px"><div class="brow"><button class="btn" type="button" data-bd="copylink">Copy link</button><button class="btn ghost" type="button" data-bd="copymsg">Copy message</button><button class="btn ghost" type="button" data-bd="print">Print</button></div><p class="fine" id="bdmsg" aria-live="polite"></p><label class="f"><span>Link</span><input class="txt" readonly value="'+esc(link)+'" onfocus="this.select()" aria-label="Trip board link"></label></div></div></section>';
+  h+='<section class="bdshare"><h2 class="bh2">'+(sh?'Share this trip':'Send it to your friends')+'</h2><p class="fine">'+(Z.grp?'The link opens this board on the group view: the whole group’s shared costs first, then what each person pays.':'The link opens this board: where you’re staying, travel, lift tickets and the cost.')+'</p><div class="qrbox noqr"><div style="flex:1;min-width:220px"><div class="brow"><button class="btn" type="button" data-bd="copylink">Copy link</button><button class="btn ghost" type="button" data-bd="print">Print</button><button class="btn ghost" type="button" data-bd="share">Share</button></div><p class="fine" id="bdmsg" aria-live="polite"></p><label class="f"><span>Link</span><input class="txt" readonly value="'+esc(link)+'" onfocus="this.select()" aria-label="Trip board link"></label></div></div></section>';
   if(!sh)h+='<div class="stnav"><button class="btn ghost" data-gosub="plan:book" type="button">Back to Book it</button></div>';
   return h+'</div>'};
 /* the group message (groupMsg in 30) reads the whole group's shared total from here */

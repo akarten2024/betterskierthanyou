@@ -243,3 +243,6 @@ small,.mt small,.pk small,.wzsum small{font-size:.92rem}
    ("Your whole ski trip," / "in one plan"; the break is in index.html). Phones size it to the screen (about 36px on a 375px phone) so it stays on two lines there too. */
 .hero h1{font-size:clamp(2.6rem,5.6vw,4.5rem)!important;max-width:none!important}
 @media (max-width:560px){.hero h1{font-size:min(2.9rem,calc((100vw - 40px) / 9.3))!important}}
+
+/* trip board share box without the QR code (owner's request, Dec 24, 2026): no frame, just the buttons and link */
+.qrbox.noqr{border:0;padding:0;margin:10px 0 0}

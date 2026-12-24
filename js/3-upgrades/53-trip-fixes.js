@@ -64,8 +64,9 @@ document.addEventListener("input",function(e){var t=e.target;if(t.id!=="wz-fcn")
 
 /* ---------- ski pass question ---------- */
 var DAYK={epicday:1,ikons:1};
-window.passPage=function(){var s=S.trip,mode=(s.spass||S.own.length||S.cpk)?2:(s.ticket===1?1:0);
+window.passPage=function(){var s=S.trip,mode=(s.spass||S.own.length||S.cpk)?2:!isSet("tix")?-1:(s.ticket===1?1:0);
   var h='<div class="wzopts" id="ctl-tix" role="group" aria-label="How you will pay for lift access">'+[[0,"Window price","Buy at the mountain on the day"],[1,"Online, ahead","Usually about 20% cheaper"],[2,"Season or day pass","Epic, Ikon, Indy and more"]].map(function(x){return '<button type="button" class="wzopt'+(mode===x[0]?' on':'')+'" data-tkt="'+x[0]+'" aria-pressed="'+(mode===x[0])+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></button>'}).join("")+'</div>';
+  if(mode<0)return h+'<p class="fine">Pick one. Nothing is added to your trip cost until you do.</p>';
   if(mode<2)return h+'<p class="fine">'+(mode===1?'Buying online a few days ahead is usually about 20% cheaper than the ticket window. Prices change by date, so buy early.':'The ticket window price is the highest. Switch to Online, ahead to save, or pick a pass if you have one.')+'</p>';
   return h+'<div class="wzpass">'+ownBoxHTML()+'<p class="lab" style="margin-top:16px">For any days your pass doesn’t cover</p>'+seg("trip","ticket",[[0,"Window price"],[1,"Online, ahead"]])+'</div>'};
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-tkt]");if(!b)return;var v=+b.dataset.tkt,T=S.trip;

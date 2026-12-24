@@ -1383,3 +1383,22 @@ body.ishome:not(.past-hero) .top{--blue-ink:#071423}
 .pdl .pdc input{width:20px;height:20px;margin:0}
 .pdsum{margin-top:8px;font-weight:600}
 .flat{margin:8px 0 0}
+
+/* 3D trail map in Mountain updates (89-trail-map-3d.js, Dec 24, 2026) */
+.upmap.up3d{background:#0b1622;height:480px;border:0}
+@media (max-width:760px){.upmap.up3d{height:400px}}
+.upmap.up3d .up3dmap{position:absolute!important;inset:0;width:100%;height:100%}
+.up3dload{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;margin:0;color:#dfe8f1;font-weight:600;pointer-events:none}
+.up3dtools{position:absolute;right:10px;top:10px;z-index:2;display:flex;flex-direction:column;gap:8px}
+.up3dtools button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.94);color:#10243A;font:700 .9rem/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center}
+.up3dtools button svg{width:20px;height:20px}
+.up3dtools button:focus-visible{outline:3px solid var(--blue,#3b82f6);outline-offset:2px}
+.up3dleg{position:absolute;left:10px;top:10px;z-index:2;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 70px);pointer-events:none}
+.up3dleg span{display:flex;align-items:center;gap:6px;background:rgba(11,22,34,.78);color:#fff;border-radius:999px;padding:5px 10px;font-size:.85rem;font-weight:600}
+.up3dleg i{width:14px;height:4px;border-radius:2px;display:inline-block}
+.up3dleg i.lf{background:repeating-linear-gradient(90deg,#fff 0 4px,#111 4px 7px)}
+@media (max-width:560px){.up3dleg span{font-size:.78rem;padding:4px 8px}}
+.up3dpop .maplibregl-popup-content{padding:8px 12px;border-radius:10px;font-family:inherit;color:#10243A}
+.up3dpop .maplibregl-popup-content b{display:block;font-size:.98rem}
+.up3dpop .maplibregl-popup-content span{font-size:.85rem;color:#4A5B6E}
+.up3d .maplibregl-ctrl-bottom-right{margin-bottom:4px}
