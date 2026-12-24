@@ -1,16 +1,17 @@
 /* WHAT THIS FILE DOES: Every time you move to another page, Pip makes an entrance into its spot in the bottom right
    (owner's request, Dec 24, 2026; picked "Surprise me" from the mockup). Each page change plays a different one of six
-   short entrances, never the same one twice in a row:
+   short entrances, never the same one twice in a row (the "Snow wipe" one was removed Dec 24, 2026: it swept the
+   whole screen, and the owner doesn't want the page itself to move):
      Quick carve   - drops in from above with one quick S-turn
      Hockey stop   - skis in along the bottom and skids to a stop in a spray of snow
      Big air       - jumps in from the left, crosses the skis into an X in the air, lands in the corner
-     Snow wipe     - skis across the screen while the new page is "groomed in" behind him
      Snowball      - a snowball rolls in, grows and bursts open with Pip inside
      Powder pop    - Pip pops up out of a pile of powder
    Only when you switch main sections (Home, Plan a trip, Mountain updates, Activities, Passes, an info page, a
    mountain page), not on planner steps or questions inside a section (owner's choice, Dec 24, 2026). Not on the first load (88 does the ski-in then), not while the ski-in is still running, and not
    at all for people whose device is set to reduce motion. A stand-in Pip with two separate skis does the move while
-   the real Pip is hidden (still clickable), then the real Pip comes back. */
+   the real Pip is hidden (class .piphide, still clickable), then the real Pip comes back. The real Pip is hidden
+   the moment the section changes, so he is never already standing in the corner when the stand-in arrives. */
 (function(){
 var NS="http://www.w3.org/2000/svg",cur=null,last=-1,lastKey=null,ready=false;
 function reduced(){return!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)}
@@ -19,7 +20,7 @@ function bodySymbol(){if(document.getElementById("pipns"))return true;var src=do
   var s=src.cloneNode(true);s.id="pipns";var rs=s.querySelectorAll("rect");for(var i=0;i<2&&i<rs.length;i++)rs[i].remove();
   src.parentNode.appendChild(s);return true}
 function cleanup(c){c=c||cur;if(!c)return;c.an.forEach(function(a){try{a.cancel()}catch(e){}});c.els.forEach(function(e){e.remove()});
-  if(!cur||cur===c){c.pip.style.opacity=c.op;cur=null}} /* an older entrance finishing late must not unhide Pip mid-entrance */
+  if(!cur||cur===c){c.pip.classList.remove("piphide");cur=null}} /* an older entrance finishing late must not unhide Pip mid-entrance */
 /* little flying bits of snow */
 function dots(c,x,y,n,a0,a1,pw,delay){c.tm.push(setTimeout(function(){for(var i=0;i<n;i++){var p=document.createElement("span"),z=3+Math.random()*6;p.className="pipdot";p.setAttribute("aria-hidden","true");
   p.style.cssText="left:"+(x-z/2)+"px;top:"+(y-z/2)+"px;width:"+z+"px;height:"+z+"px";document.body.appendChild(p);
@@ -53,15 +54,6 @@ function air(g){var K=[],B=[],L=[],R=[],hi=Math.min(g.H*.4,320);
   K.push({transform:"translate(0,0)",offset:1});B.push({transform:"rotate(0deg) scale(1.06,.8)",offset:.9},{transform:"rotate(0deg) scale(1,1)",offset:1});
   L.push({transform:g.rest(-1),offset:1});R.push({transform:g.rest(1),offset:1});
   return{D:1300,K:K,B:B,L:L,R:R,fx:function(c){dots(c,g.fx,g.fy,28,15,165,34*g.pf,1300*.85)}}},
-function wipe(g){var ez="cubic-bezier(.4,.1,.5,1)",sk=function(sd){return[{transform:g.SK(sd*g.Q*.7,sd*-1,4,1)},{transform:g.SK(sd*g.Q*.7,sd*-1,4,1),offset:.8},{transform:g.rest(sd)}]};
-  return{D:1100,ease:ez,
-    K:[{transform:"translate("+(-(g.x+g.w+20))+"px,"+(-40*g.pf)+"px)"},{transform:"translate(0,0)",offset:.85},{transform:"translate(0,0)"}],
-    B:[{transform:"rotate(12deg)"},{transform:"rotate(10deg)",offset:.75},{transform:"rotate(0deg) scale(1,.9)",offset:.9},{transform:"rotate(0deg)"}],
-    L:sk(-1),R:sk(1),
-    fx:function(c){var sh=el(c,"pipwipe",""),bd=el(c,"pipband",""),x0=g.fx-(g.x+g.w+20)-g.w/2;
-      c.an.push(sh.animate([{clipPath:"inset(0 0 0 "+Math.max(0,x0)+"px)"},{clipPath:"inset(0 0 0 "+g.W+"px)",offset:.85},{clipPath:"inset(0 0 0 "+g.W+"px)"}],{duration:1100,easing:ez,fill:"both"}));
-      c.an.push(bd.animate([{transform:"translateX("+(x0-60)+"px)",opacity:1},{transform:"translateX("+(g.W-50)+"px)",opacity:1,offset:.85},{transform:"translateX("+(g.W-50)+"px)",opacity:0}],{duration:1100,easing:ez,fill:"both"}));
-      dots(c,g.fx,g.fy,14,10,170,22*g.pf,935)}}},
 function ball(g){var S=g.w*.92;
   return{D:1300,
     K:[{opacity:0,transform:"scale(.3)"},{opacity:0,transform:"scale(.3)",offset:.74},{opacity:1,transform:"translate(0,"+(-16*g.pf)+"px) scale(1.12)",offset:.86},{opacity:1,transform:"translate(0,0) scale(1)"}],
@@ -80,7 +72,7 @@ function pop(g){var mw=g.w*1.4,mh=g.w*.58;
       c.an.push(m.animate([{transform:"scale(.2,.2)",opacity:1},{transform:"scale(1,1)",opacity:1,offset:.3},{transform:"scale(1.1,.7)",opacity:1,offset:.45},{transform:"scale(1.3,.2)",opacity:0,offset:.75},{opacity:0}],{duration:900,fill:"both"}));
       dots(c,g.fx,g.fy-10,30,40,140,46*g.pf,380)}}}];
 function play(n){if(reduced()||document.querySelector(".piprider:not(.pipenter)"))return;
-  cleanup();
+  cleanup();pips().forEach(function(p){p.classList.remove("piphide")});
   var pip=[document.querySelector("#hero .hpipbig"),document.getElementById("pipfab")].filter(visible)[0];
   if(!pip||!pip.animate||!bodySymbol())return;
   if(n==null){do{n=Math.floor(Math.random()*E.length)}while(n===last&&E.length>1)}last=n;
@@ -89,7 +81,7 @@ function play(n){if(reduced()||document.querySelector(".piprider:not(.pipenter)"
   var g={W:innerWidth,H:innerHeight,x:r.left,w:r.width,fx:r.left+footX,fy:r.top+footY,f:f,pf:Math.min(f,2.5),Q:20*s/f,
     SK:function(dx,dy,a,sx){return"translate("+(dx*f).toFixed(1)+"px,"+(dy*f).toFixed(1)+"px) rotate("+a.toFixed(1)+"deg) scaleX("+sx.toFixed(3)+")"}};
   g.rest=function(sd){return g.SK(sd*g.Q,0,0,1)};
-  var c={pip:pip,op:pip.style.opacity,an:[],els:[],tm:[]};
+  var c={pip:pip,an:[],els:[],tm:[]};
   var rd=el(c,"piprider pipenter","left:"+r.left+"px;top:"+r.top+"px;width:"+r.width+"px;height:"+r.height+"px;transform-origin:"+footX+"px "+footY+"px");
   var sk=[0,1].map(function(){var k=document.createElement("i");k.className="pipski";
     k.style.cssText="left:"+(ox+26*s)+"px;top:"+(oy+178*s)+"px;width:"+(108*s)+"px;height:"+(9*s)+"px;border-radius:"+(4.5*s)+"px";
@@ -98,12 +90,16 @@ function play(n){if(reduced()||document.querySelector(".piprider:not(.pipenter)"
   bd.style.transformOrigin=footX+"px "+footY+"px";bd.innerHTML='<use href="#pipns"/>';rd.appendChild(bd);
   var X=E[n](g),opt={duration:X.D,fill:"both"};if(X.ease)opt.easing=X.ease;
   var an=rd.animate(X.K,opt);c.an.push(an,bd.animate(X.B,{duration:X.D,fill:"both"}),sk[0].animate(X.L,{duration:X.D,fill:"both"}),sk[1].animate(X.R,{duration:X.D,fill:"both"}));
-  pip.style.opacity="0";cur=c;if(X.fx)X.fx(c);
+  pip.classList.add("piphide");cur=c;if(X.fx)X.fx(c);
   an.finished.then(function(){cleanup(c)},function(){});
   return E[n].name}
 /* when the section changes, wait a moment for it to be drawn (the home page and other pages show a different Pip) */
 function key(){return S.view}
-function check(){var k;try{k=key()}catch(e){return}if(k===lastKey)return;lastKey=k;if(!ready)return;setTimeout(function(){play()},30)}
+function pips(){return[document.querySelector("#hero .hpipbig"),document.getElementById("pipfab")].filter(Boolean)}
+function check(){var k;try{k=key()}catch(e){return}if(k===lastKey)return;lastKey=k;if(!ready||reduced())return;
+  /* hide Pip right away, then start the entrance once the new section is drawn; if it can't start, show him again */
+  pips().forEach(function(p){p.classList.add("piphide")});
+  setTimeout(function(){var ok=play();if(!ok&&!cur&&!document.querySelector(".piprider:not(.pipenter)"))pips().forEach(function(p){p.classList.remove("piphide")})},30)}
 (function(o){go=function(){var r=o.apply(this,arguments);check();return r}})(go);
 (function(o){draw=function(){var r=o.apply(this,arguments);check();return r}})(draw);
 window.addEventListener("load",function(){try{lastKey=key()}catch(e){}ready=true});

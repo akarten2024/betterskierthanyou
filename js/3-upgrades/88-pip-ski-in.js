@@ -50,8 +50,9 @@ function run(){var pip=[document.querySelector("#hero .hpipbig"),document.getEle
   var opt={duration:D,delay:WAIT,fill:"both"},an=rd.animate(KR,opt);bd.animate(KB,opt);sk[0].animate(KL,opt);sk[1].animate(KRt,opt);
   document.body.appendChild(rd);tracks(TR,an);
   /* hide the real Pip (still clickable) until the stand-in lands, then swap */
-  var op=pip.style.opacity;pip.style.opacity="0";
-  function done(){pip.style.opacity=op;rd.remove()}
+  pip.classList.add("piphide");
+  /* show every Pip again (the section may have changed during the run, so the visible Pip can be a different one) */
+  function done(){document.querySelectorAll("#pipfab,#hero .hpipbig").forEach(function(p){if(!document.querySelector(".pipenter"))p.classList.remove("piphide")});rd.remove()}
   an.finished.then(done,done);
   /* a puff of snow where Pip lands */
   setTimeout(function(){var p=document.createElement("span");p.className="pipspray";p.setAttribute("aria-hidden","true");

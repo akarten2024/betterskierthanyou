@@ -55,7 +55,15 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")svClose()});
 /* the Save trip button on the trip board */
 (function(o){boardHTML=function(){var h=o.apply(this,arguments),k='<span class="lab">Trip board</span>';if(h.indexOf(k)<0)return h;
   var saved=svList().some(function(t){return t.full===JSON.stringify(S.trip)});
-  return h.replace(k,'<div class="bdtop">'+k+'<button type="button" class="bdsave'+(saved?' on':'')+'" data-svsave="1">'+(saved?'Saved ✓':'Save trip')+'</button></div>')}})(boardHTML);
+  return h.replace(k,'<div class="bdtop">'+k+'<button type="button" class="bdsave" data-bdtopshare="1">Share</button><button type="button" class="bdsave'+(saved?' on':'')+'" data-svsave="1">'+(saved?'Saved ✓':'Save trip')+'</button></div>')}})(boardHTML);
+
+/* the Share button next to Save trip (owner's request, Dec 24, 2026): the phone's or computer's own share menu with
+   the trip link; where the browser has none, it copies the link and the button says so for a moment */
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-bdtopshare]");if(!b)return;e.preventDefault();
+  var url=shareLink(),M0=mfind(S.trip.mt),ttl="Ski trip to "+(M0?M0.n:"the mountains"),txt="Here’s our ski trip plan"+(M0?" for "+M0.n:"")+". Open it to see what it costs:";
+  if(navigator.share){navigator.share({title:ttl,text:txt,url:url}).catch(function(){});return}
+  function said(t){b.textContent=t;clearTimeout(b._t);b._t=setTimeout(function(){b.textContent="Share"},2200)}
+  try{navigator.clipboard.writeText(url).then(function(){said("Link copied ✓")},function(){said("Couldn’t copy")})}catch(x){said("Couldn’t copy")}});
 
 /* ---------- 3. lift ticket links on the Passes page ---------- */
 /* Goes straight to the mountain's own ticket page: DuckDuckGo's "first result" jump, searching the resort's own site. */
