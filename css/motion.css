@@ -1,14 +1,11 @@
 /* WHAT THIS FILE DOES
-   All of the site's small animations, kept in one place.
-   - Only motion that answers something you did: switching pages, moving
-     between planner steps, a total changing, pressing a button, opening a
-     menu, Pip's chat or a question. Nothing moves on its own.
+   The site's motion, kept in one place. Since Dec 24, 2026 that is only Pip's animations (skiing in, his section
+   entrances) plus button colors easing on hover and press; page effects were removed at the owner's request.
    - Everything moves with transform and opacity only, which phones can
      animate smoothly without redrawing the page.
    - If "reduce motion" is turned on in the device settings, all of it is
      switched off at the bottom of this file.
-   js/3-upgrades/48-motion.js adds the classes some of these rules need
-   (.enter, .back, .grow) at the right moment. */
+*/
 
 :root{
   --ease-out:cubic-bezier(.2,.75,.25,1);
@@ -28,31 +25,9 @@
 @keyframes m-grow-x{from{transform:scaleX(0)}to{transform:none}}
 @keyframes m-grow-y{from{transform:scaleY(0)}to{transform:none}}
 
-/* ---------- page changes ---------- */
-.view.on{animation:m-fade-up var(--t-page) var(--ease-out) both}
-.sub-p.on{animation:m-fade var(--t-page) var(--ease-out) both}
-body.ishome .hero .wrap.hc>.hl{animation:m-fade .5s var(--ease-out) both}
-
-/* planner steps slide in from the side you are heading to */
-.stp.on.enter{animation:m-from-right var(--t-page) var(--ease-out) both}
-.stp.on.enter.back{animation-name:m-from-left}
-.steps.enter .stb.on:before{transform-origin:left;animation:m-grow-x .45s var(--ease-out) both}
-
-/* cost rows arrive one after another when you reach the cost breakdown */
-#res-trip.enter .crow,#res-trip.enter .tsum{animation:m-fade-up .36s var(--ease-out) both;animation-delay:calc(var(--i,0) * 40ms)}
-.bar i{transform-origin:left}
-#res-trip.enter .bar i{animation:m-grow-x .6s var(--ease-out) both;animation-delay:calc(120ms + var(--i,0) * 40ms)}
-.bar i.m-slide{transition:transform .45s var(--ease-out)}
-
-/* the trip total flashes softly when it changes (48-motion.js counts the number) */
-.total.m-tick{transition:color .4s}
-
-/* snowfall bars grow up from the base when a mountain's snow loads */
-.grow .sn-col{transform-origin:bottom;animation:m-grow-y .5s var(--ease-out) both;animation-delay:calc(var(--i,0) * 45ms)}
-
-/* gear quiz: each new question slides in */
-#kitbox.enter>*{animation:m-from-right .28s var(--ease-out) both}
-#kitbox.enter.back>*{animation-name:m-from-left}
+/* Page effects (pages fading in, planner steps sliding, cost rows arriving one by one, bars growing, the total
+   counting up, menus and panels popping open) were removed on Dec 24, 2026 at the owner's request: the only
+   animations on the site are Pip's (ski-in and section entrances, below). Don't add page effects back unless asked. */
 
 /* ---------- buttons, chips and links ---------- */
 .btn,.chip,.sb,.stb,.ibtn,.opt,.lnkb,.dnav button,.bbar button,.pipfab,.fc,.pm,.pm2,.selm,.lodc,.startover{
@@ -65,20 +40,6 @@ body.ishome .hero .wrap.hc>.hl{animation:m-fade .5s var(--ease-out) both}
   .fc:hover .fp img,.fc:hover .fp svg{transform:scale(1.035)}
   #kitbox .opt:hover{transform:translateY(-2px)}
 }
-
-/* ---------- menus, lists and panels that open ---------- */
-.dnav .dd:hover .ddm,.dnav .dd:focus-within .ddm{animation:m-pop var(--t-ui) var(--ease-out) both;transform-origin:top left}
-.sug:not([hidden]),.acl:not([hidden]){animation:m-pop 160ms var(--ease-out) both;transform-origin:top center}
-.chat.on{animation:m-rise .28s var(--ease-out) both;transform-origin:bottom right}
-.bsheet{animation:m-sheet .3s var(--ease-out) both}
-.bscrim{animation:m-fade .2s ease both}
-.tbar:not([hidden]){animation:m-sheet .3s var(--ease-out) both}
-.hbub{animation:m-pop .3s var(--ease-out) both}
-.ch-b>*:last-child{animation:m-fade-up .26s var(--ease-out) both}
-
-/* questions: the answer eases open */
-details[open]>summary~*{animation:m-fade-up .26s var(--ease-out) both}
-.faq summary{transition:color var(--t-ui) var(--ease-out)}
 
 /* ---------- reduce motion: everything still works, nothing moves ---------- */
 @media (prefers-reduced-motion:reduce){

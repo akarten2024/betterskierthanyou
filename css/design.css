@@ -472,6 +472,12 @@ b,strong{font-weight:600}
   #hero .hpipbig{display:block!important;width:54px!important;right:12px!important;bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
   #hero .hbub{display:none!important}
 }
+/* every other page: the Ask Pip button is the same size and in the same spot as Pip on the home page
+   (owner's request, Dec 24, 2026) */
+.pipfab{--pw:clamp(92px,9vw,124px);width:var(--pw)!important;height:calc(var(--pw) * 1.25)!important;right:max(20px,3vw)!important;bottom:calc(20px + var(--pipup,0px))!important;opacity:1!important}
+.pipfab .tip{right:calc(100% + 6px)!important;bottom:22%!important}
+@media (max-width:760px){.pipfab{width:54px!important;height:67.5px!important;right:12px!important;bottom:calc(76px + env(safe-area-inset-bottom,0px) + var(--pipup,0px))!important}}
+/* Pip stands just above the planner's Back / Next bar when it is at the bottom of the screen (92-pip-clear-bars.js) */
 
 /* =====================================================================
    PLANNER STEPS (js/3-upgrades/50-planner-steps-redesign.js)
@@ -506,7 +512,7 @@ b,strong{font-weight:600}
 .dfield b{font-family:var(--cf);font-size:1.15rem;font-weight:600}
 .dfield:hover{border-color:var(--blue)}
 .dfield.on{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 20%,transparent)}
-.dcal{margin:14px 0 8px;padding:20px 22px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 18px 40px -18px rgba(7,20,35,.35);max-width:780px;animation:m-pop .2s var(--ease-out,ease) both}
+.dcal{margin:14px 0 8px;padding:20px 22px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 18px 40px -18px rgba(7,20,35,.35);max-width:780px;animation:none}
 .dcal-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
 .dcal-q{margin:0;font-weight:600;font-size:1.05rem}
 .dcal-nav{display:flex;align-items:center;gap:8px}
@@ -901,7 +907,6 @@ main h2,.card>h2,.h2s{font-size:clamp(1.9rem,3vw,2.5rem)}
 .flpb .fsort{margin-bottom:8px}
 .flpb .fals{padding-top:8px;border-top:1px solid var(--line)}
 .flpload{padding:24px 0;text-align:center}
-@media (prefers-reduced-motion:no-preference){#flpop[open]{animation:flpop .18s ease-out}@keyframes flpop{from{opacity:0;transform:translateY(6px)}}}
 /* Pip's button to the right part of the site (js/3-upgrades/59-pip-cleaner-chat.js) */
 .pipgo{margin:-4px 0 12px}
 /* Mountain updates tab (js/3-upgrades/60-mountain-updates.js) */
@@ -987,7 +992,6 @@ html.flpopon{overflow:hidden}
 .flpx:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .flpf{display:flex;justify-content:flex-end;gap:10px;padding:12px 20px;border-top:1px solid var(--line)}
 #flpop[data-side="sheet"] .flpf{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
-@media (prefers-reduced-motion:no-preference){#flpop[data-side="c"][open]{animation:flpopc .2s ease-out}@keyframes flpopc{from{opacity:0;transform:scale(.97)}}}
 /* Flights popup: a fixed, tall box so the flight list always has room (some browsers squeezed it to one line) */
 #flpop[data-side="c"]{width:min(720px,calc(100vw - 48px));height:min(820px,calc(100dvh - 48px));max-height:none}
 #flpop[data-side="sheet"]{height:88dvh;max-height:88dvh}
@@ -1180,7 +1184,7 @@ body.ishome main .card,body.ishome .snowsec .card{background:rgba(255,255,255,.7
 .hrow2:hover .hln{color:var(--blue)}
 .hln{font-weight:700;font-size:1.08rem;line-height:1.2}.hln small{display:block;font-weight:500;color:var(--muted);font-size:.86rem}
 .hlbar{height:10px;border-radius:99px;background:rgba(255,255,255,.7);overflow:hidden}
-.hlbar i{display:block;height:100%;border-radius:inherit;background:var(--glow);transform-origin:left;animation:hlgrow .9s cubic-bezier(.2,.8,.2,1) both}
+.hlbar i{display:block;height:100%;border-radius:inherit;background:var(--glow);transform-origin:left}
 @keyframes hlgrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media (prefers-reduced-motion:reduce){.hlbar i{animation:none}}
 .hrow2 b{font-family:var(--cf);font-size:1.6rem;font-weight:700;text-align:right;white-space:nowrap}

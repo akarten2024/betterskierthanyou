@@ -1,13 +1,13 @@
 /* WHAT THIS FILE DOES: When the website opens, Pip skis in like the "Groomer cruise" mockup the owner picked
    (Dec 24, 2026): starting small near the top right, Pip carves big, smooth turns down the screen, getting bigger
    (closer) with each turn, on two separate skis that point where Pip is going, and leaves two thin white ski tracks.
-   Pip then lands in its usual spot in the bottom right and stays there. The run takes about 2.4 seconds.
+   Pip then lands in its usual spot in the bottom right and stays there. The run takes about 3.2 seconds (slowed a little at the owner's request, Dec 24, 2026).
    How: a stand-in Pip (the same drawing, but with two separate skis) does the run while the real Pip is hidden;
    when they land, the skis close up into the normal ski shape and the real Pip takes over. It works on whichever
    Pip is showing (the big one on the home page or the Ask Pip button on other pages), plays every time the site
    opens or is refreshed (owner's request, Dec 24, 2026), and not at all for people whose device is set to reduce motion. The real Pip can be clicked the whole time. */
 (function(){
-var NS="http://www.w3.org/2000/svg",D=2400,WAIT=350,N=120,TE=0.92;
+var NS="http://www.w3.org/2000/svg",D=3200,WAIT=350,N=120,TE=0.92;
 function skip(){return!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)}
 function visible(el){if(!el)return false;var r=el.getBoundingClientRect(),cs=getComputedStyle(el);return r.width>0&&r.height>0&&cs.display!=="none"&&cs.visibility!=="hidden"}
 function sm(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
